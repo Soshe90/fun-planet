@@ -1,6 +1,6 @@
 /* Offline support for Rami's Fun Learning Planet.
    Bump VERSION whenever index.html changes so devices pick up the update. */
-const VERSION = 'fun-planet-v2';
+const VERSION = 'fun-planet-v3';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

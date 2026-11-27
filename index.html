@@ -148,6 +148,7 @@ canvas#tc{width:100%;max-width:860px;display:block;margin:6px auto;background:#f
   <div class="brand" id="brand" title="Tap to change name"></div>
   <div class="starbox" id="starbox">⭐ 0</div>
   <button class="hbtn" onclick="stickerBook()" title="Sticker book">📒</button>
+  <button class="hbtn" onclick="parentZone()" title="Parent Zone (grown-ups)">🔒</button>
   <button class="hbtn" id="installBtn" title="Install the app">📲</button>
   <button class="hbtn" id="sndBtn" onclick="toggleSound()" title="Sound">🔊</button>
 </header>
@@ -169,7 +170,7 @@ const S = Object.assign({ name: 'Rami', stars: 0, stickers: [], best: {}, sound:
 const save = () => localStorage.setItem(SAVE, JSON.stringify(S));
 let SCREEN = 0, BACK = () => home(), keyHandler = null, streak = 0;
 function go() { SCREEN++; keyHandler = null; if ('speechSynthesis' in window) speechSynthesis.cancel(); window.scrollTo(0, 0); }
-addEventListener('keydown', e => keyHandler && keyHandler(e));
+addEventListener('keydown', e => keyHandler && !$('#modal') && keyHandler(e));
 
 /* ===================== sound ===================== */
 let AC = null;
@@ -810,6 +811,260 @@ const SPACE = [
 const spaceDeck = deck(SPACE);
 function genSpace() { const s = spaceDeck(); return mcQ({ text: '🚀 ' + s.q, vis: s.e, say: s.q, tricky: s.t || 0, fact: s.f, optCls: 'sm' }, s.o[0], s.o.slice(1)); }
 
+/* =====================================================================
+   LEVEL 4 — "Rocket Learner!" (same topics as the Level 4 printable book)
+   ===================================================================== */
+// ---------- English ----------
+const DIG = [['ship', '🚢', 'sh', 0], ['sheep', '🐑', 'sh', 0], ['shoe', '👞', 'sh', 0], ['chick', '🐥', 'ch', 0], ['cheese', '🧀', 'ch', 0], ['chair', '🪑', 'ch', 0],
+  ['thumb', '👍', 'th', 0], ['three', '3️⃣', 'th', 0], ['whale', '🐳', 'wh', 0], ['white', '⚪', 'wh', 0], ['fish', '🐟', 'sh', 1], ['brush', '🪥', 'sh', 1],
+  ['lunch', '🍱', 'ch', 1], ['bath', '🛁', 'th', 1], ['teeth', '🦷', 'th', 1], ['beach', '🏖️', 'ch', 1]];
+const BLEND = [['frog', '🐸', 'fr'], ['flag', '🚩', 'fl'], ['clock', '🕰️', 'cl'], ['crab', '🦀', 'cr'], ['drum', '🥁', 'dr'], ['star', '⭐', 'st'], ['snail', '🐌', 'sn'],
+  ['spoon', '🥄', 'sp'], ['grapes', '🍇', 'gr'], ['plane', '✈️', 'pl'], ['broom', '🧹', 'br'], ['swim', '🏊', 'sw'], ['tree', '🌳', 'tr'], ['snake', '🐍', 'sn']];
+const MAGIC = [['kit', 'kite', '🪁'], ['cub', 'cube', '🧊'], ['pin', 'pine', '🌲'], ['not', 'note', '📝'], ['man', 'mane', '🦁'], ['cap', 'cape', '🦸'], ['hop', 'hope', '🤞'], ['tap', 'tape', '📼']];
+const digDeck = deck(DIG), blendDeck = deck(BLEND), magicDeck = deck(MAGIC);
+function genDigraph(i) {
+  const [w, e, d, end] = digDeck();
+  return mcQ({ tricky: end, text: `🤫 Which sound does it <u>${end ? 'END' : 'START'}</u> with?`, vis: e, say: w, optCls: 'big', reveal: `${e} ${end ? w.slice(0, -d.length) + `<span class="hl">${d}</span>` : `<span class="hl">${d}</span>` + w.slice(d.length)}` }, d, ['sh', 'ch', 'th', 'wh'].filter(x => x !== d));
+}
+function genBlend(i) {
+  const [w, e, b] = blendDeck(), all = uniq(BLEND.map(x => x[2]));
+  const near = all.filter(x => x !== b && (x[0] === b[0] || x[1] === b[1]));
+  return mcQ({ text: '🐸 Blend it! Which two letters start the word?', vis: `${e}<div class="small">__${w.slice(2)}</div>`, say: w, optCls: 'big', reveal: `${e} <span class="hl">${b}</span>${w.slice(2)}` }, b, uniq([...shuffle(near), ...shuffle(all)]).filter(x => x !== b).slice(0, 3));
+}
+function genMagicE(i) {
+  const [s, l, e] = magicDeck();
+  if (Math.random() < .5) return mcQ({ text: '🧙 Which word matches the picture?', vis: e, say: l, optCls: 'big', reveal: `${s} + e = <span class="hl">${l}</span> ${e}` }, l, [s, ...fromOthers(l, MAGIC.map(x => x[1]), 2)]);
+  return mcQ({ tricky: 1, text: `🧙 Add magic e: <span class="hl">${s} + e</span> = ?`, vis: '✨', say: `${s} plus magic e`, optCls: 'big', reveal: `${s} → ${l} ${e}` }, l, [s + 'ee', s.slice(0, -1) + 'e', ...fromOthers(l, MAGIC.map(x => x[1]), 1)]);
+}
+const PLUR = ['box', 'fox', 'bus', 'dish', 'brush', 'watch', 'cat', 'dog', 'kite', 'cup', 'bench', 'glass'];
+const PAST = [['jump', '🦘'], ['play', '⚽'], ['cook', '🍳'], ['paint', '🎨'], ['kick', '🥅'], ['help', '🤝'], ['walk', '🚶'], ['climb', '🧗'], ['wash', '🧼']];
+const COMPOUND = [['sun', 'flower', '🌻'], ['rain', 'bow', '🌈'], ['cup', 'cake', '🧁'], ['foot', 'ball', '⚽'], ['pop', 'corn', '🍿'], ['butter', 'fly', '🦋'],
+  ['snow', 'man', '⛄'], ['lady', 'bug', '🐞'], ['water', 'melon', '🍉'], ['pan', 'cake', '🥞'], ['tooth', 'brush', '🪥'], ['sun', 'glasses', '🕶️']];
+const PUNCT = [['Where is my hat', '?'], ['I like dates', '.'], ['Look out, a lion', '!'], ['Can you swim', '?'], ['The sky is blue', '.'], ['Wow, I won', '!'],
+  ['What is your name', '?'], ['My cat is fluffy', '.'], ['Help, a spider', '!'], ['Do bees make honey', '?']];
+const plurDeck = deck(PLUR), pastDeck = deck(PAST), compDeck = deck(COMPOUND), punctDeck = deck(PUNCT);
+const plural = w => w + (/(x|s|sh|ch)$/.test(w) ? 'es' : 's');
+function genWordLab(i) {
+  const t = i % 4;
+  if (t === 0) { const w = plurDeck(), a = plural(w); return mcQ({ text: `🦊 One ${w}… two…?`, vis: '1️⃣ ➡️ 2️⃣', say: `one ${w}, two…`, optCls: 'big', reveal: `${w} → <span class="hl">${a}</span>` }, a, uniq([w + 's', w + 'es', w + 'ies', w]).filter(x => x !== a).slice(0, 3)); }
+  if (t === 1) { const [v, e] = pastDeck(), a = v + 'ed'; return mcQ({ text: `⏪ Yesterday I <span class="hl">___</span> (${v}).`, vis: e, say: `Yesterday I… ${v}`, optCls: 'big', reveal: `Yesterday I <span class="hl">${a}</span> ${e}` }, a, [v + 'ing', v + 's', v]); }
+  if (t === 2) { const [a, b, e] = compDeck(); return mcQ({ text: `🧩 <span class="hl">${a}</span> + ? = ${e}`, vis: e, say: `${a} plus what?`, optCls: 'big', reveal: `${a} + ${b} = <span class="hl">${a}${b}</span>` }, b, fromOthers(b, COMPOUND.map(x => x[1]))); }
+  const [s, p] = punctDeck();
+  return { type: 'mc', quiet: 1, text: '🦜 Which mark ends the sentence?', vis: `<div class="sent">${s} ❓</div>`, say: s, opts: ['.', '?', '!'], answer: ['.', '?', '!'].indexOf(p), optCls: 'big', reveal: `${s}<span class="hl">${p}</span> ${p === '?' ? '(a question)' : p === '!' ? '(a shout!)' : '(telling)'}` };
+}
+
+// ---------- Arabic ----------
+const TANW = { 'ٌ': 'ضمّتان ـٌ', 'ً': 'فتحتان ـً', 'ٍ': 'كسرتان ـٍ' };
+const AR_TAN = [['أسدٌ', '🦁'], ['تفاحةً', '🍎'], ['قمرٍ', '🌙'], ['وردةٌ', '🌹'], ['بابًا', '🚪'], ['سمكةٍ', '🐟'], ['نجمةٌ', '⭐'], ['كرةً', '⚽'], ['كتابٍ', '📖'], ['قلمًا', '✏️'], ['بيتٌ', '🏠'], ['شجرةٍ', '🌳']];
+const AR_SHAD = [['سُكَّر', '🍬', 'ك'], ['تُفّاح', '🍎', 'ف'], ['دُبّ', '🐻', 'ب'], ['قِطّ', '🐱', 'ط'], ['جَدّة', '👵', 'د'], ['مُعَلِّم', '🧑‍🏫', 'ل'], ['بَطّة', '🦆', 'ط'], ['خَسّ', '🥬', 'س'], ['رُمّان', '🍈', 'م']];
+const AR_SM = [['الباب', '🚪', 0], ['الشجرة', '🌳', 1], ['القلم', '✏️', 0], ['النخلة', '🌴', 1], ['الكتاب', '📖', 0], ['الدب', '🐻', 1], ['السمكة', '🐟', 1], ['الولد', '👦', 0],
+  ['التفاحة', '🍎', 1], ['البيت', '🏠', 0], ['الزرافة', '🦒', 1], ['الفيل', '🐘', 0], ['الطائرة', '✈️', 1], ['الأرنب', '🐰', 0], ['الجمل', '🐫', 0], ['النمر', '🐯', 1], ['الصاروخ', '🚀', 1], ['الموز', '🍌', 0]];
+const AR_TA = [['مدرس', '🏫', 'ة'], ['حو', '🐋', 'ت'], ['بقر', '🐄', 'ة'], ['تو', '🍓', 'ت'], ['سمك', '🐟', 'ة'], ['بي', '🏠', 'ت'], ['شجر', '🌳', 'ة'], ['زي', '🫒', 'ت'],
+  ['ساع', '⌚', 'ة'], ['بن', '👧', 'ت'], ['وج', '😊', 'ه'], ['ميا', '💧', 'ه'], ['نمل', '🐜', 'ة'], ['صو', '🔊', 'ت']];
+const AR_HF = [['ولد', '👦', 'هذا'], ['بنت', '👧', 'هذه'], ['قلم', '✏️', 'هذا'], ['شجرة', '🌳', 'هذه'], ['كتاب', '📖', 'هذا'], ['سيارة', '🚗', 'هذه'], ['قمر', '🌙', 'هذا'], ['شمس', '☀️', 'هذه'], ['جمل', '🐫', 'هذا'], ['سمكة', '🐟', 'هذه']];
+const AR_PRON = [['👦🍎', 'يأكلُ تفاحةً.', 'هو'], ['👧🎨', 'ترسمُ وردةً.', 'هي'], ['👨‍👩‍👧⚽', 'نلعبُ معًا.', 'نحن'], ['🙋❤️', 'أحبُّ أمّي.', 'أنا'], ['👧🥛', 'تشربُ الحليبَ.', 'هي'], ['👦📚', 'يقرأُ قصةً.', 'هو'], ['🙋✏️', 'أكتبُ اسمي.', 'أنا'], ['👨‍👩‍👧🌳', 'نزرعُ شجرةً.', 'نحن']];
+const AR_Q = [['___ اسمُكَ؟', 'ما'], ['___ تسكنُ؟', 'أين'], ['___ عمرُكَ؟', 'كم'], ['___ معلّمُكَ؟', 'مَن'], ['___ تنامُ؟', 'متى'], ['___ تشربُ الماءَ؟', 'لماذا'],
+  ['___ يعيشُ السمكُ؟', 'أين'], ['___ رجلًا للعنكبوتِ؟', 'كم'], ['___ نرى النجومَ؟', 'متى'], ['___ يطبخُ الطعامَ؟', 'مَن']];
+const tanDeck = deck(AR_TAN), shadDeck = deck(AR_SHAD), smDeck = deck(AR_SM), taDeck = deck(AR_TA), hfDeck = deck(AR_HF), pronDeck = deck(AR_PRON), aqDeck = deck(AR_Q);
+function genTanShad(i) {
+  if (i % 2 === 0) { const [w, e] = tanDeck(), m = [...w].find(c => TANW[c]); return mcQ({ lang: 'ar', text: 'ما نوع التنوين؟', vis: `${e}<div class="bigl ar" style="font-size:90px">${w}</div>`, say: w, optCls: 'arw', reveal: `<span class="ar">${w} : ${TANW[m]}</span>` }, TANW[m], Object.values(TANW).filter(x => x !== TANW[m])); }
+  const [w, e, l] = shadDeck();
+  return mcQ({ lang: 'ar', tricky: 1, text: 'أيّ حرف عليه شدّة؟ (يُقرأ مرتين)', vis: `${e}<div class="bigl ar" style="font-size:90px">${w}</div>`, say: w, optCls: 'ar', reveal: `<span class="ar">${w} ← ${l}ْ ${l}َ</span>` }, l, fromOthers(l, [...w.replace(/[ً-ْ]/g, '')].concat(AR_LET)));
+}
+function genSunMoon(i) {
+  const [w, e, sun] = smDeck(), o = ['🌙 قمرية', '☀️ شمسية'];
+  return { type: 'mc', lang: 'ar', text: 'أقرأ الكلمة: هل أسمع اللام؟ 🌙 قمرية أم ☀️ شمسية؟', vis: `${e}<div class="bigl ar" style="font-size:80px">${w}</div>`, say: w, opts: o, answer: sun, optCls: 'arw', reveal: `<span class="ar">${w}: اللام ${sun ? 'شمسية — لا نقرؤها ☀️' : 'قمرية — نقرؤها 🌙'}</span>` };
+}
+function genTaa(i) {
+  const [s, e, a] = taDeck();
+  return mcQ({ lang: 'ar', tricky: a === 'ه' ? 1 : 0, text: 'أكمل الكلمة: ة أم ت أم ه؟', vis: `${e}<div class="boxes ar" dir="rtl"><span class="lbox" style="width:auto;padding:0 10px">${s}</span><span class="lbox miss">؟</span></div>`, say: s + a, optCls: 'ar', reveal: `<span class="ar">${e} ${s}${a}</span>` }, a, ['ة', 'ت', 'ه'].filter(x => x !== a));
+}
+function genHadha(i) {
+  if (i % 2 === 0) { const [w, e, h] = hfDeck(); return mcQ({ lang: 'ar', tricky: w === 'شمس' ? 1 : 0, text: `أختار: ___ ${w}`, vis: e, say: w, optCls: 'arw', reveal: `<span class="ar">${h} ${w} ${e}</span>` }, h, [h === 'هذا' ? 'هذه' : 'هذا']); }
+  const [e, s, p] = pronDeck();
+  return mcQ({ lang: 'ar', text: `أختار الضمير: ___ ${s}`, vis: e, say: s, optCls: 'arw', reveal: `<span class="ar">${p} ${s}</span>` }, p, ['أنا', 'نحن', 'هو', 'هي'].filter(x => x !== p).slice(0, 3));
+}
+function genArQ(i) {
+  const [q, a] = aqDeck();
+  return mcQ({ lang: 'ar', text: `❓ ${q.replace('___', '<span class="hl">___</span>')}`, vis: '', say: q.replace('___', ''), optCls: 'arw', reveal: `<span class="ar">${q.replace('___', a)}</span>` }, a, fromOthers(a, ['مَن', 'ما', 'أين', 'متى', 'كم', 'لماذا']));
+}
+
+// ---------- Math ----------
+const hopDeck = deck(range(11, 89));
+function genHundred(i) {
+  const n = hopDeck(), [d, lbl] = pick([[10, '⬇️ down 1 row'], [-10, '⬆️ up 1 row'], [1, '➡️ right 1'], [-1, '⬅️ left 1'], [20, '⬇️⬇️ down 2 rows'], [-20, '⬆️⬆️ up 2 rows']].filter(([d]) => n + d >= 1 && n + d <= 99));
+  return { type: 'num', tricky: Math.abs(d) === 20 ? 1 : 0, text: `💯 Start on <span class="hl">${n}</span>. Hop ${lbl}. Where are you? [?]`, vis: `${n} ${d > 0 ? '+' : '−'} ${Math.abs(d)} = ?`, numAns: n + d, say: `${n} ${d > 0 ? 'plus' : 'minus'} ${Math.abs(d)}`, hint: `<div class="small">On the hundred chart: down = +10, up = −10, right = +1, left = −1.</div>` };
+}
+function colHint(a, b, op) {
+  const [ta, oa, tb, ob] = [Math.floor(a / 10), a % 10, Math.floor(b / 10), b % 10];
+  if (op === '+') { const o = oa + ob, c = o >= 10 ? 1 : 0; return `<div class="small">Ones first: ${oa} + ${ob} = ${o}${c ? ` → write ${o - 10}, carry 1 ten` : ''}. Then tens: ${ta} + ${tb}${c ? ' + 1' : ''} = ${ta + tb + c}.</div>`; }
+  const br = oa < ob; return `<div class="small">${br ? `Not enough ones! Borrow a ten: ${oa} becomes ${oa + 10}. ` : ''}Ones: ${br ? oa + 10 : oa} − ${ob} = ${(br ? oa + 10 : oa) - ob}. Tens: ${br ? ta - 1 : ta} − ${tb} = ${(br ? ta - 1 : ta) - tb}.</div>`;
+}
+function genBigSum(i) {
+  const hard = i >= 5, add = Math.random() < .5;
+  let a, b;
+  if (add) { do { a = 10 + rnd(60); b = 10 + rnd(89 - a); } while (b < 10 || ((a % 10 + b % 10 >= 10) !== hard)); }
+  else { do { a = 30 + rnd(69); b = 10 + rnd(a - 15); } while (b < 10 || ((a % 10 < b % 10) !== hard)); }
+  const ans = add ? a + b : a - b;
+  return { type: 'num', cls: 'eqn', tricky: hard ? 1 : 0, text: `${a} <span class="op">${add ? '+' : '−'}</span> ${b} <span class="op">=</span> [?]`, vis: '', numAns: ans, say: `${a} ${add ? 'plus' : 'minus'} ${b}`, hint: colHint(a, b, add ? '+' : '-') };
+}
+const GROUP_E = ['🍪', '🍓', '🐟', '🥚', '🍩', '🎈', '🐞', '⚽'];
+function genTimes(i) {
+  const g = 2 + rnd(4), k = 2 + rnd(4), e = pick(GROUP_E);
+  if (i % 2 === 0) return { type: 'num', text: `🍪 ${g} groups of ${k}. How many in all? [?]`, vis: range(1, g).map(() => `<span style="display:inline-block;border:3px solid #c4a3e8;border-radius:30px;padding:2px 8px;margin:3px;white-space:nowrap">${e.repeat(k)}</span>`).join(''), numAns: g * k, say: `${g} groups of ${k}`, hint: `<div class="small">Add the groups: ${Array(g).fill(k).join(' + ')} = ?</div>` };
+  return { type: 'num', tricky: 1, text: `⭐ ${g} × ${k} = [?]`, vis: `<div style="line-height:1.1;font-size:34px">${Array(g).fill(e.repeat(k)).join('<br>')}</div>`, numAns: g * k, say: `${g} times ${k}`, hint: `<div class="small">${g} rows of ${k}: ${Array(g).fill(k).join(' + ')}</div>` };
+}
+function fracSVG(n, k, px = 120, bar = false) {
+  if (bar) return `<svg viewBox="0 0 100 60" width="${px}" height="${px * .6}">${range(0, n - 1).map(j => `<rect x="${3 + j * 94 / n}" y="3" width="${94 / n}" height="54" fill="${j < k ? '#ffd166' : '#fff'}" stroke="#2b2d42" stroke-width="3"/>`).join('')}</svg>`;
+  let s = '';
+  for (let j = 0; j < n; j++) { const a0 = j * 2 * Math.PI / n - Math.PI / 2, a1 = (j + 1) * 2 * Math.PI / n - Math.PI / 2;
+    s += `<path d="M50 50 L${(50 + 44 * Math.cos(a0)).toFixed(1)} ${(50 + 44 * Math.sin(a0)).toFixed(1)} A44 44 0 0 1 ${(50 + 44 * Math.cos(a1)).toFixed(1)} ${(50 + 44 * Math.sin(a1)).toFixed(1)}Z" fill="${j < k ? '#ffd166' : '#fff'}" stroke="#2b2d42" stroke-width="3"/>`; }
+  return `<svg viewBox="0 0 100 100" width="${px}" height="${px}">${s}</svg>`;
+}
+const FNAME = { '2,1': '½', '4,1': '¼', '3,1': '⅓', '4,3': '¾', '3,2': '⅔', '4,2': '½' };
+const FRACS = Object.keys(FNAME).flatMap(nk => [[...nk.split(',').map(Number), false], [...nk.split(',').map(Number), true]]);
+const fracDeck = deck(FRACS), partsDeck = deck([[2, 0], [3, 0], [4, 0], [2, 1], [3, 1], [4, 1], [6, 0], [8, 0]]);
+function genFraction(i) {
+  if (i === 5) {
+    const o = shuffle(['equal', 'unequal1', 'unequal2']);
+    const draw = t => t === 'equal' ? fracSVG(2, 1, 90, true) : `<svg viewBox="0 0 100 60" width="90" height="54"><rect x="3" y="3" width="${t === 'unequal1' ? 25 : 68}" height="54" fill="#ffd166" stroke="#2b2d42" stroke-width="3"/><rect x="${t === 'unequal1' ? 28 : 71}" y="3" width="${t === 'unequal1' ? 69 : 26}" height="54" fill="#fff" stroke="#2b2d42" stroke-width="3"/></svg>`;
+    return { type: 'mc', tricky: 1, text: '🍕 Which one shows a FAIR half (2 equal parts)?', vis: '', say: 'Which one shows a fair half?', opts: o.map(draw), answer: o.indexOf('equal'), optCls: 'plain', reveal: 'Halves must be the SAME size! ✂️' };
+  }
+  if (i === 2 || i === 8) {
+    const [n, bar] = partsDeck(), nm = { 2: 'halves', 3: 'thirds', 4: 'quarters', 6: 'sixths', 8: 'eighths' }[n];
+    return { type: 'num', text: '✂️ How many equal parts? [?]', vis: fracSVG(n, 0, 130, !!bar), numAns: n, say: 'How many equal parts?', reveal: `${n} equal parts = ${nm}` };
+  }
+  const [n, k, bar] = fracDeck(), ans = FNAME[n + ',' + k];
+  return mcQ({ tricky: n === 4 && k === 2 ? 1 : 0, text: '🍕 What fraction is coloured?', vis: fracSVG(n, k, 130, bar), say: 'What fraction is coloured?', optCls: 'big', reveal: `${k} of ${n} equal parts = ${n === 4 && k === 2 ? '²⁄₄ = ' : ''}${ans}` }, ans, fromOthers(ans, ['½', '¼', '⅓', '¾', '⅔']));
+}
+const NOTEC = { 250: '#a8dcf7', 500: '#f6c97d', 1000: '#cdb0ef', 5000: '#9fdcaa' };
+const noteH = v => `<span style="display:inline-grid;place-items:center;min-width:86px;height:46px;margin:3px;border:3px solid #2b2d42;border-radius:6px;background:${NOTEC[v]};font-weight:900;font-size:22px;line-height:1">${v}<small style="font-size:10px">dinars</small></span>`;
+const SHOP = [['🧃', 'juice', 250], ['🥯', 'samoon bread', 250], ['🍦', 'ice cream', 500], ['📒', 'notebook', 500], ['🚗', 'toy car', 1000], ['🎨', 'paint box', 1000], ['⚽', 'football', 5000]];
+function genDinar(i) {
+  const t = i % 4, money = n => `${n.toLocaleString('en')} dinars`;
+  if (t === 0) { const ns = shuffle([250, 250, 500, 500, 1000]).slice(0, 2 + rnd(2)), s = ns.reduce((a, b) => a + b, 0); return mcQ({ text: '💵 How much money is this?', vis: ns.map(noteH).join(''), say: 'How much money?', optCls: 'sm', reveal: ns.join(' + ') + ' = ' + money(s) }, money(s), uniq([s + 250, s - 250, s + 500, s + 1000].filter(x => x > 0 && x !== s)).slice(0, 3).map(money)); }
+  if (t === 1) { const [a, b] = shuffle(SHOP.filter(x => x[2] < 5000)).slice(0, 2), s = a[2] + b[2]; return mcQ({ text: `🛒 Momo buys ${a[0]} ${a[1]} (${a[2]}) and ${b[0]} ${b[1]} (${b[2]}). How much?`, vis: a[0] + ' ➕ ' + b[0], say: `${a[1]} and ${b[1]}. How much?`, optCls: 'sm', reveal: `${a[2]} + ${b[2]} = ${money(s)}` }, money(s), uniq([s + 250, s - 250, s + 500, Math.abs(a[2] - b[2]) || 750].filter(x => x > 0 && x !== s)).slice(0, 3).map(money)); }
+  if (t === 2) { const [e, n, p] = pick(SHOP.filter(x => x[2] < 1000)), c = 1000 - p; return mcQ({ tricky: 1, text: `🪙 You pay ${noteH(1000)} for ${e} ${n} (${p}). How much change?`, vis: e, say: `You pay 1000 for ${n}. How much change?`, optCls: 'sm', reveal: `1000 − ${p} = ${money(c)}` }, money(c), uniq([c + 250, c - 250, 1000, p].filter(x => x > 0 && x !== c)).slice(0, 3).map(money)); }
+  const [v, big] = pick([[250, 500], [250, 1000], [500, 1000], [1000, 5000], [500, 5000]]), n = big / v;
+  return mcQ({ tricky: 1, text: `🤔 How many ${noteH(v)} notes make ${noteH(big)}?`, vis: '', say: `How many ${v} notes make ${big}?`, optCls: 'big', reveal: `${n} × ${v} = ${big}` }, String(n), uniq([n + 1, n - 1, n * 2, 2].filter(x => x > 0 && x !== n)).slice(0, 3).map(String));
+}
+const qLabel = (h, m) => m === 0 ? `${h} o'clock` : m === 30 ? `half past ${h}` : m === 15 ? `quarter past ${h}` : `quarter to ${h % 12 + 1}`;
+const qClockDeck = deck(range(0, 35));
+function genQuarter(i) {
+  const k = qClockDeck(), h = k % 12 + 1, m = [15, 30, 45][Math.floor(k / 12)], ans = qLabel(h, m);
+  const wrong = uniq([qLabel(h, [15, 30, 45].find(x => x !== m)), qLabel(h % 12 + 1, m), qLabel(h, 0), m === 45 ? `quarter to ${h}` : `quarter past ${h % 12 + 1}`]).filter(x => x !== ans);
+  return mcQ({ tricky: m === 45 ? 1 : 0, text: `⏰ ${pick(CLOCK_FUN)}<br>What time is it?`, vis: clockSVG(h, m), say: 'What time is it?', optCls: 'sm', reveal: `🕐 ${ans}`, fact: m === 45 && i < 4 ? 'Long hand on 9 = QUARTER TO the next hour!' : '' }, ans, wrong.slice(0, 3));
+}
+const oddDeck = deck(range(1, 99));
+function genOddEven(i) {
+  if (i % 2 === 0) { const n = oddDeck(), ev = n % 2 === 0; return { type: 'mc', text: `🧦 Is <span class="hl">${n}</span> odd or even?`, vis: n <= 12 ? '🧦'.repeat(n) : `<span style="font-size:70px">${n}</span>`, say: `Is ${n} odd or even?`, opts: ['odd', 'even'], answer: ev ? 1 : 0, optCls: 'big', reveal: `${n} is ${ev ? 'EVEN' : 'ODD'} — look at the last digit: ${n % 10}` }; }
+  const step = pick([2, 5, 10]), start = step * rnd(5), seq = range(0, 3).map(k => start + k * step);
+  return { type: 'num', text: `🐸 Count by ${step}s: what comes next? [?]`, vis: `<div class="seq">${seq.join(', ')}, ❓</div>`, numAns: start + 4 * step, say: seq.join(', ') };
+}
+
+// ---------- Science ----------
+const MATTER = [['🧊', 'ice', 0], ['🧃', 'juice', 1], ['♨️', 'steam', 2], ['🪨', 'rock', 0], ['🥛', 'milk', 1], ['🎈', 'air in a balloon', 2], ['📚', 'book', 0], ['🍯', 'honey', 1],
+  ['🍎', 'apple', 0], ['🫒', 'olive oil', 1], ['💨', 'wind', 2], ['🧸', 'teddy', 0], ['🌊', 'sea water', 1], ['🫧', 'bubbles inside', 2], ['🪙', 'coin', 0]];
+const CHAINS = [['🌿', '🐇', '🦊'], ['🍃', '🐛', '🐦'], ['🌾', '🐟', '🦈'], ['🌱', '🐭', '🦉'], ['🍀', '🐌', '🦆'], ['🌻', '🐝', '🐻']];
+const HABS = { '🏜️ desert': ['🐫', '🦂', '🦎'], '🌊 ocean': ['🦈', '🐙', '🐳'], '❄️ icy land': ['🐧', '🦭', '🐻‍❄️'], '🌳 forest': ['🦉', '🦌', '🐿️'], '🌾 Iraqi Marshes': ['🐃', '🦆', '🐸'] };
+const BODY = [['🧠', 'brain', 'helps me think'], ['❤️', 'heart', 'pumps blood'], ['🫁', 'lungs', 'breathe air'], ['🦴', 'bones', 'hold me up'], ['💪', 'muscles', 'make me move'], ['👅', 'tongue', 'tastes food'], ['👁️', 'eyes', 'help me see']];
+const HERO = [
+  { q: 'Does it MAKE its own light?', items: [['☀️ Sun', 0], ['🌙 Moon', 1], ['🔦 torch', 0], ['🪞 mirror', 1], ['🕯️ candle', 0], ['💡 lamp', 0], ['🥄 spoon', 1], ['🔥 fire', 0]], o: ['✅ Yes', '❌ No'] },
+  { q: 'Push or pull?', items: [['🛒 move a trolley', 0], ['🪁 fly a kite', 1], ['⚽ kick a ball', 0], ['🧲 magnet & clip', 1], ['🪥 squeeze toothpaste', 0], ['🏹 stretch a bow', 1], ['🚪 shut a door', 0], ['🪣 lift a bucket', 1]], o: ['👐 Push', '🤲 Pull'] },
+  { q: 'Which recycling bin?', items: [['📰 newspaper', 0], ['🥤 plastic cup', 1], ['🫙 glass jar', 2], ['📦 box', 0], ['🧴 bottle', 1], ['🍾 glass bottle', 2], ['🛍️ bag', 1]], o: ['📄 paper', '🧴 plastic', '🫙 glass'] },
+  { q: 'Good for the Earth?', items: [['🚰 tap off while brushing', 0], ['💡 lights on all day', 1], ['🌳 plant a tree', 0], ['🌊 rubbish in the river', 1], ['📄 use both sides of paper', 0], ['🚶 walk to the shop', 0]], o: ['😀 Yes!', '😢 No'] }
+];
+const matDeck = deck(MATTER), chainDeck = deck(CHAINS), bodyDeck2 = deck(BODY), heroItems = HERO.flatMap(h => h.items.map(it => [h, it])), heroDeck = deck(heroItems);
+const habAnimals = Object.entries(HABS).flatMap(([h, as]) => as.map(a => [a, h])), habDeck = deck(habAnimals);
+function genMatter(i) {
+  const [e, n, k] = matDeck(), o = ['🧱 Solid', '💧 Liquid', '💨 Gas'];
+  return { type: 'mc', tricky: k === 2 ? 1 : 0, text: `🧊 Is <span class="hl">${n}</span> a solid, a liquid or a gas?`, vis: e, say: `Is ${n} a solid, a liquid or a gas?`, opts: o, answer: k, reveal: `${e} ${n} = ${o[k]}`, fact: i === 0 ? 'Solids keep their shape, liquids flow, gases spread out everywhere!' : '' };
+}
+function genChain(i) {
+  const c = chainDeck(), k = rnd(3), all = uniq(CHAINS.flat());
+  return mcQ({ tricky: k === 0 ? 1 : 0, text: '🦊 Finish the food chain! (→ means "is eaten by")', vis: c.map((x, j) => j === k ? '❓' : x).join(' ➡️ '), say: 'Finish the food chain', optCls: 'big', reveal: c.join(' ➡️ '), fact: k === 0 && i < 5 ? 'A food chain always starts with a PLANT!' : '' }, c[k], fromOthers(c[k], all.filter(x => !c.includes(x) || x === c[k])));
+}
+function genHabitat(i) { const [a, h] = habDeck(); return mcQ({ text: 'Where does this animal live?', vis: a, say: 'Where does this animal live?', optCls: 'sm', reveal: `${a} → ${h}` }, h, fromOthers(h, Object.keys(HABS))); }
+function genBody2(i) {
+  const [e, n, j] = bodyDeck2();
+  if (i % 2 === 0) return mcQ({ text: `❤️ What does your <span class="hl">${n}</span> do?`, vis: e, say: `What does your ${n} do?`, optCls: 'sm', reveal: `${e} The ${n} ${j}!` }, j, fromOthers(j, BODY.map(x => x[2])));
+  return mcQ({ text: `❤️ Which part of me <span class="hl">${j}</span>?`, vis: '', say: `Which part ${j}?`, optCls: 'big', reveal: `${e} ${n}` }, e, fromOthers(e, BODY.map(x => x[0])));
+}
+function genEarthHero(i) { const [h, [it, k]] = heroDeck(); return { type: 'mc', tricky: it.includes('Moon') || it.includes('bucket') ? 1 : 0, text: `🌍 ${h.q}`, vis: `<div class="sent">${it}</div>`, say: `${it.replace(/^\S+\s/, '')}. ${h.q}`, opts: h.o, answer: k, reveal: `${it}: ${h.o[k]}` }; }
+
+/* ===================== PARENT ZONE: hint rules + PIN ===================== */
+const HINT_MODES = [
+  ['parent', '👨‍👩‍👦 Grown-up approves', 'Each hint needs your PIN'],
+  ['wrong', '⏳ After a wrong try', 'Try first, then the hint unlocks'],
+  ['stars', '⭐ Costs 2 stars', 'Think before spending!'],
+  ['off', '🚫 No hints', 'Brain-only mode'],
+  ['free', '🔓 Free hints', 'Any time (easiest)']
+];
+const hintMode = () => S.hintMode || 'parent';
+const hintLabel = () => ({ parent: '💡 Hint 🔒 ask a grown-up', wrong: '💡 Hint (try once first)', stars: '💡 Hint (−2 ⭐)', free: '💡 Need a hint?' })[hintMode()];
+// A grown-up check: the PIN if one is set, otherwise a sum too hard for a young child.
+function parentCheck(title, onOk, useMath = !S.pin) {
+  const a = 12 + rnd(8), b = 6 + rnd(4), need = useMath ? String(a * b).length : 4; let val = '';
+  modal(`<h2>🔒 ${title}</h2><p style="font-size:19px">${useMath ? `Grown-ups only: what is <b>${a} × ${b}</b>?` : 'Grown-up: type your 4-digit PIN'}</p>
+    <div id="pinv" style="font-size:40px;letter-spacing:10px;min-height:54px"></div>
+    <div class="pad" style="max-width:300px;grid-template-columns:repeat(3,1fr)">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button data-d="${d}">${d}</button>`).join('')}<button data-d="x" class="del" style="grid-column:auto">✖</button><button data-d="0">0</button><button data-d="del" class="del" style="grid-column:auto">⌫</button></div>
+    ${!useMath ? '<p><button class="hintb" id="forgot">Forgot PIN?</button></p>' : ''}`);
+  const show = () => { $('#pinv').textContent = '●'.repeat(val.length) + '○'.repeat(need - val.length); };
+  show();
+  $('#modal').querySelectorAll('.pad button').forEach(btn => btn.onclick = () => {
+    const d = btn.dataset.d;
+    if (d === 'x') return closeModal();
+    if (d === 'del') { val = val.slice(0, -1); return show(); }
+    if (val.length >= need) return;
+    val += d; sfx.tick(); show();
+    if (val.length === need) setTimeout(() => {
+      if (useMath ? +val === a * b : val === S.pin) { closeModal(); sfx.good(); onOk(); }
+      else { sfx.bad(); val = ''; show(); const p = $('#pinv'); p.style.animation = 'none'; void p.offsetWidth; p.style.animation = 'shake .4s'; }
+    }, 200);
+  });
+  const f = $('#forgot'); if (f) f.onclick = () => parentCheck(title, onOk, true);
+}
+function askHint(tries, show) {
+  const m = hintMode();
+  if (m === 'free') return show();
+  if (m === 'wrong') { if (tries > 0) return show(); sfx.boing(); return say('Try once first — then I can help! 💪'); }
+  if (m === 'stars') { if (S.stars < 2) { sfx.boing(); return say('You need 2 ⭐ for a hint. You can do it alone! 💪'); } S.stars -= 2; save(); header(); say('−2 ⭐ … here is your hint! 💡'); return show(); }
+  say('Ask a grown-up to unlock the hint! 👨‍👩‍👦'); parentCheck(`Hint for ${S.name}?`, show);
+}
+function newPin() {
+  let first = null, val = '';
+  const draw = msg => {
+    modal(`<h2>🔑 ${msg}</h2><div id="pinv" style="font-size:40px;letter-spacing:10px;min-height:54px">${'●'.repeat(val.length) + '○'.repeat(4 - val.length)}</div>
+      <div class="pad" style="max-width:300px;grid-template-columns:repeat(3,1fr)">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button data-d="${d}">${d}</button>`).join('')}<button data-d="x" class="del" style="grid-column:auto">✖</button><button data-d="0">0</button><button data-d="del" class="del" style="grid-column:auto">⌫</button></div>
+      <p class="note">Don't use the child's birthday — they might guess it! 😉</p>`);
+    $('#modal').querySelectorAll('.pad button').forEach(btn => btn.onclick = () => {
+      const d = btn.dataset.d;
+      if (d === 'x') return closeModal();
+      if (d === 'del') { val = val.slice(0, -1); return draw(msg); }
+      val += d; sfx.tick();
+      if (val.length < 4) return draw(msg);
+      if (first === null) { first = val; val = ''; return draw('Type the same PIN again'); }
+      if (val === first) { S.pin = val; save(); closeModal(); sfx.win(); say('PIN saved! 🔐'); parentPanel(); }
+      else { first = null; val = ''; sfx.bad(); draw('Not the same — start again'); }
+    });
+  };
+  draw('Choose a 4-digit PIN');
+}
+function parentPanel() {
+  go(); BACK = home;
+  main.innerHTML = `${topbar('🔒 Parent Zone', '#8a4fff')}<div class="card">
+    <h2 style="margin-top:0">💡 How can ${S.name} get a hint?</h2>
+    <div class="modes">${HINT_MODES.map(([k, t, s]) => `<button class="mode" data-k="${k}" style="${hintMode() === k ? 'box-shadow:0 0 0 5px #2fbf71' : ''}">${t}<small>${s}</small>${hintMode() === k ? '<span class="tag nw">✔ ON</span>' : ''}</button>`).join('')}</div>
+    <h2>🔑 Parent PIN</h2>
+    <p style="font-size:18px">${S.pin ? 'A PIN is set 🔐. You need it to open this zone and to approve hints.' : 'No PIN yet. Until you set one, a grown-up maths question (like 14 × 7) is used instead.'}</p>
+    <button class="big" id="setpin">${S.pin ? '🔁 Change PIN' : '🔑 Set a PIN'}</button>${S.pin ? '<button class="big pink" id="rmpin">🗑️ Remove PIN</button>' : ''}
+    <p class="note">Hints used so far: ${S.hintsUsed || 0} &nbsp;•&nbsp; Stars: ${S.stars} ⭐ &nbsp;•&nbsp; Everything is saved only on this device.</p></div>`;
+  main.querySelectorAll('.mode').forEach(b => b.onclick = () => { S.hintMode = b.dataset.k; save(); sfx.pop(); parentPanel(); });
+  $('#setpin').onclick = newPin;
+  const rm = $('#rmpin'); if (rm) rm.onclick = () => { S.pin = null; save(); sfx.pop(); parentPanel(); };
+}
+function parentZone() { parentCheck('Parent Zone', parentPanel); }
+
 /* ===================== question renderer ===================== */
 function renderQuestion(q, el, done, opt = {}) {
   const tok = SCREEN, maxTries = opt.oneTry ? 1 : 2, isAr = q.lang === 'ar', fast = opt.fast;
@@ -818,10 +1073,11 @@ function renderQuestion(q, el, done, opt = {}) {
   el.innerHTML = `${q.tricky && !fast ? '<div class="tricky">🧠 TRICKY ONE!</div>' : ''}
     <div class="qtext ${q.cls || ''} ${isAr ? 'ar' : ''}">${q.text.replace('[?]', '<span class="ansbox" id="ab">?</span>')} ${q.say && !fast ? '<button class="sayb" id="sayb">🔊</button>' : ''}</div>
     <div class="qvis">${q.vis || ''}</div>
-    ${q.hint && !fast ? '<div class="center"><button class="hintb" id="hintb">💡 Need a hint?</button></div><div id="hintbox" hidden></div>' : ''}
+    ${q.hint && !fast && hintMode() !== 'off' ? `<div class="center"><button class="hintb" id="hintb">${hintLabel()}</button></div><div id="hintbox" hidden></div>` : ''}
     <div id="ansArea"></div><div id="reveal" class="reveal"></div>`;
   if (q.say && !fast) { if (!q.quiet) later(() => speak(q.say, q.lang), 150); el.querySelector('#sayb').onclick = () => speak(q.say, q.lang); }
-  if (q.hint && !fast) el.querySelector('#hintb').onclick = e => { const hb = el.querySelector('#hintbox'); hb.innerHTML = q.hint; hb.hidden = false; e.target.remove(); sfx.pop(); };
+  if (q.hint && !fast && hintMode() !== 'off') el.querySelector('#hintb').onclick = e => askHint(tries, () => {
+    if (tok !== SCREEN) return; const hb = el.querySelector('#hintbox'); hb.innerHTML = q.hint; hb.hidden = false; e.target.remove(); sfx.pop(); S.hintsUsed = (S.hintsUsed || 0) + 1; save(); });
   const area = el.querySelector('#ansArea'), rev = el.querySelector('#reveal');
   function showReveal() { let h = q.reveal || ''; if (q.fact && !fast) h += `<div><span class="fact">💡 Did you know? ${q.fact}</span></div>`; rev.innerHTML = h; }
   function correct() {
@@ -1067,7 +1323,7 @@ const MONSTERS = [['👾', 'Zorg the Space Blob'], ['🐲', 'Drago the Lazy Drag
 function boss() {
   go(); BACK = home; const tok = SCREEN;
   const [m, name] = pick(MONSTERS), MAX = 8, seenQ = new Set(); let hp = MAX, hearts = 3, n = 0;
-  const gens = [genRhyme, genOpp, genVerb, genSilly, genArColor, genArOpp, genArBody, genArNum, genShape, () => genClock(5), () => genPattern(3), () => genTens(4), () => genDouble(4), genSound, genBaby, genDress, genLab, genSpace, () => genAdd(4), () => genSub(4), () => genEnStart(2), () => genEnMissing(2), () => genArFirst(2), () => genArDots(2), genSci, () => genCompare(3), genRiddle, () => genNear(5), () => genMissing(4), () => genStory(3)];
+  const gens = [genDigraph, genBlend, genMagicE, genWordLab, genTanShad, genSunMoon, genTaa, genHadha, genArQ, () => genHundred(3), () => genBigSum(2), () => genTimes(2), () => genFraction(1), () => genDinar(1), genQuarter, genMatter, genChain, genHabitat, genEarthHero, genRhyme, genOpp, genVerb, genSilly, genArColor, genArOpp, genArBody, genArNum, genShape, () => genClock(5), () => genPattern(3), () => genTens(4), () => genDouble(4), genSound, genBaby, genDress, genLab, genSpace, () => genAdd(4), () => genSub(4), () => genEnStart(2), () => genEnMissing(2), () => genArFirst(2), () => genArDots(2), genSci, () => genCompare(3), genRiddle, () => genNear(5), () => genMissing(4), () => genStory(3)];
   main.innerHTML = `${topbar('👾 Monster Battle', '#8a4fff')}<div class="arena"><div style="font-size:22px;font-weight:900">${name}</div><div class="mon" id="mon">${m}</div><div class="hpw"><div id="hp" style="width:100%"></div></div><div id="hearts" style="font-size:34px">❤️❤️❤️</div><div id="btxt" style="font-size:22px;font-weight:900;min-height:30px">Answer right to bonk the monster! 💥</div></div><div class="card" id="qc"></div>`;
   say(`Oh no! ${name} wants to steal our bananas! Bonk him with right answers! 💥`, true);
   const anim = c => { const e = $('#mon'); e.className = 'mon'; void e.offsetWidth; e.className = 'mon ' + c; };
@@ -1093,6 +1349,7 @@ function boss() {
 }
 
 /* ===================== worlds & menus ===================== */
+const L4 = (ico, t, s, gen, tag) => ({ ico, t, s, nw: 1, tag, run: b => runQuiz({ title: `${ico} ${t}`, col: '#8a4fff', gen, back: b }) });
 const WORLDS = {
   en: { title: 'English Land', ico: '🔤', col: '#ff5d8f', sub: 'Letters & Words', modes: [
     { ico: '✏️', t: 'Write BIG letters', s: 'A B C … Z', run: b => traceScreen({ title: '✏️ BIG letters', col: '#ff5d8f', items: T_EN_UP, back: b }) },
@@ -1148,6 +1405,18 @@ const WORLDS = {
     { ico: '🚀', t: 'Space Explorer', s: 'Planets, Moon & stars', nw: 1, tag: 1, run: b => runQuiz({ title: '🚀 Space Explorer', col: '#ff9f1c', gen: genSpace, back: b }) }
   ] }
 };
+WORLDS.lv4 = { title: 'Level 4', ico: '🚀', col: '#8a4fff', sub: 'Rocket Learner — Grade 2 skills', modes: [
+  L4('🤫', 'Sound Squad', 'English • sh ch th wh', genDigraph), L4('🐸', 'Blend It!', 'English • fr st cl sn…', genBlend), L4('🧙', 'Magic e', 'English • kit → kite', genMagicE),
+  L4('🧩', 'Word Lab', 'English • -s -es -ed, sun+flower, ? . !', genWordLab, 1),
+  L4('🐝', 'التنوين والشدّة', 'العربية • ـٌ ـً ـٍ ـّ', genTanShad, 1), L4('☀️', 'الشمسية والقمرية', 'العربية • الشَّمس / القَمَر', genSunMoon), L4('🐋', 'ة أم ت أم ه؟', 'العربية • سمكة، حوت، وجه', genTaa),
+  L4('👫', 'هذا وهذه والضمائر', 'العربية • هو، هي، أنا، نحن', genHadha), L4('❓', 'أدوات الاستفهام', 'العربية • مَن، ما، أين، متى، كم', genArQ),
+  L4('💯', 'Hundred Hops', 'Math • +10 −10 on the 100 chart', genHundred), L4('🐘', 'Big Number Sums', 'Math • 2-digit + and −', genBigSum, 1), L4('🍪', 'Equal Groups ×', 'Math • 3 groups of 4', genTimes),
+  L4('🍕', 'Fraction Pizza', 'Math • ½ ⅓ ¼ ¾', genFraction), L4('💵', "Momo's Market", 'Math • Iraqi dinars', genDinar, 1), L4('⏰', 'Quarter Clock', 'Math • quarter past / to', genQuarter, 1),
+  L4('🧦', 'Odd, Even & Skip', 'Math • count by 2s 5s 10s', genOddEven),
+  L4('🧊', 'Solid, Liquid, Gas', 'Science • matter', genMatter), L4('🦊', 'Food Chains', 'Science • who eats whom', genChain), L4('🐃', 'Animal Homes', 'Science • habitats + Iraqi Marshes', genHabitat),
+  L4('❤️', 'Body Boss', 'Science • brain, heart, lungs…', genBody2), L4('🌍', 'Earth Hero', 'Science • light, forces, recycling', genEarthHero),
+  { ico: '🖨️', t: 'Printable book', s: 'Rocket Learner Level 4 (PDF, 43 pages)', run: () => { window.open('printables/Rocket_Learner_Level4.pdf', '_blank'); } }
+] };
 function home() {
   go(); BACK = home; header();
   const next = PER - (S.stars % PER);
