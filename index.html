@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Rami's Fun Learning Planet 🪐</title>
+<meta name="theme-color" content="#ff5d8f">
+<meta name="description" content="English, Arabic, Math and Science games for Grade 1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fun Planet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:'Comic Sans MS','Chalkboard SE','Segoe UI',sans-serif;color:#2b2d42;background:linear-gradient(160deg,#fff3c4,#ffd6e8 45%,#cfeaff);min-height:100vh;overflow-x:hidden;user-select:none;-webkit-user-select:none}
+.ar{font-family:'Segoe UI',Tahoma,Arial,sans-serif;direction:rtl}
+header{display:flex;align-items:center;gap:10px;padding:8px 14px;background:rgba(255,255,255,.75);position:sticky;top:0;z-index:20;box-shadow:0 2px 10px #0001}
+.hbtn{border:none;background:#fff;border-radius:14px;padding:6px 12px;font-size:24px;cursor:pointer;box-shadow:0 3px 0 #0002;font-family:inherit}
+.hbtn:active,.opt:active,.mode:active,.world:active,.tile:active,.pad button:active,.big:active{transform:translateY(3px);box-shadow:none}
+.brand{font-weight:900;font-size:22px;flex:1;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand span{background:linear-gradient(90deg,#ff5d8f,#ff9f1c,#2fbf71,#4d8af0,#8a4fff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.starbox{background:#fff7d1;border-radius:20px;padding:4px 14px;font-weight:900;font-size:22px;box-shadow:0 3px 0 #e8c95a}
+.starbox.bump{animation:pop .5s}
+main{max-width:980px;margin:0 auto;padding:14px 14px 130px}
+h1.title{text-align:center;font-size:34px;margin:8px 0 18px}
+.worlds{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px}
+.world{border:none;border-radius:30px;padding:20px 12px;color:#fff;font-size:26px;font-weight:900;cursor:pointer;box-shadow:0 8px 0 #0003;font-family:inherit;transition:transform .15s;text-shadow:0 2px 0 #0003}
+.world .ico{font-size:66px;display:block;animation:bob 2.4s ease-in-out infinite}
+.world:hover{transform:translateY(-4px) rotate(-1.5deg)}
+.world small{display:block;font-size:15px;font-weight:700;margin-top:4px}
+.topbar{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.topbar h2{margin:0;font-size:28px}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.mode{background:#fff;border:none;border-radius:22px;padding:16px 12px;font-size:21px;font-weight:900;cursor:pointer;box-shadow:0 6px 0 #0002;font-family:inherit;text-align:center;color:#2b2d42}
+.mode .ico{font-size:44px;display:block}
+.mode small{display:block;font-size:14px;font-weight:700;color:#777;margin-top:3px}
+.mode .tag{display:inline-block;background:#8a4fff;color:#fff;border-radius:10px;padding:1px 8px;font-size:12px;margin-top:5px}
+.card{background:#fff;border-radius:28px;padding:18px;box-shadow:0 10px 30px #0001;position:relative}
+.center{text-align:center}
+.prog{display:flex;gap:7px;justify-content:center;margin-bottom:12px;flex-wrap:wrap}
+.prog i{width:20px;height:20px;border-radius:50%;background:#e4e7f2;display:block;transition:.3s}
+.prog i.ok{background:#2ecc71}.prog i.no{background:#ff6b6b}.prog i.cur{background:#ffc93c;transform:scale(1.35)}
+.qtext{font-size:28px;font-weight:900;text-align:center;margin:6px 0;line-height:1.35}
+.qtext.eqn{font-size:54px;letter-spacing:2px}
+.op{color:#ff5d8f}
+.hl{color:#ff5d8f;font-size:1.3em}
+.qvis{font-size:60px;text-align:center;line-height:1.25;margin:6px 0}
+.erow{font-size:32px;display:inline-block;max-width:420px;vertical-align:middle;line-height:1.2}
+.erow .gap{display:inline-block;width:12px}
+.gone{opacity:.22;filter:grayscale(1)}
+.small{font-size:20px;font-weight:800;color:#a05a00}
+.sayb,.hintb{border:none;background:#eaf2ff;border-radius:50%;width:52px;height:52px;font-size:26px;cursor:pointer;vertical-align:middle;box-shadow:0 3px 0 #c7d8f5}
+.hintb{border-radius:16px;width:auto;padding:0 16px;font-size:20px;font-family:inherit;font-weight:800;background:#fff4d6;box-shadow:0 3px 0 #ecd28c}
+.nline{width:100%;max-width:860px;display:block;margin:8px auto}
+.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:14px}
+.opts.three{grid-template-columns:repeat(3,1fr)}
+.opt{font-size:30px;font-weight:900;padding:16px 8px;border:none;border-radius:22px;cursor:pointer;color:#fff;box-shadow:0 6px 0 #0003;font-family:inherit;min-height:84px;text-shadow:0 2px 0 #0002}
+.opt.big{font-size:52px}
+.opt.ar{font-size:46px;font-family:'Segoe UI',Tahoma,Arial,sans-serif}
+.opt:nth-child(4n+1){background:#ff6b9a}.opt:nth-child(4n+2){background:#4d8af0}.opt:nth-child(4n+3){background:#ff9f1c}.opt:nth-child(4n+4){background:#8a4fff}
+.opt.plain{background:#fff!important;color:#2b2d42;text-shadow:none;box-shadow:0 6px 0 #d7dcea;border:3px solid #e4e7f2}
+.opt.sm{font-size:22px;line-height:1.25}
+.opt.arw{font-size:32px;font-family:'Segoe UI',Tahoma,Arial,sans-serif;direction:rtl}
+.opt.right{background:#2ecc71!important;animation:pop .45s;box-shadow:0 0 0 6px #b8f5cf}
+.opt.wrong{background:#c9c9c9!important;animation:shake .4s}
+.tricky{display:table;margin:0 auto 6px;background:#8a4fff;color:#fff;border-radius:14px;padding:4px 14px;font-size:18px;font-weight:900;animation:wig 1s infinite}
+.pad{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;max-width:540px;margin:14px auto 0}
+.pad button{font-size:34px;font-weight:900;padding:12px 0;border:none;border-radius:18px;background:#eaf2ff;color:#2b5fc2;box-shadow:0 5px 0 #b9cdf0;cursor:pointer;font-family:inherit}
+.pad .del{grid-column:span 2;background:#ffe3e3;color:#d33;box-shadow:0 5px 0 #f3b5b5}
+.pad .ok{grid-column:span 3;background:#2ecc71;color:#fff;box-shadow:0 5px 0 #1d9c53}
+.ansbox{display:inline-block;min-width:96px;border:5px dashed #4d8af0;border-radius:20px;padding:0 14px;color:#4d8af0;background:#f2f7ff;text-align:center}
+.ansbox.good{border-style:solid;border-color:#2ecc71;color:#2ecc71;background:#eafff2;animation:pop .4s}
+.ansbox.bad{border-color:#ff6b6b;color:#ff6b6b;animation:shake .4s}
+.reveal{text-align:center;font-size:26px;font-weight:900;color:#1d9c53;min-height:10px;margin-top:10px}
+.fact{background:#fff7d1;border-radius:16px;padding:8px 14px;font-size:19px;color:#7a5600;display:inline-block;margin-top:6px}
+.slots{display:flex;gap:10px;justify-content:center;margin:14px 0;flex-wrap:wrap}
+.slot,.lbox{width:72px;height:82px;border-radius:16px;border:4px dashed #b9c3e0;font-size:48px;font-weight:900;display:grid;place-items:center;background:#f7f9ff;cursor:pointer}
+.slot.f,.lbox{border-style:solid;border-color:#4d8af0;background:#fff;color:#4d8af0}
+.lbox.miss{border-style:dashed;border-color:#ff5d8f;color:#ff5d8f;background:#fff0f5;animation:wig 1.2s infinite}
+.slot.bad{border-color:#ff6b6b;color:#ff6b6b;animation:shake .4s}
+.slot.good{border-color:#2ecc71;color:#2ecc71;background:#eafff2}
+.boxes{display:flex;gap:8px;justify-content:center;margin-top:8px}
+.tiles{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.tile{width:76px;height:76px;font-size:44px;font-weight:900;border:none;border-radius:18px;background:#ffc93c;color:#5b3b00;box-shadow:0 6px 0 #d99a00;cursor:pointer;font-family:inherit}
+.tile.used{visibility:hidden}
+.joined{font-size:64px;font-weight:900;text-align:center;color:#2ecc71;min-height:10px}
+.bigl{font-size:150px;line-height:1.1;color:#4d8af0}
+canvas#tc{width:100%;max-width:860px;display:block;margin:6px auto;background:#fffdf7;border-radius:22px;touch-action:none;box-shadow:inset 0 0 0 4px #ffe08a;cursor:crosshair}
+.tracetop{display:flex;align-items:center;justify-content:center;gap:12px;font-size:30px;font-weight:900;flex-wrap:wrap;text-align:center}
+.tbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+.tb{border:none;border-radius:18px;padding:10px 16px;font-size:21px;font-weight:900;cursor:pointer;font-family:inherit;background:#eef1f8;box-shadow:0 5px 0 #cfd5e6}
+.tb.go{background:#2ecc71;color:#fff;box-shadow:0 5px 0 #1d9c53;font-size:24px;padding:10px 26px}
+.tb.on{background:#8a4fff;color:#fff;box-shadow:0 5px 0 #5a2cc0}
+.tb.glow{animation:pop 1s infinite}
+#tmsg{text-align:center;font-size:24px;font-weight:900;min-height:36px;margin-top:8px}
+.strip{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
+.strip button{min-width:44px;height:44px;border:none;border-radius:12px;background:#f1f3f9;font-size:20px;font-weight:900;cursor:pointer;font-family:inherit;padding:0 8px}
+.strip button.cur{background:#ffc93c}
+.strip button.done{background:#d4f8e2;color:#1d9c53}
+#mascot{position:fixed;left:12px;bottom:10px;font-size:70px;z-index:30;cursor:pointer;filter:drop-shadow(0 4px 2px #0003);line-height:1}
+#bubble{position:fixed;left:92px;bottom:58px;max-width:min(380px,72vw);background:#fff;border-radius:20px 20px 20px 4px;padding:10px 16px;font-size:19px;font-weight:900;box-shadow:0 6px 20px #0002;z-index:30;opacity:0;transform:scale(.5);transform-origin:bottom left;transition:.2s;pointer-events:none}
+#bubble.show{opacity:1;transform:scale(1)}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:50}
+.combo{position:fixed;top:38%;left:50%;font-size:58px;font-weight:900;color:#ff5e00;text-shadow:0 4px 0 #fff,0 8px 24px #0005;z-index:60;animation:zoom 1.6s forwards;pointer-events:none;white-space:nowrap}
+.modal{position:fixed;inset:0;background:#0006;display:grid;place-items:center;z-index:70}
+.modal .card{max-width:420px;text-align:center;animation:pop .5s}
+.big{border:none;border-radius:22px;padding:14px 26px;font-size:26px;font-weight:900;cursor:pointer;font-family:inherit;color:#fff;background:#4d8af0;box-shadow:0 6px 0 #2b5fc2;margin:6px}
+.big.green{background:#2ecc71;box-shadow:0 6px 0 #1d9c53}
+.big.pink{background:#ff5d8f;box-shadow:0 6px 0 #c93a68}
+.trophy{font-size:120px;animation:dance .6s 3}
+.stickers{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:12px}
+.stk{background:#fff;border-radius:20px;font-size:56px;text-align:center;padding:10px 0;box-shadow:0 5px 0 #0001;cursor:pointer}
+.stk.lock{filter:grayscale(1);opacity:.35;font-size:40px;padding:18px 0}
+.arena{text-align:center;background:linear-gradient(#2b2d72,#5b3fa8);border-radius:28px;padding:14px;color:#fff;margin-bottom:12px}
+.mon{font-size:110px;display:inline-block;animation:bob 1.6s infinite}
+.mon.hit{animation:hit .5s}
+.mon.laugh{animation:dance .3s 4}
+.hpw{height:22px;background:#0005;border-radius:12px;overflow:hidden;max-width:420px;margin:6px auto}
+.hpw div{height:100%;background:linear-gradient(90deg,#ff5d5d,#ffb13b);transition:width .4s}
+.race{display:flex;justify-content:space-around;font-size:28px;font-weight:900;margin-bottom:10px;flex-wrap:wrap;gap:8px}
+.race span{background:#fff;border-radius:18px;padding:6px 16px;box-shadow:0 4px 0 #0001}
+.note{font-size:14px;color:#777;text-align:center;margin-top:12px}
+.blob{display:inline-block;border-radius:50%;border:3px solid #2b2d42;vertical-align:middle;box-shadow:inset -6px -6px 0 #0001}
+.sent{display:inline-block;font-size:34px;font-weight:900;background:#fff7d1;border-radius:20px;padding:12px 22px;line-height:1.35;max-width:760px}
+.seq{font-size:48px;letter-spacing:4px;font-weight:900;line-height:1.3}
+.pv{display:flex;gap:8px;justify-content:center;align-items:flex-end;flex-wrap:wrap;margin:6px 0}
+.rod{display:grid;grid-template-rows:repeat(10,13px);gap:2px;padding:3px;background:#4d8af0;border-radius:6px}
+.rod i{width:16px;height:13px;background:#cfe0ff;border-radius:3px;display:block}
+.ones{display:grid;grid-template-columns:repeat(3,18px);gap:3px;align-content:end}
+.ones i{width:18px;height:18px;background:#ff9f1c;border-radius:4px;display:block;box-shadow:inset -2px -2px 0 #0002}
+.mode .tag.nw{background:#2fbf71}
+#installBtn{display:none}
+@keyframes bob{50%{transform:translateY(-9px)}}
+@keyframes pop{50%{transform:scale(1.13)}}
+@keyframes shake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+@keyframes wig{50%{transform:rotate(-4deg)}}
+@keyframes zoom{0%{transform:translate(-50%,-50%) scale(.2);opacity:0}25%{transform:translate(-50%,-50%) scale(1.25);opacity:1}100%{transform:translate(-50%,-110%) scale(1);opacity:0}}
+@keyframes dance{25%{transform:rotate(-15deg) scale(1.1)}75%{transform:rotate(15deg) scale(1.1)}}
+@keyframes hit{20%{transform:translateX(-25px) rotate(-20deg);filter:brightness(3)}60%{transform:translateX(20px) rotate(15deg)}}
+@media (max-width:600px){.sent{font-size:24px}.seq{font-size:34px}.opt.sm{font-size:17px}.opt.arw{font-size:24px}.qtext{font-size:22px}.qtext.eqn{font-size:40px}.opt{font-size:24px}.opt.big{font-size:40px}.slot,.lbox{width:56px;height:66px;font-size:36px}.tile{width:60px;height:60px;font-size:34px}#mascot{font-size:52px}#bubble{left:70px}}
+</style>
+</head>
+<body>
+<header>
+  <button class="hbtn" onclick="home()" title="Home">🏠</button>
+  <div class="brand" id="brand" title="Tap to change name"></div>
+  <div class="starbox" id="starbox">⭐ 0</div>
+  <button class="hbtn" onclick="stickerBook()" title="Sticker book">📒</button>
+  <button class="hbtn" id="installBtn" title="Install the app">📲</button>
+  <button class="hbtn" id="sndBtn" onclick="toggleSound()" title="Sound">🔊</button>
+</header>
+<main id="main"></main>
+<div id="mascot" title="Tap me for a joke!">🐵</div>
+<div id="bubble"></div>
+<canvas id="fx"></canvas>
+
+<script>
+/* ===================== helpers & state ===================== */
+const $ = s => document.querySelector(s);
+const main = $('#main');
+const rnd = n => Math.floor(Math.random() * n);
+const pick = a => a[rnd(a.length)];
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+const SAVE = 'ramiFunPlanet_v1';
+const S = Object.assign({ name: 'Rami', stars: 0, stickers: [], best: {}, sound: true }, JSON.parse(localStorage.getItem(SAVE) || '{}'));
+const save = () => localStorage.setItem(SAVE, JSON.stringify(S));
+let SCREEN = 0, BACK = () => home(), keyHandler = null, streak = 0;
+function go() { SCREEN++; keyHandler = null; if ('speechSynthesis' in window) speechSynthesis.cancel(); window.scrollTo(0, 0); }
+addEventListener('keydown', e => keyHandler && keyHandler(e));
+
+/* ===================== sound ===================== */
+let AC = null;
+function ac() { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); return AC; }
+function tone(f, d = .15, type = 'sine', t0 = 0, vol = .18, f2 = null) {
+  if (!S.sound) return;
+  try {
+    const c = ac(), o = c.createOscillator(), g = c.createGain(), t = c.currentTime + t0;
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+    o.connect(g).connect(c.destination); o.start(t); o.stop(t + d + .03);
+  } catch (e) {}
+}
+const sfx = {
+  pop: () => tone(620, .08, 'sine', 0, .15, 950),
+  good: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .18, 'triangle', i * .07, .18)),
+  bad: () => { tone(320, .35, 'sawtooth', 0, .07, 90); tone(160, .3, 'square', .28, .05, 240); },
+  boing: () => tone(140, .45, 'sine', 0, .28, 700),
+  win: () => [523, 523, 659, 784, 659, 784, 1047].forEach((f, i) => tone(f, .22, 'triangle', i * .13, .2)),
+  hit: () => { tone(160, .25, 'square', 0, .14, 40); tone(900, .1, 'sawtooth', 0, .05, 200); },
+  laugh: () => [0, 1, 2, 3, 4].forEach(i => tone(520 - i * 35, .1, 'square', i * .12, .06, 420 - i * 35)),
+  tick: () => tone(1200, .04, 'sine', 0, .06)
+};
+let voices = [];
+function loadV() { voices = speechSynthesis.getVoices(); }
+if ('speechSynthesis' in window) { loadV(); speechSynthesis.onvoiceschanged = loadV; }
+const hasArVoice = () => voices.some(v => v.lang.toLowerCase().startsWith('ar'));
+function speak(text, lang = 'en') {
+  if (!S.sound || !('speechSynthesis' in window) || !text) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  const v = voices.find(v => v.lang.toLowerCase().startsWith(lang === 'ar' ? 'ar' : 'en'));
+  if (v) u.voice = v;
+  u.lang = lang === 'ar' ? 'ar-SA' : 'en-US'; u.rate = .85; u.pitch = 1.15;
+  speechSynthesis.speak(u);
+}
+function toggleSound() { S.sound = !S.sound; save(); $('#sndBtn').textContent = S.sound ? '🔊' : '🔇'; if (!S.sound && 'speechSynthesis' in window) speechSynthesis.cancel(); }
+
+/* ===================== confetti / fx ===================== */
+const fx = $('#fx'), fc = fx.getContext('2d'); let parts = [], fxRun = false;
+function sizeFx() { fx.width = innerWidth; fx.height = innerHeight; }
+addEventListener('resize', sizeFx); sizeFx();
+function burst(n = 60, emojis = null, x = innerWidth / 2, y = innerHeight / 2.5) {
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2, sp = 3 + Math.random() * 10;
+    parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 6, c: `hsl(${rnd(360)},90%,60%)`, e: emojis ? pick(emojis) : null, life: 80 + rnd(50), rot: Math.random() * 6, vr: (Math.random() - .5) * .3 });
+  }
+  if (!fxRun) { fxRun = true; requestAnimationFrame(fxLoop); }
+}
+function fxLoop() {
+  fc.clearRect(0, 0, fx.width, fx.height);
+  parts = parts.filter(p => p.life-- > 0);
+  for (const p of parts) {
+    p.vy += .25; p.x += p.vx; p.y += p.vy; p.vx *= .99; p.rot += p.vr;
+    fc.save(); fc.globalAlpha = Math.min(1, p.life / 30); fc.translate(p.x, p.y); fc.rotate(p.rot);
+    if (p.e) { fc.font = '30px serif'; fc.fillText(p.e, -15, 10); } else { fc.fillStyle = p.c; fc.fillRect(-6, -3, 12, 7); }
+    fc.restore();
+  }
+  if (parts.length) requestAnimationFrame(fxLoop); else { fxRun = false; fc.clearRect(0, 0, fx.width, fx.height); }
+}
+function combo(text) { const d = document.createElement('div'); d.className = 'combo'; d.innerHTML = text; document.body.appendChild(d); setTimeout(() => d.remove(), 1700); }
+
+/* ===================== mascot ===================== */
+const GOOD = ['Super {n}! 🌟', 'WOW! Your brain is HUGE! 🧠', 'Banana-tastic! 🍌', 'You are a genius! 🤓', 'High five! ✋', 'BOOM! Nailed it! 💥', 'My tail is dancing! 🐒', 'Yummy answer! 😋', 'Rocket brain! 🚀', 'Teacher would be proud! 🍎'];
+const BAD = ['Oops! My banana slipped! 🍌 Try again!', 'Hmm… think again, detective! 🕵️', 'Almost! One more try! 💪', 'Silly monkey brain! Again! 🙈', 'Not quite… you can do it! 🚀', 'Uh-oh! The answer is hiding! 👀'];
+const JOKES = [
+  'Why is 6 afraid of 7? Because 7, 8, 9! 😱',
+  'What do you call a sleeping dinosaur? A dino-SNORE! 🦖💤',
+  'Why did the math book look sad? It had too many problems! 📚😂',
+  'What letter is a drink? T! (tea) 🍵',
+  'Which letter has lots of water? C! (sea) 🌊',
+  'What do you call a bear with no teeth? A gummy bear! 🐻',
+  'Why are fish so smart? They live in schools! 🐠🏫',
+  'Why did the cow go to space? To see the MOOOON! 🐮🌙',
+  'What has hands but cannot clap? A clock! ⏰',
+  'What do you call a dog magician? A labracadabrador! 🐶🎩',
+  'Why did the banana go to the doctor? It was not PEELING well! 🍌🤒',
+  'What is a cat\'s favourite colour? Purrrrple! 🐱💜',
+  'Why did the student eat his homework? The teacher said it was a piece of cake! 🍰',
+  'What do you call a fish with no eyes? A fsh! 🐟',
+  'Why did the teddy bear say no to dessert? It was already STUFFED! 🧸',
+  'What do you call a sleepy bull? A bull-DOZER! 🐂💤',
+  'Why do bees have sticky hair? They use honey-COMBS! 🐝',
+  'What do you call a train that sneezes? An achoo-choo train! 🚂🤧',
+  'Why did the cookie go to the doctor? It felt CRUMMY! 🍪',
+  'What do elves learn at school? The ELF-abet! 🧝',
+  'What do you call a pig that does karate? A PORK chop! 🐷🥋',
+  'Why can\'t a nose be 12 inches long? Then it would be a FOOT! 👃🦶',
+  'What is a snake\'s favourite subject? HISS-tory! 🐍📜',
+  'Why did the computer go to the doctor? It had a VIRUS! 💻🤒'
+];
+let bubT;
+function say(msg, dance) {
+  const b = $('#bubble'); b.innerHTML = msg.replace('{n}', S.name); b.classList.add('show');
+  clearTimeout(bubT); bubT = setTimeout(() => b.classList.remove('show'), 3400);
+  const m = $('#mascot'); m.style.animation = 'none'; void m.offsetWidth; m.style.animation = dance ? 'dance .5s 3' : 'pop .45s';
+}
+$('#mascot').onclick = () => { const j = pick(JOKES); say(j, true); speak(j.replace(/[^\w\s?!.,']/g, '')); sfx.boing(); };
+
+/* ===================== stars & stickers ===================== */
+const STICKERS = ['🦄', '🐉', '🦖', '🚀', '🦁', '🐼', '🐙', '🦋', '🏎️', '🧸', '🐬', '🦕', '🛸', '🐯', '🦜', '🌈', '🏆', '👑', '🎸', '🐳', '🦊', '🐧', '⚡', '🍕', '🤖', '🦒', '🐢', '🎈', '🌋', '🪐'];
+const PER = 10;
+function header() {
+  $('#brand').innerHTML = `🪐 <span>${S.name}'s Fun Planet</span>`;
+  $('#starbox').textContent = '⭐ ' + S.stars;
+  $('#sndBtn').textContent = S.sound ? '🔊' : '🔇';
+}
+$('#brand').onclick = () => { const n = prompt('What is your name? 😊', S.name); if (n && n.trim()) { S.name = n.trim().slice(0, 14); save(); header(); } };
+function addStars(n) {
+  if (n <= 0) return;
+  S.stars += n;
+  const sb = $('#starbox'); sb.classList.remove('bump'); void sb.offsetWidth; sb.classList.add('bump');
+  let newOne = null;
+  while (Math.floor(S.stars / PER) > S.stickers.length && S.stickers.length < STICKERS.length) { newOne = STICKERS[S.stickers.length]; S.stickers.push(newOne); }
+  save(); header();
+  if (newOne) setTimeout(() => {
+    sfx.win(); burst(80, [newOne, '⭐']);
+    modal(`<div class="trophy">${newOne}</div><h2>NEW STICKER! 🎉</h2><p style="font-size:20px">You collected ${S.stars} stars!<br>Look in your 📒 Sticker Book.</p><button class="big green" onclick="closeModal()">YAY! 🙌</button>`);
+  }, 900);
+}
+function modal(html) { closeModal(); const m = document.createElement('div'); m.className = 'modal'; m.id = 'modal'; m.innerHTML = `<div class="card">${html}</div>`; document.body.appendChild(m); }
+function closeModal() { const m = $('#modal'); if (m) m.remove(); }
+function onCorrectStreak() {
+  streak++;
+  if (streak === 3) combo('🔥 3 in a row!');
+  else if (streak === 5) { combo('⚡ SUPER x5! +2⭐'); addStars(2); burst(60, ['⚡', '⭐']); }
+  else if (streak === 10) { combo('🚀 MEGA x10! +5⭐'); addStars(5); burst(100, ['🚀', '⭐', '🎉']); }
+  else if (streak > 10 && streak % 5 === 0) { combo(`🌋 UNSTOPPABLE x${streak}! +3⭐`); addStars(3); burst(80); }
+}
+
+/* ===================== DATA ===================== */
+const LET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+const EN = [['A', 'Apple', '🍎'], ['B', 'Bee', '🐝'], ['C', 'Cat', '🐱'], ['D', 'Dog', '🐶'], ['E', 'Egg', '🥚'], ['F', 'Fish', '🐟'], ['G', 'Grapes', '🍇'], ['H', 'Hat', '🎩'], ['I', 'Ice cream', '🍦'], ['J', 'Juice', '🧃'], ['K', 'Kite', '🪁'], ['L', 'Lion', '🦁'], ['M', 'Moon', '🌙'], ['N', 'Nose', '👃'], ['O', 'Orange', '🍊'], ['P', 'Pig', '🐷'], ['Q', 'Queen', '👸'], ['R', 'Rabbit', '🐰'], ['S', 'Sun', '☀️'], ['T', 'Tree', '🌳'], ['U', 'Umbrella', '☂️'], ['V', 'Van', '🚐'], ['W', 'Whale', '🐳'], ['X', 'X-ray', '🩻'], ['Y', 'Yo-yo', '🪀'], ['Z', 'Zebra', '🦓']];
+const EN_WORDS = [['cat', '🐱'], ['dog', '🐶'], ['sun', '☀️'], ['pig', '🐷'], ['bus', '🚌'], ['hat', '🎩'], ['cup', '☕'], ['bed', '🛏️'], ['egg', '🥚'], ['ant', '🐜'], ['bee', '🐝'], ['cow', '🐮'], ['fox', '🦊'], ['key', '🔑'], ['car', '🚗'], ['box', '📦'], ['hen', '🐔'], ['bat', '🦇'], ['fish', '🐟'], ['frog', '🐸'], ['cake', '🎂'], ['star', '⭐'], ['moon', '🌙'], ['tree', '🌳'], ['book', '📖'], ['duck', '🦆'], ['ball', '⚽'], ['milk', '🥛'], ['lion', '🦁'], ['bear', '🐻'], ['nest', '🪺'], ['ship', '🚢']];
+// letter, name, word, emoji, dots, dot position
+const AR = [['ا', 'ألف', 'أرنب', '🐰', 0, ''], ['ب', 'باء', 'بطة', '🦆', 1, 'تحت'], ['ت', 'تاء', 'تفاحة', '🍎', 2, 'فوق'], ['ث', 'ثاء', 'ثعلب', '🦊', 3, 'فوق'], ['ج', 'جيم', 'جمل', '🐫', 1, ''], ['ح', 'حاء', 'حصان', '🐴', 0, ''], ['خ', 'خاء', 'خروف', '🐑', 1, 'فوق'], ['د', 'دال', 'دب', '🐻', 0, ''], ['ذ', 'ذال', 'ذرة', '🌽', 1, 'فوق'], ['ر', 'راء', 'ريشة', '🪶', 0, ''], ['ز', 'زاي', 'زرافة', '🦒', 1, 'فوق'], ['س', 'سين', 'سمكة', '🐟', 0, ''], ['ش', 'شين', 'شمس', '☀️', 3, 'فوق'], ['ص', 'صاد', 'صاروخ', '🚀', 0, ''], ['ض', 'ضاد', 'ضفدع', '🐸', 1, 'فوق'], ['ط', 'طاء', 'طائرة', '✈️', 0, ''], ['ظ', 'ظاء', 'ظرف', '✉️', 1, 'فوق'], ['ع', 'عين', 'عنب', '🍇', 0, ''], ['غ', 'غين', 'غيمة', '☁️', 1, 'فوق'], ['ف', 'فاء', 'فيل', '🐘', 1, 'فوق'], ['ق', 'قاف', 'قمر', '🌙', 2, 'فوق'], ['ك', 'كاف', 'كتاب', '📖', 0, ''], ['ل', 'لام', 'ليمون', '🍋', 0, ''], ['م', 'ميم', 'موز', '🍌', 0, ''], ['ن', 'نون', 'نحلة', '🐝', 1, 'فوق'], ['ه', 'هاء', 'هدية', '🎁', 0, ''], ['و', 'واو', 'وردة', '🌹', 0, ''], ['ي', 'ياء', 'يد', '✋', 2, 'تحت']];
+const AR_LET = AR.map(a => a[0]);
+const AR_WORDS = [['قط', '🐱'], ['باب', '🚪'], ['بيت', '🏠'], ['شمس', '☀️'], ['قمر', '🌙'], ['موز', '🍌'], ['دب', '🐻'], ['فيل', '🐘'], ['سمك', '🐟'], ['كلب', '🐶'], ['ورد', '🌹'], ['جمل', '🐫'], ['نمر', '🐯'], ['أسد', '🦁'], ['عين', '👁️'], ['يد', '✋'], ['نار', '🔥'], ['كرة', '⚽'], ['بطة', '🦆'], ['تمر', '🌴'], ['حليب', '🥛'], ['سيارة', '🚗']];
+const AR_TWINS = [['ب', 'ت', 'ث', 'ن'], ['ج', 'ح', 'خ'], ['د', 'ذ'], ['ر', 'ز'], ['س', 'ش'], ['ص', 'ض'], ['ط', 'ظ'], ['ع', 'غ'], ['ف', 'ق']];
+const arName = l => (AR.find(a => a[0] === l) || [l, l])[1];
+const NUM_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty', 'twenty-one', 'twenty-two', 'twenty-three', 'twenty-four', 'twenty-five', 'twenty-six', 'twenty-seven', 'twenty-eight', 'twenty-nine', 'thirty'];
+
+const SCI = [
+  { e: '🐟', q: 'Where does a fish live?', o: ['🌊 Water', '🌳 Tree', '🏜️ Desert', '☁️ Cloud'], f: 'Fish breathe under water with gills!' },
+  { e: '🌱', q: 'What does a plant need to grow?', o: ['☀️ Sun + 💧 Water', '🍬 Candy', '📺 TV', '🧦 Socks'], f: 'Plants make their own food from sunlight!' },
+  { e: '👃', q: 'We SMELL with our...', o: ['👃 Nose', '👂 Ear', '🦶 Foot', '✋ Hand'] },
+  { e: '👂', q: 'We HEAR with our...', o: ['👂 Ears', '👁️ Eyes', '👅 Tongue', '👃 Nose'] },
+  { e: '👅', q: 'We TASTE food with our...', o: ['👅 Tongue', '👂 Ear', '💇 Hair', '🦵 Knee'], f: 'Your tongue has thousands of taste buds!' },
+  { e: '👁️', q: 'We SEE with our...', o: ['👁️ Eyes', '👂 Ears', '👄 Mouth', '🦶 Feet'] },
+  { e: '🧊', q: 'Ice is water that is...', o: ['🥶 Frozen', '🔥 Boiling', '🌈 Painted', '🎈 Flying'], f: 'Water freezes into ice when it is very cold!' },
+  { e: '🧊☀️', q: 'What happens to ice in the hot sun?', o: ['💧 It melts', '🧊 It grows', '🎵 It sings', '🪨 It turns to rock'] },
+  { e: '♨️', q: 'Very hot water turns into...', o: ['💨 Steam', '🧊 Ice', '🍦 Ice cream', '🪨 Stone'], t: 1, f: 'Boiling water becomes steam, a gas!' },
+  { e: '🐄', q: 'Which animal gives us milk?', o: ['🐄 Cow', '🐍 Snake', '🐟 Fish', '🦅 Eagle'] },
+  { e: '🥚', q: 'Which animal lays eggs?', o: ['🐔 Hen', '🐶 Dog', '🐱 Cat', '🐄 Cow'] },
+  { e: '🐛', q: 'A caterpillar grows into a...', o: ['🦋 Butterfly', '🐍 Snake', '🐦 Bird', '🐸 Frog'], f: 'First it sleeps inside a cocoon!' },
+  { e: '🐸', q: 'A baby frog is called a...', o: ['Tadpole', 'Puppy', 'Kitten', 'Chick'], t: 1 },
+  { e: '☀️', q: 'The Sun is a big...', o: ['⭐ Star', '🌍 Planet', '🌙 Moon', '☁️ Cloud'], t: 1, f: 'The Sun is the star closest to us!' },
+  { e: '🌍', q: 'We live on planet...', o: ['🌍 Earth', '🔴 Mars', '🪐 Saturn', '🌙 Moon'] },
+  { e: '🌙⭐', q: 'When do we usually see the Moon and stars?', o: ['🌃 At night', '🌞 At noon', '🍳 At breakfast', '🙅 Never'] },
+  { e: '🌧️', q: 'Rain falls from...', o: ['☁️ Clouds', '🌳 Trees', '🏠 Houses', '🐟 Fish'] },
+  { e: '🧲', q: 'A magnet can pull a...', o: ['📎 Paper clip', '🧸 Teddy', '🍌 Banana', '📄 Paper'], f: 'Magnets pull things made of iron!' },
+  { e: '🌊', q: 'Drop it in water. Which one SINKS?', o: ['🪨 Rock', '🦆 Rubber duck', '🍃 Leaf', '🎈 Balloon'] },
+  { e: '🌊', q: 'Which one FLOATS on water?', o: ['🪵 Wood', '🔑 Key', '🪨 Stone', '🔩 Bolt'] },
+  { e: '🦴', q: 'What holds up our body inside?', o: ['🦴 Bones', '🎈 Air', '🍝 Spaghetti', '🧽 Sponge'], f: 'You have more than 200 bones!' },
+  { e: '❤️', q: 'Which part pumps blood in your body?', o: ['❤️ Heart', '👃 Nose', '🦶 Foot', '💇 Hair'] },
+  { e: '💪', q: 'Which food is healthy?', o: ['🥕 Carrot', '🍭 Lollipop', '🍟 Chips', '🥤 Soda'] },
+  { e: '❄️', q: 'Which animal lives in the cold snow?', o: ['🐧 Penguin', '🐫 Camel', '🦒 Giraffe', '🦜 Parrot'] },
+  { e: '🏜️', q: 'Which animal lives in the desert?', o: ['🐫 Camel', '🐧 Penguin', '🐳 Whale', '🐸 Frog'], f: 'A camel can walk for days without water!' },
+  { e: '🐦', q: 'Birds are covered with...', o: ['🪶 Feathers', '🐟 Scales', '🧶 Wool', '👕 T-shirts'] },
+  { e: '🐍', q: 'How many legs does a snake have?', o: ['0', '2', '4', '100'], t: 1, f: 'Zero! Snakes slither on their bellies!' },
+  { e: '🕷️', q: 'How many legs does a spider have?', o: ['8', '6', '4', '2'], t: 1, f: 'Spiders have 8 legs. Insects have 6!' },
+  { e: '🐜', q: 'How many legs does an ant have?', o: ['6', '8', '4', '10'], t: 1 },
+  { e: '🐳', q: 'Is a whale a fish?', o: ['No! A mammal 🍼', 'Yes, a fish', 'It is a bird', 'It is a robot'], t: 1, f: 'Whales breathe air and baby whales drink milk!' },
+  { e: '🪶⚖️🪨', q: 'Which is heavier: 1 kilo of feathers or 1 kilo of rocks?', o: ['⚖️ The SAME!', '🪨 Rocks', '🪶 Feathers', '🤷 Nobody knows'], t: 1, f: '1 kilo is 1 kilo! Gotcha! 😄' },
+  { e: '🌈', q: 'We can see a rainbow when there is...', o: ['☀️ Sun + 🌧️ Rain', '🌙 Moon + ❄️ Snow', '🌑 Darkness', '🍦 Ice cream'] },
+  { e: '🌳', q: 'Which one is a LIVING thing?', o: ['🌳 Tree', '🪨 Rock', '🚗 Car', '🧸 Teddy'] },
+  { e: '🤖', q: 'Which one is NOT living?', o: ['🤖 Robot', '🐶 Dog', '🌻 Flower', '👦 Boy'], t: 1, f: 'Robots move, but they do not eat, grow or breathe!' },
+  { e: '💨', q: 'What do we breathe in to live?', o: ['💨 Air', '🧃 Juice', '🏖️ Sand', '🔥 Fire'] },
+  { e: '🍂', q: 'In which season do leaves fall?', o: ['🍂 Autumn', '🌸 Spring', '☀️ Summer', '🙅 Never'] },
+  { e: '🦷', q: 'How do we keep our teeth healthy?', o: ['🪥 Brush them', '🍬 Candy all day', '😴 Never wake up', '🙈 Hide them'] },
+  { e: '🍯', q: 'Which insect makes honey?', o: ['🐝 Bee', '🐜 Ant', '🦟 Mosquito', '🐞 Ladybug'] },
+  { e: '🌕', q: 'Does the Moon make its own light?', o: ['No, the Sun lights it ☀️', 'Yes, it has lamps 💡', 'It uses batteries 🔋', 'Fireflies light it'], t: 1 },
+  { e: '🐠', q: 'Do fish sleep?', o: ['Yes, they rest 😴', 'Never!', 'Only on Fridays', 'Only in the bath 🛁'], t: 1, f: 'Fish rest with their eyes open — they have no eyelids!' },
+  { e: '🦒', q: 'Which animal has the longest neck?', o: ['🦒 Giraffe', '🐘 Elephant', '🐭 Mouse', '🐢 Turtle'] },
+  { e: '🐘', q: 'Which is the biggest animal on land?', o: ['🐘 Elephant', '🐈 Cat', '🐇 Rabbit', '🐿️ Squirrel'] },
+  { e: '🌡️', q: 'What tells us how hot or cold it is?', o: ['🌡️ Thermometer', '⏰ Clock', '📏 Ruler', '🔦 Torch'], t: 1 },
+  { e: '🌞', q: 'Where does the Sun go at night?', o: ['🌍 Earth turns away from it', '🛏️ It sleeps in bed', '🌊 It swims in the sea', '🗑️ It goes in the bin'], t: 1, f: 'The Earth spins! Our side turns away from the Sun.' }
+];
+const SORTS = [
+  { q: 'Living or Not living?', b: ['💚 Living', '🪨 Not living'], items: [['🐶', 0], ['🌻', 0], ['🐟', 0], ['👧', 0], ['🌳', 0], ['🐞', 0], ['🐦', 0], ['🪨', 1], ['🚗', 1], ['🧸', 1], ['📱', 1], ['⚽', 1], ['🏠', 1], ['🤖', 1]] },
+  { q: 'Float or Sink?', b: ['🛟 Floats', '⚓ Sinks'], items: [['🦆', 0], ['🪵', 0], ['🍃', 0], ['🧽', 0], ['🏐', 0], ['🪶', 0], ['🪨', 1], ['🔑', 1], ['🪙', 1], ['🔨', 1], ['⚓', 1], ['🔩', 1]] },
+  { q: 'Hot or Cold?', b: ['🔥 Hot', '🥶 Cold'], items: [['☀️', 0], ['🔥', 0], ['☕', 0], ['🌋', 0], ['🍲', 0], ['🌶️', 0], ['🧊', 1], ['⛄', 1], ['🍦', 1], ['❄️', 1], ['🐧', 1], ['🧤', 1]] },
+  { q: 'Day or Night?', b: ['🌞 Day', '🌙 Night'], items: [['☀️', 0], ['🌈', 0], ['🐓', 0], ['🌻', 0], ['😎', 0], ['🌙', 1], ['⭐', 1], ['🦉', 1], ['🦇', 1], ['😴', 1], ['🌌', 1]] },
+  { q: 'Healthy or Treat?', b: ['🥦 Healthy', '🍭 Treat'], items: [['🥦', 0], ['🍎', 0], ['🥕', 0], ['🍌', 0], ['🥛', 0], ['🥚', 0], ['🍭', 1], ['🍩', 1], ['🍟', 1], ['🍬', 1], ['🥤', 1], ['🧁', 1]] },
+  { q: 'Fruit or Vegetable?', b: ['🍓 Fruit', '🥬 Vegetable'], items: [['🍉', 0], ['🍍', 0], ['🥝', 0], ['🍒', 0], ['🍑', 0], ['🍐', 0], ['🥥', 0], ['🥒', 1], ['🥬', 1], ['🧅', 1], ['🧄', 1], ['🍆', 1], ['🥔', 1], ['🫑', 1]] },
+  { q: 'Insect or NOT an insect? (Insects have 6 legs!)', b: ['🐞 Insect', '🚫 Not insect'], items: [['🐞', 0], ['🐝', 0], ['🐜', 0], ['🦗', 0], ['🦋', 0], ['🪲', 0], ['🕷️', 1], ['🐌', 1], ['🪱', 1], ['🐍', 1], ['🦀', 1], ['🐸', 1]] },
+  { q: 'Lives in water or on land?', b: ['🌊 Water', '🌳 Land'], items: [['🐙', 0], ['🐠', 0], ['🐳', 0], ['🦈', 0], ['🦀', 0], ['🐬', 0], ['🐘', 1], ['🦁', 1], ['🐒', 1], ['🐫', 1], ['🐄', 1], ['🐇', 1]] }
+];
+const RIDDLES = [
+  { q: 'I am yellow and hot. I shine in the day. Who am I?', o: ['☀️', '🌙', '⭐', '💡'] },
+  { q: 'I have a trunk, but I am not a tree. Who am I?', o: ['🐘', '🌳', '🧳', '🚗'], t: 1 },
+  { q: 'I open up when the rain comes down. What am I?', o: ['☂️', '🎈', '🚀', '🐦'] },
+  { q: 'I have 8 legs and I spin a web. Who am I?', o: ['🕷️', '🐙', '🐜', '🦀'], t: 1 },
+  { q: 'I am cold and white. I fall from the sky in winter.', o: ['❄️', '☁️', '🍦', '🧂'] },
+  { q: 'I am green, I hop, and I say RIBBIT!', o: ['🐸', '🐇', '🦗', '🐢'] },
+  { q: 'I have hands, but I cannot clap. What am I?', o: ['⏰', '🧤', '🐒', '🤖'], t: 1 },
+  { q: 'I have a hump and I walk in the desert.', o: ['🐫', '🐎', '🐄', '🦙'] },
+  { q: 'The more you take away, the BIGGER I get. What am I?', o: ['🕳️', '🍕', '🎈', '🧱'], t: 1 },
+  { q: 'I grow from a tiny seed and give you apples.', o: ['🌳', '🌵', '🍄', '🌸'] },
+  { q: 'I carry my house on my back and I am very slow.', o: ['🐌', '🐇', '🐕', '🦅'] },
+  { q: 'I have keys but I cannot open any door. What am I?', o: ['🎹', '🔑', '🚪', '🔒'], t: 1 },
+  { q: 'I make honey and I say BZZZ!', o: ['🐝', '🦋', '🐞', '🪰'] },
+  { q: 'I go up and down but I never move. What am I?', o: ['🪜', '🚀', '🎈', '🐒'], t: 1 },
+  { q: 'I have a long neck and I eat leaves from tall trees.', o: ['🦒', '🐘', '🦓', '🐊'] }
+];
+
+/* ===================== generators ===================== */
+const mcQ = (q, correct, others) => { const o = shuffle([correct, ...others]); return Object.assign(q, { type: 'mc', opts: o, answer: o.indexOf(correct) }); };
+const others = (correct, pool, n = 3) => shuffle([...new Set(pool)].filter(x => x !== correct)).slice(0, n);
+const enWordDeck = deck(EN_WORDS), enDeck = deck(EN.filter(x => x[0] !== 'X')), letDeck = deck(LET), arDeck = deck(AR), arWordDeck = deck(AR_WORDS), arWord3Deck = deck(AR_WORDS.filter(x => x[0].length >= 3)), arTwinDeck = deck(AR_TWINS), storyDeck = deck(range(0, 13)), abDeck = deck(range(1, 24));
+const lvl = i => i < 3 ? 10 : i < 7 ? 20 : 30;
+const PAIRS = [['🍎', '🍏'], ['🐶', '🐱'], ['⚽', '🏀'], ['🚗', '🚙'], ['🍓', '🍌'], ['🐟', '🐠'], ['⭐', '🌟'], ['🦆', '🐥'], ['🎈', '🎁']];
+function emojiRow(n, e, gone = 0) {
+  let s = '';
+  for (let k = 0; k < n; k++) { if (k && k % 5 === 0) s += '<span class="gap"></span>'; s += k >= n - gone ? `<span class="gone">${e}</span>` : e; }
+  return `<span class="erow">${s || '<span style="font-size:22px">(nothing!)</span>'}</span>`;
+}
+function numLine(a, b, op) {
+  const x = n => 30 + n * 28, end = op === '+' ? a + b : a - b;
+  let s = `<svg viewBox="0 0 900 120" class="nline"><line x1="20" y1="80" x2="880" y2="80" stroke="#2b2d42" stroke-width="4" stroke-linecap="round"/>`;
+  for (let n = 0; n <= 30; n++) {
+    const big = n % 5 === 0;
+    s += `<line x1="${x(n)}" y1="${big ? 68 : 73}" x2="${x(n)}" y2="${big ? 92 : 87}" stroke="#2b2d42" stroke-width="${big ? 3 : 2}"/>`;
+    s += `<text x="${x(n)}" y="112" font-size="${big ? 18 : 13}" text-anchor="middle" font-weight="${big ? 900 : 400}" fill="#2b2d42">${n}</text>`;
+  }
+  const h = Math.min(70, 20 + Math.abs(b) * 4);
+  s += `<path d="M${x(a)},76 Q${(x(a) + x(end)) / 2},${76 - h * 1.4} ${x(end)},76" fill="none" stroke="#ff9f1c" stroke-width="5" stroke-dasharray="10 7"/>`;
+  s += `<text x="${(x(a) + x(end)) / 2}" y="${Math.max(18, 70 - h * .7)}" font-size="22" font-weight="900" text-anchor="middle" fill="#ff5d8f">${op}${b}</text>`;
+  s += `<circle cx="${x(a)}" cy="80" r="11" fill="#2ecc71"/><text x="${x(end)}" y="62" font-size="26" text-anchor="middle">🐸</text></svg>`;
+  return `<div class="small">🐸 Froggy starts on the green dot and jumps ${op === '+' ? 'forward' : 'back'} ${b}. Count the jumps!</div>` + s;
+}
+
+// ---------- English ----------
+function genEnStart(i) {
+  const r = Math.random();
+  if (i >= 4 && r < .2) {
+    const k = abDeck(), after = Math.random() < .5, L = LET[k], ans = after ? LET[k + 1] : LET[k - 1];
+    return mcQ({ tricky: 1, text: `Which letter comes <span class="hl">${after ? 'AFTER' : 'BEFORE'}</span>?`, vis: after ? `${L} ➡️ ❓` : `❓ ⬅️ ${L}`, say: `Which letter comes ${after ? 'after' : 'before'} ${L}?`, optCls: 'big', reveal: `${LET[k - 1]} ${L} ${LET[k + 1]}` }, ans, others(ans, LET));
+  }
+  if (i >= 3 && r < .45) {
+    const [w, e] = enWordDeck(), ans = w.at(-1);
+    return mcQ({ tricky: 1, text: '🔊 Listen! Which letter does it <u>END</u> with?', vis: e, say: w, optCls: 'big', reveal: `${e} ${w.slice(0, -1)}<span class="hl">${ans}</span>` }, ans, others(ans, 'abcdefghiklmnoprstuwxyz'.split('')));
+  }
+  const [L, w, e] = enDeck();
+  return mcQ({ text: '🔊 Listen! Which letter does it <u>START</u> with?', vis: e, say: w, optCls: 'big', reveal: `${e} <span class="hl">${w[0]}</span>${w.slice(1)}` }, L, others(L, LET));
+}
+function genEnMissing(i) {
+  const [w, e] = enWordDeck(), vow = [...w].map((c, k) => 'aeiou'.includes(c) ? k : -1).filter(k => k >= 0);
+  const k = (vow.length && Math.random() < .6) ? pick(vow) : rnd(w.length), ans = w[k];
+  const pool = 'aeiou'.includes(ans) ? 'aeiou'.split('') : 'bcdfghklmnprstw'.split('');
+  return mcQ({ tricky: 'aeiou'.includes(ans) && i > 5 ? 1 : 0, text: 'Which letter is missing? 🕳️', vis: `${e}<div class="boxes">${[...w].map((c, j) => `<span class="lbox ${j === k ? 'miss' : ''}">${j === k ? '?' : c}</span>`).join('')}</div>`, say: w, optCls: 'big', reveal: `${e} ${w}` }, ans, others(ans, pool));
+}
+function genEnBuild(i, listen) {
+  const [w, e] = enWordDeck(), nd = listen ? 2 : i < 4 ? 0 : i < 7 ? 1 : 2;
+  return { type: 'build', letters: [...w], decoys: others('', 'abcdefghijklmnoprstuvwyz'.split('').filter(c => !w.includes(c)), nd), text: listen ? '🎧 Listen and spell the word!' : 'Spell it! Tap the letters 🧩', vis: listen ? '🎧' : e, say: w, tricky: nd >= 2 ? 1 : 0, reveal: e };
+}
+const SIM = { B: 'dpq', D: 'bpq', P: 'bdq', Q: 'pgo', M: 'nwu', N: 'mhu', W: 'mvu', U: 'nvw', I: 'ljt', L: 'ijt', J: 'igy', G: 'qjy', H: 'nkm', A: 'oed', E: 'aco', F: 'tlk', T: 'fli', Y: 'vjg', V: 'uwy', K: 'hxl', R: 'nhp', O: 'acu', C: 'eos', S: 'zcx', Z: 'sxn', X: 'kzy' };
+function genEnTwins() {
+  const U = letDeck(), l = U.toLowerCase(), sim = (SIM[U] || 'abc').split('').filter(c => c !== l);
+  if (Math.random() < .6) return mcQ({ tricky: 'BDPQMNWUIL'.includes(U) ? 1 : 0, text: `Find the <u>small</u> twin of <span class="hl">${U}</span> 👯`, vis: '', say: `Find small ${U}`, optCls: 'big', reveal: `${U} ${l}` }, l, sim.slice(0, 3));
+  return mcQ({ tricky: 'bdpqmnwuil'.includes(l) ? 1 : 0, text: `Find the <u>BIG</u> twin of <span class="hl">${l}</span> 👯`, vis: '', say: `Find big ${U}`, optCls: 'big', reveal: `${U} ${l}` }, U, sim.map(c => c.toUpperCase()).slice(0, 3));
+}
+
+// ---------- Arabic ----------
+function genArFirst(i) {
+  const a = arDeck(), first = a[2][0];
+  const tw = AR_TWINS.find(g => g.includes(a[0]));
+  const pool = (i > 4 && tw) ? [...tw.filter(x => x !== a[0]), ...shuffle(AR_LET)] : shuffle(AR_LET);
+  return mcQ({ lang: 'ar', tricky: i > 4 && tw ? 1 : 0, text: '🔊 بأيّ حرف تبدأ الكلمة؟', vis: a[3], say: a[2], optCls: 'ar', reveal: `<span class="ar">${a[3]} ${a[2]}</span>` }, first, others(first, pool.filter(x => x !== a[0] && x !== first)).slice(0, 3));
+}
+function genArBuild(i, listen) {
+  const [w, e] = arWordDeck(), nd = listen ? 2 : i < 4 ? 0 : i < 7 ? 1 : 2;
+  return { type: 'build', lang: 'ar', letters: [...w], decoys: others('', AR_LET.filter(c => !w.includes(c)), nd), text: listen ? '🎧 اسمع واكتب الكلمة' : 'ركّب الكلمة! 🧩', vis: listen ? '🎧' : e, say: w, tricky: nd >= 2 ? 1 : 0, reveal: e };
+}
+function genArMissing(i) {
+  const [w, e] = arWord3Deck(), L = [...w], k = rnd(L.length), ans = L[k];
+  const tw = AR_TWINS.find(g => g.includes(ans));
+  const pool = [...(tw || []), ...shuffle(AR_LET)].filter(x => x !== ans);
+  return mcQ({ lang: 'ar', tricky: tw && i > 4 ? 1 : 0, text: 'ما الحرف الناقص؟ 🕳️', vis: `${e}<div class="boxes ar" dir="rtl">${L.map((c, j) => `<span class="lbox ${j === k ? 'miss' : ''}">${j === k ? '؟' : c}</span>`).join('')}</div>`, say: w, optCls: 'ar', reveal: `<span class="ar">${e} ${w}</span>` }, ans, [...new Set(pool)].slice(0, 3));
+}
+function genArDots(i) {
+  const a = arDeck();
+  if (a[5] && Math.random() < .35) {
+    const o = ['⬆️ فوق', '⬇️ تحت'], ans = a[5] === 'فوق' ? 0 : 1;
+    return { type: 'mc', lang: 'ar', tricky: 1, text: 'أين النقاط؟ فوق أم تحت؟', vis: `<span class="bigl ar">${a[0]}</span>`, say: a[1], opts: o, answer: ans, optCls: 'ar', reveal: `<span class="ar">${a[0]} : ${a[4]} نقاط ${a[5]}</span>` };
+  }
+  return { type: 'mc', lang: 'ar', tricky: a[4] === 0 || a[4] === 3 ? 1 : 0, text: 'كم نقطة في هذا الحرف؟ 🔵', vis: `<span class="bigl ar">${a[0]}</span>`, say: a[1], opts: ['0', '1', '2', '3'], answer: a[4], optCls: 'big', reveal: `<span class="ar">${a[1]} (${a[0]})</span> = ${'🔵'.repeat(a[4]) || '0'}` };
+}
+function genArTwins() {
+  const g = arTwinDeck(), t = pick(g), pool = [...g.filter(x => x !== t), ...shuffle(AR_LET)];
+  return mcQ({ lang: 'ar', tricky: 1, text: `👯 أين حرف <span class="hl">${arName(t)}</span>؟`, vis: '', say: arName(t), optCls: 'ar', reveal: `<span class="ar">${arName(t)} = ${t}</span>` }, t, [...new Set(pool)].filter(x => x !== t).slice(0, 3));
+}
+
+// ---------- Math ----------
+function genAdd(i) {
+  const m = lvl(i), a = 1 + rnd(m - 1), b = rnd(m - a + 1), s = a + b, [e1, e2] = pick(PAIRS);
+  return { type: 'num', cls: 'eqn', text: `${a} <span class="op">+</span> ${b} <span class="op">=</span> [?]`, vis: s <= 20 ? `${emojiRow(a, e1)} <span class="op">+</span> ${emojiRow(b, e2)}` : '', hint: numLine(a, b, '+'), numAns: s, say: `${a} plus ${b}`, tricky: b === 0 || s >= 25 ? 1 : 0 };
+}
+function genSub(i) {
+  const m = lvl(i), a = m === 10 ? 2 + rnd(9) : m === 20 ? 6 + rnd(15) : 12 + rnd(19); let b = rnd(a + 1);
+  if (b === a && Math.random() < .6) b = rnd(a);
+  const food = pick(['🍌', '🍪', '🍓', '🍩', '🍬']);
+  return { type: 'num', cls: 'eqn', text: `${a} <span class="op">−</span> ${b} <span class="op">=</span> [?]`, vis: a <= 20 ? `${emojiRow(a, food, b)}<div class="small">🐵 Momo gobbled ${b}! Yum!</div>` : '', hint: numLine(a, b, '−'), numAns: a - b, say: `${a} minus ${b}`, tricky: b === a || b === 0 ? 1 : 0 };
+}
+function genMissing(i) {
+  const m = lvl(i), t = rnd(3);
+  if (t === 0) { const a = rnd(m), c = a + rnd(m - a + 1); return { type: 'num', cls: 'eqn', text: `${a} <span class="op">+</span> [?] <span class="op">=</span> ${c}`, vis: '🙈', numAns: c - a, say: `${a} plus what makes ${c}?`, tricky: i > 5 ? 1 : 0, hint: numLine(a, c - a, '+') }; }
+  if (t === 1) { const b = rnd(m), c = b + rnd(m - b + 1); return { type: 'num', cls: 'eqn', text: `[?] <span class="op">+</span> ${b} <span class="op">=</span> ${c}`, vis: '🕵️', numAns: c - b, say: `What plus ${b} makes ${c}?`, tricky: 1 }; }
+  const c = 1 + rnd(m), x = rnd(c + 1);
+  return { type: 'num', cls: 'eqn', text: `${c} <span class="op">−</span> [?] <span class="op">=</span> ${c - x}`, vis: '🫣', numAns: x, say: `${c} minus what makes ${c - x}?`, tricky: 1, hint: numLine(c, x, '−') };
+}
+function genCompare(i) {
+  let a = rnd(31), b = Math.random() < .2 ? a : rnd(31), left = String(a), tricky = 0;
+  if (i >= 6 && Math.random() < .6) { const x = rnd(Math.max(1, Math.min(a, 15)) + 1); left = `${x}+${a - x}`; tricky = 1; }
+  const ans = a > b ? 0 : a < b ? 1 : 2;
+  return { type: 'mc', tricky, text: '🐊 The hungry croc opens his mouth to the <u>BIGGER</u> number!', vis: `<b>${left}</b> <span class="ansbox">?</span> <b>${b}</b>`, opts: ['&gt;', '&lt;', '='], answer: ans, optCls: 'big', say: `${left.replace('+', ' plus ')} or ${b}. Which is bigger?`, reveal: `${left} ${['&gt;', '&lt;', '='][ans]} ${b}` };
+}
+const STORY = [
+  () => { const a = 2 + rnd(9), b = 1 + rnd(9), e = pick(['🍎', '🍪', '🎈', '🚗', '⚽']); return { text: `${S.name} has ${a} ${e}. Mom gives him ${b} more. How many now?`, ans: a + b, vis: emojiRow(a, e) + ' + ' + emojiRow(b, e) }; },
+  () => { const a = 5 + rnd(14), b = 1 + rnd(a - 1); return { text: `${a} birds sit on a tree. ${b} fly away! How many are left?`, ans: a - b, vis: emojiRow(a, '🐦', b) }; },
+  () => { const a = 10 + rnd(11), b = 1 + rnd(30 - a); return { text: `A bus has ${a} kids. ${b} more kids get on. How many kids now? 🚌`, ans: a + b }; },
+  () => { const a = 8 + rnd(15), b = 1 + rnd(7); return { text: `${S.name} has ${a} balloons. ${b} go POP! 💥 How many are left?`, ans: a - b, vis: a <= 20 ? emojiRow(a, '🎈', b) : '🎈💥' }; },
+  () => { const a = 3 + rnd(8), b = 1 + rnd(5); return { tricky: 1, text: `You have ${a} cookies. Momo eats ${b} of HIS OWN cookies. How many cookies do YOU have?`, ans: a, vis: '🐵🍪😋' }; },
+  () => { const k = 2 + rnd(4); return { tricky: 1, text: `How many legs do ${k} chickens have?`, ans: 2 * k, vis: '🐔'.repeat(k) }; },
+  () => { const k = 2 + rnd(3); return { tricky: 1, text: `How many legs do ${k} cats have?`, ans: 4 * k, vis: '🐱'.repeat(k) }; },
+  () => { const a = 8 + rnd(10), b = 1 + rnd(5), c = 1 + rnd(5); return { tricky: 1, text: `${a} kids play in the park. ${b} go home, then ${c} new kids come. How many kids now?`, ans: a - b + c, vis: '🛝👦👧' }; },
+  () => { const k = 1 + rnd(3); return { tricky: 1, text: `One hand has 5 fingers. How many fingers on ${k * 2} hands?`, ans: k * 10, vis: '✋'.repeat(k * 2) }; },
+  () => { const a = 1 + rnd(30); return { tricky: 1, text: `What is ${a} + 0? 🤔`, ans: a }; },
+  () => { const a = 5 + rnd(25); return { tricky: 1, text: `What is ${a} − ${a}? 😜`, ans: 0 }; },
+  () => ({ tricky: 1, text: 'What is 10 + 10 + 10?', ans: 30, vis: '🔟🔟🔟' }),
+  () => { const a = 1 + rnd(9); return { tricky: 1, text: `I am a secret number. 10 more than me is ${a + 10}. Who am I? 🕵️`, ans: a }; },
+  () => { const a = 2 + rnd(8); return { tricky: 1, text: `A spider has 8 legs. Momo has ${a} spiders in a jar… just kidding! How many legs does ONE spider have?`, ans: 8, vis: '🕷️😂' }; }
+];
+function genStory(i) { const s = STORY[storyDeck()](); return { type: 'num', text: s.text + '<br>[?]', vis: s.vis || '', numAns: s.ans, say: s.text.replace(/<[^>]+>/g, '').replace('−', 'minus'), tricky: s.tricky || 0 }; }
+function genNear(i) {
+  const t = i < 4 ? rnd(3) : rnd(5);
+  const train = (a, b, c) => `🚂<span class="lbox" style="display:inline-grid">${a}</span><span class="lbox" style="display:inline-grid">${b}</span><span class="lbox" style="display:inline-grid">${c}</span>`;
+  if (t === 0) { const n = rnd(30); return { type: 'num', text: `What number comes <u>AFTER</u> ${n}? [?]`, vis: train(n, '?', ''), numAns: n + 1, say: `What comes after ${n}?` }; }
+  if (t === 1) { const n = 1 + rnd(30); return { type: 'num', text: `What number comes <u>BEFORE</u> ${n}? [?]`, vis: train('', '?', n), numAns: n - 1, say: `What comes before ${n}?` }; }
+  if (t === 2) { const n = 1 + rnd(29); return { type: 'num', text: `What number is <u>BETWEEN</u> ${n - 1} and ${n + 1}? [?]`, vis: train(n - 1, '?', n + 1), numAns: n, say: `What number is between ${n - 1} and ${n + 1}?` }; }
+  if (t === 3) { const n = rnd(21); return { type: 'num', tricky: 1, text: `What is <u>10 MORE</u> than ${n}? [?]`, vis: '🔟➕', numAns: n + 10, say: `What is ten more than ${n}?` }; }
+  const n = 10 + rnd(21); return { type: 'num', tricky: 1, text: `What is <u>10 LESS</u> than ${n}? [?]`, vis: '🔟➖', numAns: n - 10, say: `What is ten less than ${n}?` };
+}
+
+// ---------- Science ----------
+// A shuffled deck that never repeats an item within the last 9 draws (one 10-question game),
+// even when it reshuffles in the middle of a game.
+function deck(arr) {
+  let d = []; const recent = [], W = Math.min(9, arr.length - 1);
+  return () => {
+    if (!d.length) { const fresh = shuffle(arr.filter(x => !recent.includes(x))); d = [...recent.slice().reverse(), ...fresh]; }
+    const x = d.pop(); recent.push(x); if (recent.length > W) recent.shift(); return x;
+  };
+}
+const sciDeck = deck(SCI), ridDeck = deck(RIDDLES);
+function genSci() { const s = sciDeck(); return mcQ({ text: s.q, vis: s.e, say: s.q, tricky: s.t || 0, fact: s.f }, s.o[0], s.o.slice(1)); }
+function genRiddle() { const r = ridDeck(); return mcQ({ text: '🤔 ' + r.q, vis: '', say: r.q, tricky: r.t || 0, optCls: 'big' }, r.o[0], r.o.slice(1)); }
+function makeSortGen() {
+  const set = pick(SORTS); let items = shuffle(set.items);
+  return () => { if (!items.length) items = shuffle(set.items); const [e, k] = items.pop(); return { type: 'mc', text: `${set.q} Where does it go? 🧺`, vis: `<span style="font-size:110px">${e}</span>`, opts: set.b, answer: k, say: set.q }; };
+}
+
+/* =====================================================================
+   NEW GAMES (v2) — every word list is drawn from a shuffled deck, so
+   nothing repeats until the whole list has been used.
+   ===================================================================== */
+const uniq = a => [...new Set(a)];
+const fromOthers = (correct, pool, n = 3) => shuffle(uniq(pool).filter(x => x !== correct)).slice(0, n);
+
+// ---------- English: Rhyme Time ----------
+const RHYME = [
+  [['goat', '🐐'], ['boat', '⛵'], ['coat', '🧥']], [['mouse', '🐭'], ['house', '🏠']], [['king', '🤴'], ['ring', '💍']],
+  [['bell', '🔔'], ['shell', '🐚']], [['sock', '🧦'], ['clock', '🕰️'], ['rock', '🪨']], [['bug', '🐛'], ['hug', '🤗'], ['plug', '🔌']],
+  [['jet', '✈️'], ['net', '🥅']], [['pan', '🍳'], ['man', '👨']], [['bone', '🦴'], ['phone', '📱'], ['cone', '🍦']],
+  [['snail', '🐌'], ['nail', '💅'], ['mail', '📬']], [['chair', '🪑'], ['pear', '🍐'], ['hair', '💇']], [['spoon', '🥄'], ['balloon', '🎈']],
+  [['corn', '🌽'], ['horn', '📯']], [['tie', '👔'], ['pie', '🥧']], [['ten', '🔟'], ['pen', '🖊️']], [['sand', '🏖️'], ['band', '🎸']],
+  [['mice', '🐁'], ['dice', '🎲'], ['rice', '🍚']], [['night', '🌃'], ['light', '💡']], [['rain', '🌧️'], ['train', '🚆'], ['chain', '⛓️']]
+];
+const rhymeDeck = deck(RHYME);
+function genRhyme(i) {
+  const g = rhymeDeck(), [a, b] = shuffle(g), [w, e] = a, ans = `${b[1]} ${b[0]}`;
+  const wrong = shuffle(RHYME.filter(x => x !== g)).slice(0, 3).map(x => { const [ww, ee] = pick(x); return `${ee} ${ww}`; });
+  return mcQ({ tricky: i > 6 ? 1 : 0, text: `🎵 Which word <u>RHYMES</u> with <span class="hl">${w}</span>?`, vis: e, say: `${w}. Which word rhymes with ${w}?`, reveal: `🎵 ${w} … ${b[0]}! 🎶` }, ans, wrong);
+}
+
+// ---------- English: Opposites ----------
+const OPP = [['big', '🐘', 'small', '🐭'], ['happy', '😀', 'sad', '😢'], ['fast', '🐆', 'slow', '🐢'], ['up', '⬆️', 'down', '⬇️'],
+  ['open', '🔓', 'closed', '🔒'], ['wet', '💦', 'dry', '🏜️'], ['loud', '📢', 'quiet', '🤫'], ['tall', '🦒', 'short', '🐧'],
+  ['awake', '🤩', 'asleep', '😴'], ['clean', '🧼', 'dirty', '💩'], ['old', '👴', 'young', '👶'], ['heavy', '🏋️', 'light', '🪶'],
+  ['strong', '💪', 'weak', '🥴'], ['laugh', '😂', 'cry', '😭'], ['left', '⬅️', 'right', '➡️'], ['first', '🥇', 'last', '🐌'], ['in', '📥', 'out', '📤']];
+const oppDeck = deck(OPP);
+function genOpp(i) {
+  const p = oppDeck(), flip = Math.random() < .5, [w, e, o, oe] = flip ? [p[2], p[3], p[0], p[1]] : p, ans = `${oe} ${o}`;
+  const wrong = shuffle(OPP.filter(x => x !== p)).slice(0, 3).map(x => Math.random() < .5 ? `${x[1]} ${x[0]}` : `${x[3]} ${x[2]}`);
+  return mcQ({ text: `🔄 What is the <u>OPPOSITE</u> of <span class="hl">${w}</span>?`, vis: e, say: `What is the opposite of ${w}?`, reveal: `${e} ${w} ↔️ ${o} ${oe}` }, ans, wrong);
+}
+
+// ---------- English: Action Words ----------
+const VERBS = [['swim', '🏊'], ['ride', '🚴'], ['sleep', '😴'], ['read', '📚'], ['dance', '💃'], ['cook', '🧑‍🍳'], ['paint', '🎨'], ['climb', '🧗'],
+  ['sing', '🎤'], ['drink', '🥤'], ['run', '🏃'], ['write', '✍️'], ['wave', '👋'], ['clap', '👏'], ['surf', '🏄'], ['skate', '⛸️'], ['lift', '🏋️'], ['juggle', '🤹']];
+const verbDeck = deck(VERBS);
+function genVerb(i) {
+  const [v, e] = verbDeck(), wrong = VERBS.filter(x => x[0] !== v);
+  if (Math.random() < .5) return mcQ({ text: `🎬 Which picture shows <span class="hl">${v.toUpperCase()}</span>?`, vis: '', say: `Which picture shows ${v}?`, optCls: 'big', reveal: `${e} ${v}` }, e, fromOthers(e, wrong.map(x => x[1])));
+  return mcQ({ text: '🎬 What is Momo doing? 🐵', vis: e, say: 'What is Momo doing?', reveal: `${e} Momo can <span class="hl">${v}</span>!` }, v, fromOthers(v, wrong.map(x => x[0])));
+}
+
+// ---------- English: Silly or Sensible? (reading) ----------
+const SILLY = [
+  ['A fish can ride a bike.', 1, '🐟🚲'], ['I wear socks on my feet.', 0, '🧦🦶'], ['The bus can swim in the sea.', 1, '🚌🌊'], ['Birds can fly in the sky.', 0, '🐦☁️'],
+  ['My teacher has three noses.', 1, '👃👃👃'], ['We drink water when we are thirsty.', 0, '💧'], ['An elephant can sit on a tiny chair.', 1, '🐘🪑'], ['I brush my teeth with a banana.', 1, '🍌🪥'],
+  ['Snow is cold and white.', 0, '❄️'], ['Grandpa puts pizza in the washing machine.', 1, '🍕🌀'], ['I read a story before I sleep.', 0, '📚😴'], ['Shoes go on your head.', 1, '👟🙃'],
+  ['A rabbit likes to eat carrots.', 0, '🐰🥕'], ['The chair is dancing on the roof.', 1, '🪑💃'], ['Ice cream is spicy and hot.', 1, '🍦🌶️'], ['A baby cries when it is hungry.', 0, '👶🍼'],
+  ['Momo flies a plane to the Moon.', 1, '🐵✈️🌙'], ['We wash our hands with soap.', 0, '🧼👐'], ['Ten cows live in my pencil case.', 1, '🐄✏️'], ['Flowers need water to grow.', 0, '🌷💧'],
+  ['My sandwich sings a song.', 1, '🥪🎤'], ['We sleep in the fridge.', 1, '🧊😴'], ['A clock tells us the time.', 0, '🕰️'], ['The cat drives the school bus.', 1, '🐱🚌']
+];
+const sillyDeck = deck(SILLY);
+function genSilly(i) {
+  const [s, k, e] = sillyDeck();
+  return { type: 'mc', quiet: 1, text: '📜 Read it! Does it make sense?', vis: `<div class="sent">${s}</div>`, say: s, opts: ['✅ Makes sense', '🤪 Silly!'], answer: k, reveal: `${e} ${k ? 'Ha ha! That is SILLY! 🤣' : 'Yes! That makes sense! 👍'}` };
+}
+
+// ---------- Arabic: Colours ----------
+const COL = { 'أحمر': '#e53935', 'أزرق': '#1e63d6', 'أخضر': '#2e9e44', 'أصفر': '#f7d21c', 'أسود': '#222', 'أبيض': '#ffffff', 'برتقالي': '#ff8c1a', 'بنفسجي': '#8e44ad', 'وردي': '#ff7fb0', 'بني': '#8b5a2b', 'رمادي': '#9e9e9e' };
+const COL_THINGS = [['الموزة', '🍌', 'أصفر'], ['الفراولة', '🍓', 'أحمر'], ['البروكلي', '🥦', 'أخضر'], ['الباذنجان', '🍆', 'بنفسجي'], ['الجزرة', '🥕', 'برتقالي'], ['الفيل', '🐘', 'رمادي'], ['البحر', '🌊', 'أزرق'], ['جوز الهند', '🥥', 'بني'], ['طائر الفلامنغو', '🦩', 'وردي'], ['البجعة', '🦢', 'أبيض'], ['العنكبوت', '🕷️', 'أسود']];
+const blob = (c, s = 46) => `<span class="blob" style="width:${s}px;height:${s}px;background:${c}"></span>`;
+const colDeck = deck(Object.keys(COL)), colThingDeck = deck(COL_THINGS);
+function genArColor(i) {
+  const t = rnd(3), names = Object.keys(COL);
+  if (t === 0) { const c = colDeck(); return mcQ({ lang: 'ar', text: '🎨 ما هذا اللون؟', vis: blob(COL[c], 120), say: c, optCls: 'arw', reveal: `<span class="ar">${blob(COL[c], 30)} ${c}</span>` }, c, fromOthers(c, names)); }
+  if (t === 1) { const [n, e, c] = colThingDeck(); return mcQ({ lang: 'ar', text: `🎨 ما لون ${n}؟`, vis: e, say: `ما لون ${n}`, optCls: 'arw', reveal: `<span class="ar">${e} ${n} لونها ${c}</span>` }, c, fromOthers(c, names)); }
+  const c = colDeck(), o = shuffle([c, ...fromOthers(c, names)]);
+  return { type: 'mc', lang: 'ar', text: `🎨 أين اللون <span class="hl">${c}</span>؟`, vis: '', say: `أين اللون ${c}`, opts: o.map(x => blob(COL[x], 64)), answer: o.indexOf(c), optCls: 'plain', reveal: `<span class="ar">${c}</span>` };
+}
+
+// ---------- Arabic: Opposites ----------
+const AR_OPP = [['كبير', '🐘', 'صغير', '🐭'], ['طويل', '🦒', 'قصير', '🐧'], ['سريع', '🐆', 'بطيء', '🐢'], ['سعيد', '😀', 'حزين', '😢'], ['مفتوح', '🔓', 'مغلق', '🔒'],
+  ['نظيف', '🧼', 'وسخ', '💩'], ['نهار', '☀️', 'ليل', '🌙'], ['ثقيل', '🏋️', 'خفيف', '🪶'], ['قوي', '💪', 'ضعيف', '🥴'], ['ساخن', '🔥', 'بارد', '🧊'], ['كثير', '🍬🍬🍬', 'قليل', '🍬'], ['فوق', '⬆️', 'تحت', '⬇️'], ['يضحك', '😂', 'يبكي', '😭']];
+const arOppDeck = deck(AR_OPP);
+function genArOpp(i) {
+  const p = arOppDeck(), flip = Math.random() < .5, [w, e, o, oe] = flip ? [p[2], p[3], p[0], p[1]] : p;
+  const wrong = shuffle(AR_OPP.filter(x => x !== p)).slice(0, 3).map(x => Math.random() < .5 ? x[0] : x[2]);
+  return mcQ({ lang: 'ar', text: `🔄 ما عكس كلمة <span class="hl">${w}</span>؟`, vis: e, say: `ما عكس كلمة ${w}`, optCls: 'arw', reveal: `<span class="ar">${e} ${w} ↔️ ${o} ${oe}</span>` }, o, wrong);
+}
+
+// ---------- Arabic: My Body ----------
+const AR_BODY = [['أذن', '👂'], ['أنف', '👃'], ['فم', '👄'], ['قدم', '🦶'], ['سن', '🦷'], ['شعر', '💇'], ['لسان', '👅'], ['رِجل', '🦵'], ['ذراع', '💪'], ['إصبع', '☝️'], ['دماغ', '🧠'], ['قلب', '❤️'], ['عظم', '🦴']];
+const bodyDeck = deck(AR_BODY);
+function genArBody(i) {
+  const [w, e] = bodyDeck();
+  if (Math.random() < .5) return mcQ({ lang: 'ar', text: '🧍 ما اسم هذا الجزء من الجسم؟', vis: e, say: w, optCls: 'arw', reveal: `<span class="ar">${e} ${w}</span>` }, w, fromOthers(w, AR_BODY.map(x => x[0])));
+  return mcQ({ lang: 'ar', text: `🧍 أين <span class="hl">${w}</span>؟`, vis: '', say: `أين ${w}`, optCls: 'big', reveal: `<span class="ar">${e} ${w}</span>` }, e, fromOthers(e, AR_BODY.map(x => x[1])));
+}
+
+// ---------- Arabic: Numbers ٠١٢٣ ----------
+const EAST = '٠١٢٣٤٥٦٧٨٩', toEast = n => String(n).replace(/\d/g, d => EAST[d]);
+const AR_NUMW = ['صفر', 'واحد', 'اثنان', 'ثلاثة', 'أربعة', 'خمسة', 'ستة', 'سبعة', 'ثمانية', 'تسعة', 'عشرة'];
+const COUNT_E = ['🧁', '🐞', '🍉', '🎃', '🦀', '🌵', '🚁', '🍩', '🦄', '🐌'];
+function nearNums(n, max) { const s = new Set([n]); const add = x => { if (x >= 0 && x <= max && s.size < 4) s.add(x); }; if (n > 9) add(+String(n).split('').reverse().join('')); [n + 1, n - 1, n + 10, n - 10, n + 2, n - 2].forEach(add); while (s.size < 4) s.add(rnd(max + 1)); s.delete(n); return [...s]; }
+const smallNumDeck = deck(range(1, 10)), bigNumDeck = deck(range(11, 50)), anyNumDeck = deck(range(0, 9));
+function genArNum(i) {
+  const t = rnd(4);
+  if (t === 0) { const n = i < 4 ? anyNumDeck() : bigNumDeck(); return mcQ({ lang: 'ar', tricky: n > 9 ? 1 : 0, text: `🔢 اختر الرقم <span class="hl" dir="ltr">${n}</span>`, vis: '', say: String(n), optCls: 'ar', reveal: `${n} = <span class="ar">${toEast(n)}</span>` }, toEast(n), nearNums(n, 50).map(toEast)); }
+  if (t === 1) { const n = bigNumDeck(); return mcQ({ lang: 'ar', tricky: 1, text: '🔢 ما هذا الرقم؟', vis: `<span class="bigl ar">${toEast(n)}</span>`, say: String(n), optCls: 'big', reveal: `<span class="ar">${toEast(n)}</span> = ${n}` }, String(n), nearNums(n, 50).map(String)); }
+  const n = smallNumDeck(), e = pick(COUNT_E);
+  if (t === 2) return mcQ({ lang: 'ar', text: '🔢 كم عددها؟ اختر الكلمة', vis: emojiRow(n, e), say: 'كم عددها', optCls: 'arw', reveal: `<span class="ar">${toEast(n)} ${AR_NUMW[n]}</span>` }, AR_NUMW[n], fromOthers(AR_NUMW[n], AR_NUMW.slice(1)));
+  return mcQ({ lang: 'ar', text: `🔢 أين الرقم <span class="hl">${AR_NUMW[n]}</span>؟`, vis: '', say: AR_NUMW[n], optCls: 'ar', reveal: `<span class="ar">${AR_NUMW[n]} = ${toEast(n)}</span>` }, toEast(n), nearNums(n, 10).filter(x => x > 0).map(toEast).concat(['٥', '٧', '٨']).filter(x => x !== toEast(n)).slice(0, 3));
+}
+
+// ---------- Math: Shape Detective ----------
+const poly = n => range(0, n - 1).map(k => { const a = -Math.PI / 2 + k * 2 * Math.PI / n; return `${(50 + 44 * Math.cos(a)).toFixed(1)},${(52 + 44 * Math.sin(a)).toFixed(1)}`; }).join(' ');
+const starPts = range(0, 9).map(k => { const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 19 : 46; return `${(50 + r * Math.cos(a)).toFixed(1)},${(52 + r * Math.sin(a)).toFixed(1)}`; }).join(' ');
+const SHAPES = {
+  circle: '<circle cx="50" cy="50" r="42"/>', oval: '<ellipse cx="50" cy="50" rx="46" ry="29"/>', triangle: '<polygon points="50,8 94,90 6,90"/>',
+  square: '<rect x="12" y="12" width="76" height="76"/>', rectangle: '<rect x="3" y="26" width="94" height="50"/>', diamond: '<polygon points="50,4 88,50 50,96 12,50"/>',
+  pentagon: `<polygon points="${poly(5)}"/>`, hexagon: `<polygon points="${poly(6)}"/>`, star: `<polygon points="${starPts}"/>`,
+  heart: '<path d="M50 90 C8 62 2 30 26 17 C40 10 50 22 50 30 C50 22 60 10 74 17 C98 30 92 62 50 90Z"/>'
+};
+const SIDES = { triangle: 3, square: 4, rectangle: 4, pentagon: 5, hexagon: 6 };
+const SHAPE_COL = ['#ff5d8f', '#4d8af0', '#ff9f1c', '#2fbf71', '#8a4fff'];
+const shapeSVG = (n, px = 80, c = pick(SHAPE_COL)) => `<svg viewBox="0 0 100 100" width="${px}" height="${px}" style="vertical-align:middle"><g fill="${c}" stroke="#2b2d42" stroke-width="3" stroke-linejoin="round">${SHAPES[n]}</g></svg>`;
+const REAL = [['🍩', 'doughnut', 'circle'], ['🪙', 'coin', 'circle'], ['🎲', 'dice', 'square'], ['🚪', 'door', 'rectangle'], ['📱', 'phone', 'rectangle'], ['🍕', 'pizza slice', 'triangle'], ['⛺', 'tent', 'triangle'], ['🏈', 'rugby ball', 'oval'], ['🐝', 'honeycomb hole', 'hexagon'], ['🪁', 'kite', 'diamond'], ['💌', 'love letter sticker', 'heart']];
+const shapeDeck = deck(Object.keys(SHAPES)), sideDeck = deck(Object.keys(SIDES)), realDeck = deck(REAL);
+function genShape(i) {
+  const t = rnd(3), names = Object.keys(SHAPES);
+  if (t === 0) { const n = shapeDeck(), o = shuffle([n, ...fromOthers(n, names)]); return { type: 'mc', text: `🔍 Which one is a <span class="hl">${n.toUpperCase()}</span>?`, vis: '', say: `Find the ${n}`, opts: o.map(x => shapeSVG(x)), answer: o.indexOf(n), optCls: 'plain', reveal: `${shapeSVG(n, 50)} ${n}` }; }
+  if (t === 1) { const n = sideDeck(); return { type: 'mc', tricky: SIDES[n] > 4 ? 1 : 0, text: `📐 How many <u>SIDES</u> does a ${n} have?`, vis: shapeSVG(n, 150), say: `How many sides does a ${n} have?`, opts: ['3', '4', '5', '6'], answer: SIDES[n] - 3, optCls: 'big', reveal: `${n} = ${SIDES[n]} sides` }; }
+  const [e, w, n] = realDeck(), o = shuffle([n, ...fromOthers(n, names)]);
+  return { type: 'mc', tricky: n === 'hexagon' ? 1 : 0, text: `🔍 A ${w} ${e} looks like a…`, vis: e, say: `A ${w} looks like a…`, opts: o.map(x => `${shapeSVG(x, 44)} ${x}`), answer: o.indexOf(n), optCls: 'plain sm', reveal: `${e} = ${n}` };
+}
+
+// ---------- Math: Clock Time ----------
+function clockSVG(h, m, px = 210) {
+  let s = `<svg viewBox="0 0 220 220" width="${px}" height="${px}"><circle cx="110" cy="110" r="102" fill="#fff" stroke="#4d8af0" stroke-width="9"/>`;
+  for (let k = 1; k <= 12; k++) { const a = k * Math.PI / 6; s += `<text x="${(110 + 78 * Math.sin(a)).toFixed(1)}" y="${(118 - 78 * Math.cos(a)).toFixed(1)}" font-size="22" font-weight="900" text-anchor="middle" fill="#2b2d42">${k}</text>`; }
+  const ha = ((h % 12) + m / 60) * Math.PI / 6, ma = m * Math.PI / 30;
+  s += `<line x1="110" y1="110" x2="${(110 + 74 * Math.sin(ma)).toFixed(1)}" y2="${(110 - 74 * Math.cos(ma)).toFixed(1)}" stroke="#2b2d42" stroke-width="6" stroke-linecap="round"/>`;
+  s += `<line x1="110" y1="110" x2="${(110 + 48 * Math.sin(ha)).toFixed(1)}" y2="${(110 - 48 * Math.cos(ha)).toFixed(1)}" stroke="#ff5d8f" stroke-width="11" stroke-linecap="round"/><circle cx="110" cy="110" r="8" fill="#2b2d42"/></svg>`;
+  return s;
+}
+const tLabel = (h, m) => m ? `half past ${h} · ${h}:30` : `${h} o'clock · ${h}:00`;
+const CLOCK_FUN = ['🐵 Momo\'s alarm clock is ringing! ⏰', '🍌 Banana snack time!', '📺 Cartoon time!', '🛁 Bubble bath time!', '⚽ The football match starts!', '🎂 The party starts!', '🦷 Time to brush teeth!', '🚌 The school bus is here!'];
+const clockDeck = deck(range(1, 24)), hourDeck = deck(range(1, 12));
+function genClock(i) {
+  const k = i < 3 ? hourDeck() : clockDeck(), h = (k - 1) % 12 + 1, m = k > 12 ? 30 : 0, nh = h % 12 + 1;
+  const wrong = m ? [tLabel(h, 0), tLabel(nh, 30), tLabel(6, 0), tLabel(nh, 0)] : [tLabel(h, 30), tLabel(nh, 0), tLabel(12, 0), tLabel(h === 12 ? 1 : 12, 30)];
+  const ans = tLabel(h, m);
+  return mcQ({ tricky: m ? 1 : 0, text: `${pick(CLOCK_FUN)}<br>What time is it?`, vis: clockSVG(h, m), say: 'What time is it?', optCls: 'sm', reveal: `🕐 ${ans.split(' · ')[0]}`, fact: i === 0 ? 'The SHORT pink hand shows the hour. The LONG hand shows the minutes!' : '' }, ans, uniq(wrong).filter(x => x !== ans).slice(0, 3));
+}
+
+// ---------- Math: Pattern Party ----------
+const PAT_E = ['🦄', '🐲', '🍩', '🧁', '🌵', '🎃', '🚁', '🦀', '🍉', '🎸', '🐞', '🌶️', '🦖', '🍄', '🐙'];
+const PAT_RULES = ['AB', 'ABB', 'AAB', 'ABC', 'AABB', 'ABCC'];
+function genPattern(i) {
+  if (i >= 5 && Math.random() < .5) {
+    const step = pick([2, 5, 10, 3, -1, -2, -5]), len = 4, start = step > 0 ? rnd(12) : 30 + rnd(15), seq = range(0, len - 1).map(k => start + k * step);
+    return { type: 'num', tricky: step < 0 || step === 3 ? 1 : 0, text: `🔢 What comes next? [?]`, vis: `<div class="seq">${seq.join(' , ')} , ❓</div>`, numAns: start + len * step, say: seq.join(', ') + '. What comes next?', reveal: `${step > 0 ? '+' : ''}${step} each time!` };
+  }
+  const rule = pick(PAT_RULES.slice(0, i < 3 ? 2 : 6)), em = shuffle(PAT_E).slice(0, 3), sym = c => em['ABC'.indexOf(c)];
+  const shown = 6 + rnd(3), seq = range(0, shown - 1).map(k => sym(rule[k % rule.length])), ans = sym(rule[shown % rule.length]);
+  return mcQ({ tricky: rule.length > 2 ? 1 : 0, text: '🎨 What comes next in the pattern?', vis: `<div class="seq">${seq.join(' ')} ❓</div>`, say: 'What comes next?', optCls: 'big', reveal: `${seq.join('')}<span class="hl">${ans}</span>` }, ans, uniq([...em, ...shuffle(PAT_E)]).filter(x => x !== ans).slice(0, 3));
+}
+
+// ---------- Math: Tens & Ones ----------
+const pvBlocks = n => `<div class="pv">${Array(Math.floor(n / 10)).fill('<span class="rod">' + '<i></i>'.repeat(10) + '</span>').join('')}<span class="ones">${'<i></i>'.repeat(n % 10)}</span></div>`;
+const pvDeck = deck(range(11, 49));
+function genTens(i) {
+  const n = pvDeck(), t = Math.floor(n / 10), o = n % 10, k = i < 3 ? 0 : rnd(4);
+  if (k === 0) return { type: 'num', text: '🖍️ Each blue stick is a pack of 10 crayons. How many crayons in all? [?]', vis: pvBlocks(n), numAns: n, say: 'How many crayons in all?', hint: `<div class="small">Count the sticks by tens: ${range(1, t).map(x => x * 10).join(', ')}… then add ${o} more!</div>` };
+  if (k === 1) return { type: 'num', text: `How many <u>TENS</u> are in <span class="hl">${n}</span>? [?]`, vis: pvBlocks(n), numAns: t, say: `How many tens are in ${n}?` };
+  if (k === 2) return { type: 'num', tricky: 1, text: `How many <u>ONES</u> are in <span class="hl">${n}</span>? [?]`, vis: '🧱', numAns: o, say: `How many ones are in ${n}?` };
+  return { type: 'num', tricky: 1, text: `${t} tens and ${o} ones make… [?]`, vis: `${'🔟'.repeat(t)} ${'1️⃣'.repeat(o)}`, numAns: n, say: `${t} tens and ${o} ones make what number?` };
+}
+
+// ---------- Math: Double Trouble ----------
+const dblDeck = deck(range(1, 10)), DBL_E = ['🍉', '🦆', '🧦', '🚀', '🍪', '🐠', '🎈', '🌮'];
+function genDouble(i) {
+  const a = dblDeck(), k = i < 3 ? rnd(2) : rnd(4), e = pick(DBL_E);
+  if (k === 0) return { type: 'num', text: `🐞 Lady Bug has ${a} spots on EACH wing. How many spots in all? [?]`, vis: `<span class="erow">${'⚫'.repeat(a)}</span> 🐞 <span class="erow">${'⚫'.repeat(a)}</span>`, numAns: 2 * a, say: `${a} spots on each wing. How many in all?` };
+  if (k === 1) return { type: 'num', text: `👀 Momo sees DOUBLE! ${a} ${e} look like ${a} + ${a}. How many? [?]`, vis: `${emojiRow(a, e)} <span class="op">+</span> ${emojiRow(a, e)}`, numAns: 2 * a, say: `Double ${a}` };
+  if (k === 2) return { type: 'num', tricky: 1, text: `🍪 Share ${2 * a} cookies fairly with Momo. How many each? [?]`, vis: emojiRow(2 * a, '🍪'), numAns: a, say: `Share ${2 * a} cookies fairly. How many each?`, reveal: `Half of ${2 * a} is ${a}!` };
+  return { type: 'num', tricky: 1, text: `🧠 Near double! ${a} + ${a + 1} = [?]`, vis: `<div class="small">Think: ${a} + ${a} = ${2 * a}, then 1 more!</div>`, numAns: 2 * a + 1, say: `${a} plus ${a + 1}` };
+}
+
+// ---------- Science: Animal Sounds ----------
+const SOUNDS = [['🐍', 'snake', 'Hisssss'], ['🐴', 'horse', 'Neigh'], ['🦉', 'owl', 'Hoot hoot'], ['🐑', 'sheep', 'Baa baa'], ['🐺', 'wolf', 'Awoooo'], ['🐓', 'rooster', 'Cock-a-doodle-doo'],
+  ['🐭', 'mouse', 'Squeak squeak'], ['🐒', 'monkey', 'Ooh ooh aah aah'], ['🦃', 'turkey', 'Gobble gobble'], ['🐦', 'bird', 'Tweet tweet'], ['🐷', 'pig', 'Oink oink'], ['🦆', 'duck', 'Quack quack'], ['🐻', 'bear', 'Grrrrr'], ['🐐', 'goat', 'Maaa']];
+const soundDeck = deck(SOUNDS);
+function genSound(i) {
+  const [e, n, s] = soundDeck();
+  if (Math.random() < .5) return mcQ({ text: `🔊 Who says <span class="hl">"${s.toUpperCase()}!"</span>?`, vis: '', say: s + '!', optCls: 'big', reveal: `${e} The ${n} says ${s}!` }, e, fromOthers(e, SOUNDS.map(x => x[0])));
+  return mcQ({ text: `What does the <span class="hl">${n}</span> say?`, vis: e, say: `What does the ${n} say?`, reveal: `${e} ${s}!` }, `"${s}!"`, fromOthers(s, SOUNDS.map(x => x[2])).map(x => `"${x}!"`));
+}
+
+// ---------- Science: Babies & Homes ----------
+const BABIES = [['🐕', 'dog', 'puppy'], ['🐈', 'cat', 'kitten'], ['🐄', 'cow', 'calf'], ['🐑', 'sheep', 'lamb'], ['🐔', 'hen', 'chick'], ['🦁', 'lion', 'cub'], ['🐴', 'horse', 'foal'], ['🦆', 'duck', 'duckling'], ['🦘', 'kangaroo', 'joey'], ['🐐', 'goat', 'kid']];
+const HOMES = [['🐝', 'bee', 'hive 🍯'], ['🕷️', 'spider', 'web 🕸️'], ['🐦', 'bird', 'nest 🪺'], ['🐇', 'rabbit', 'burrow 🕳️'], ['🐻', 'bear', 'cave ⛰️'], ['🐕', 'dog', 'kennel 🏠'], ['🐟', 'goldfish', 'fish bowl 🫙'], ['🐜', 'ant', 'anthill 🏔️'], ['🐔', 'hen', 'coop 🛖']];
+const babyDeck = deck(BABIES), homeDeck = deck(HOMES);
+function genBaby(i) {
+  if (Math.random() < .55) {
+    const [e, n, b] = babyDeck();
+    return mcQ({ tricky: ['joey', 'kid', 'foal'].includes(b) ? 1 : 0, text: `🍼 A baby <span class="hl">${n}</span> is called a…`, vis: e, say: `A baby ${n} is called a…`, reveal: `${e} baby ${n} = ${b}`, fact: b === 'kid' ? 'A baby goat is a KID — just like you! 😄' : b === 'joey' ? 'A joey lives in its mum\'s pocket! 👝' : '' }, b, fromOthers(b, BABIES.map(x => x[2])));
+  }
+  const [e, n, h] = homeDeck();
+  return mcQ({ text: `🏡 Where does a <span class="hl">${n}</span> live?`, vis: e, say: `Where does a ${n} live?`, reveal: `${e} → ${h}` }, h, fromOthers(h, HOMES.map(x => x[2])));
+}
+
+// ---------- Science: Dress Momo (weather) ----------
+const DRESS = [
+  ['☀️🏖️', 'A hot sunny day at the beach!', '🩳 Shorts and 🧢 cap', ['🧥 A big winter coat', '🧤 Snow gloves', '🎅 A Santa suit']],
+  ['❄️⛄', 'A freezing snowy day!', '🧥 Warm coat and 🧣 scarf', ['🩱 A swimsuit', '🕶️ Only sunglasses', '👙 Just a towel']],
+  ['🌧️💦', 'Splish splash, a rainy day!', '🥾 Rain boots and a raincoat', ['🩰 Ballet shoes', '📰 A paper hat', '🧦 Socks only']],
+  ['🏊', 'Going to the swimming pool!', '🩱 Swimsuit and 🥽 goggles', ['🧥 A winter coat', '🥾 Big boots', '👔 A suit and tie']],
+  ['⚽', 'Playing a football match!', '👟 Sports shoes', ['👠 High heels', '🥾 Snow boots', '🩰 Ballet shoes']],
+  ['😎🔆', 'The sun is SO bright!', '🕶️ Sunglasses and sun cream', ['🧣 A woolly scarf', '🎃 A pumpkin hat', '🧤 Oven gloves']],
+  ['🌬️🍂', 'A windy autumn walk!', '🧥 A jacket', ['🩱 A swimsuit', '🩳 Tiny shorts', '👑 A paper crown only']],
+  ['🌙🛏️', 'Bedtime! Time to sleep!', '😴 Pyjamas', ['⛑️ A helmet', '🥾 Muddy boots', '🧥 A rain coat']],
+  ['🚴', 'Riding a bike!', '⛑️ A helmet', ['🎩 A top hat', '🩴 Slippers', '🎭 A party mask']],
+  ['🎉🎂', 'Going to a birthday party!', '👗 Nice party clothes', ['🤿 A diving mask', '🥾 Muddy boots', '🧑‍🚀 A space suit']],
+  ['🏔️🥾', 'Climbing a big mountain!', '🥾 Hiking boots and a backpack', ['👠 High heels', '🩱 A swimsuit', '🎈 A balloon hat']]
+];
+const dressDeck = deck(DRESS);
+function genDress(i) { const [e, s, ok, bad] = dressDeck(); return mcQ({ text: `🐵 ${s}<br>What should Momo wear?`, vis: e, say: `${s} What should Momo wear?`, optCls: 'sm', reveal: `🐵 ${ok}` }, ok, bad); }
+
+// ---------- Science: Mini Lab (colour mixing + "what happens if") ----------
+const PAINT = { red: '#e53935', yellow: '#f7d21c', blue: '#1e63d6', white: '#ffffff', black: '#222', orange: '#ff8c1a', green: '#2e9e44', purple: '#8e44ad', pink: '#ff8fb8', grey: '#9e9e9e', brown: '#8b5a2b', 'light blue': '#8ec5ff', lilac: '#c9a0ff' };
+const MIX = [['red', 'yellow', 'orange'], ['blue', 'yellow', 'green'], ['red', 'blue', 'purple'], ['red', 'white', 'pink'], ['black', 'white', 'grey'], ['blue', 'white', 'light blue'], ['purple', 'white', 'lilac'], ['red', 'green', 'brown']];
+const RAINBOW = ['red', 'orange', 'yellow', 'green', 'blue', 'purple'];
+const LAB = [
+  { e: '🎈💇', q: 'Rub a balloon on your hair. What happens?', o: ['⚡ Hair sticks up!', '🎵 The balloon sings', '🧊 Hair turns to ice', '🍝 Hair turns into spaghetti'], f: 'That is static electricity: tiny invisible zaps!' },
+  { e: '🌱🪟', q: 'A plant lives next to a window. It slowly bends toward the…', o: ['☀️ Light', '🍪 Cookie jar', '📺 TV', '🐈 Cat'], f: 'Plants love light so much, they grow toward it!' },
+  { e: '🧍☀️', q: 'You stand in the sunshine. What dark friend copies everything you do?', o: ['👤 Your shadow', '👻 A ghost', '🐵 Momo', '🦇 A bat'], t: 1, f: 'Your body blocks the light. That makes a shadow!' },
+  { e: '🍬💧', q: 'Stir sugar into warm water. Where does the sugar go?', o: ['✨ It dissolves (mixes in)', '🚀 It flies away', '🐟 It turns into a fish', '🧱 It becomes a brick'], t: 1, f: 'It is still there. Taste it: the water is sweet!' },
+  { e: '🫒💧', q: 'Pour oil into water. Where does the oil go?', o: ['⬆️ It floats on top', '⬇️ It sinks', '🎨 It turns blue', '🎆 It explodes'], t: 1, f: 'Oil is lighter than water, so it floats!' },
+  { e: '🗣️⛰️', q: 'You shout HELLO in a big cave. What comes back?', o: ['🔁 An echo: hello… hello…', '🍕 A pizza', '🐻 A bear with a cake', '🤐 Nothing, ever'], f: 'Sound bounces off the walls. That is an echo!' },
+  { e: '🚗💨', q: 'You push a toy car HARDER. It goes…', o: ['🏎️ Faster and farther', '🐌 Slower', '⬆️ Up to the sky', '🔙 Backwards'], f: 'A bigger push makes a bigger move!' },
+  { e: '🍎🔪', q: 'Cut an apple and wait a while. The inside turns…', o: ['🟤 Brown', '🔵 Blue', '🟣 Purple with dots', '⚪ Invisible'], t: 1, f: 'Air touches the apple and turns it brown!' },
+  { e: '🧈🍳', q: 'Put butter in a hot pan. It will…', o: ['💧 Melt', '❄️ Freeze', '🎈 Float away', '📏 Grow tall'] },
+  { e: '🧲🧲', q: 'Two magnets face the wrong way. They…', o: ['🙅 Push away from each other', '😘 Kiss', '🎤 Sing a song', '💤 Fall asleep'], t: 1, f: 'Magnets can PULL and PUSH!' },
+  { e: '🔦🪟', q: 'Shine a torch at a clean glass window. The light…', o: ['✨ Goes through', '🧱 Stops dead', '🎵 Plays music', '🍭 Turns into candy'], f: 'Glass is see-through. We call it transparent!' }
+];
+const mixDeck = deck(MIX), labDeck = deck(LAB), rainDeck = deck(range(0, 4));
+function paintOpts(ans, pool) { const o = shuffle([ans, ...fromOthers(ans, pool)]); return { opts: o.map(c => `${blob(PAINT[c], 40)} ${c}`), answer: o.indexOf(ans), optCls: 'plain sm' }; }
+function genLab(i) {
+  const r = Math.random();
+  if (r < .35) { const [a, b, c] = mixDeck(); return Object.assign({ type: 'mc', text: '🧪 Mix the paints! What colour do you get?', vis: `${blob(PAINT[a], 80)} <span class="op">+</span> ${blob(PAINT[b], 80)} <span class="op">=</span> ❓`, say: `${a} plus ${b} makes…`, reveal: `${a} + ${b} = ${blob(PAINT[c], 30)} ${c}` }, paintOpts(c, ['orange', 'green', 'purple', 'pink', 'grey', 'brown', 'light blue', 'lilac'])); }
+  if (r < .45) { const k = rainDeck(), c = RAINBOW[k + 1]; return Object.assign({ type: 'mc', tricky: 1, text: `🌈 In a rainbow, which colour comes after <span class="hl">${RAINBOW[k]}</span>?`, vis: '🌈', say: `In a rainbow, which colour comes after ${RAINBOW[k]}?`, reveal: RAINBOW.map(x => blob(PAINT[x], 24)).join('') }, paintOpts(c, RAINBOW)); }
+  const s = labDeck(); return mcQ({ text: '🔬 ' + s.q, vis: s.e, say: s.q, tricky: s.t || 0, fact: s.f, optCls: 'sm' }, s.o[0], s.o.slice(1));
+}
+
+// ---------- Science: Space Explorer ----------
+const SPACE = [
+  { e: '🪐', q: 'Which planet wears big beautiful rings?', o: ['Saturn', 'Mars', 'Earth', 'Planet Banana 🍌'], f: 'Saturn\'s rings are made of ice and rock!' },
+  { e: '🔴', q: 'Which planet is called the Red Planet?', o: ['Mars', 'Saturn', 'Jupiter', 'Neptune'] },
+  { e: '🟠', q: 'Which is the BIGGEST planet?', o: ['Jupiter', 'Mercury', 'Mars', 'The Moon'], t: 1, f: 'More than 1,000 Earths could fit inside Jupiter!' },
+  { e: '🧑‍🚀', q: 'A person who travels into space is an…', o: ['Astronaut', 'Astro-NUT 🥜', 'Octopus', 'Space cow 🐄'] },
+  { e: '☄️', q: 'A space rock with a long glowing tail is a…', o: ['Comet', 'Cucumber', 'Kite', 'Puppy'] },
+  { e: '🌌', q: 'Our giant family of stars is called the…', o: ['Milky Way', 'Chocolate Road', 'Cookie Street', 'Juice Lane'], t: 1, f: 'There are billions of stars in the Milky Way!' },
+  { e: '🌍🔄', q: 'The Earth spins around once every…', o: ['1 day', '1 minute', '100 years', '1 sneeze'], t: 1, f: 'That spin gives us day and night!' },
+  { e: '☀️🪐', q: 'How many planets go around our Sun?', o: ['8', '3', '20', '100'], t: 1 },
+  { e: '🌙', q: 'The Moon looks like a thin banana. We call that shape a…', o: ['Crescent', 'Square', 'Pancake', 'Triangle'], t: 1 },
+  { e: '🚀', q: 'There is no air in space. What does an astronaut need?', o: ['A space suit with air', 'A balloon', 'A pizza', 'Nothing, just hold your breath'], f: 'The suit is like a tiny spaceship you wear!' },
+  { e: '🌕👣', q: 'If you jump on the Moon, you jump…', o: ['Much higher!', 'Much lower', 'Backwards', 'Into cheese 🧀'], t: 1, f: 'The Moon pulls you less, so you jump about 6 times higher!' },
+  { e: '🔥🪐', q: 'Which planet is closest to the Sun?', o: ['Mercury', 'Earth', 'Saturn', 'Neptune'], t: 1 },
+  { e: '⭐☀️', q: 'Why can\'t we see stars in the daytime?', o: ['The Sun is too bright', 'Stars go to sleep', 'Someone sweeps them away', 'They hide in a box'], t: 1, f: 'The stars are still there. The Sun just outshines them!' }
+];
+const spaceDeck = deck(SPACE);
+function genSpace() { const s = spaceDeck(); return mcQ({ text: '🚀 ' + s.q, vis: s.e, say: s.q, tricky: s.t || 0, fact: s.f, optCls: 'sm' }, s.o[0], s.o.slice(1)); }
+
+/* ===================== question renderer ===================== */
+function renderQuestion(q, el, done, opt = {}) {
+  const tok = SCREEN, maxTries = opt.oneTry ? 1 : 2, isAr = q.lang === 'ar', fast = opt.fast;
+  let tries = 0, locked = false;
+  const later = (fn, ms) => setTimeout(() => { if (tok === SCREEN) fn(); }, ms);
+  el.innerHTML = `${q.tricky && !fast ? '<div class="tricky">🧠 TRICKY ONE!</div>' : ''}
+    <div class="qtext ${q.cls || ''} ${isAr ? 'ar' : ''}">${q.text.replace('[?]', '<span class="ansbox" id="ab">?</span>')} ${q.say && !fast ? '<button class="sayb" id="sayb">🔊</button>' : ''}</div>
+    <div class="qvis">${q.vis || ''}</div>
+    ${q.hint && !fast ? '<div class="center"><button class="hintb" id="hintb">💡 Need a hint?</button></div><div id="hintbox" hidden></div>' : ''}
+    <div id="ansArea"></div><div id="reveal" class="reveal"></div>`;
+  if (q.say && !fast) { if (!q.quiet) later(() => speak(q.say, q.lang), 150); el.querySelector('#sayb').onclick = () => speak(q.say, q.lang); }
+  if (q.hint && !fast) el.querySelector('#hintb').onclick = e => { const hb = el.querySelector('#hintbox'); hb.innerHTML = q.hint; hb.hidden = false; e.target.remove(); sfx.pop(); };
+  const area = el.querySelector('#ansArea'), rev = el.querySelector('#reveal');
+  function showReveal() { let h = q.reveal || ''; if (q.fact && !fast) h += `<div><span class="fact">💡 Did you know? ${q.fact}</span></div>`; rev.innerHTML = h; }
+  function correct() {
+    locked = true; keyHandler = null; sfx.good();
+    if (!fast) { burst(30, ['⭐', '🌟', '✨']); say(pick(GOOD)); showReveal(); }
+    if (tries === 0) onCorrectStreak();
+    opt.react && opt.react(true);
+    later(() => done(tries === 0), fast ? 300 : q.fact ? 3000 : 1600);
+  }
+  function wrong(showAns) {
+    tries++; streak = 0; sfx.bad();
+    if (tries >= maxTries) {
+      locked = true; keyHandler = null; showAns(); if (!fast) showReveal();
+      if (!fast) say('No worries! Now you know it! 😉');
+      opt.react && opt.react(false);
+      later(() => done(false), fast ? 900 : 2600);
+    } else if (!fast) say(pick(BAD));
+  }
+  if (q.type === 'mc') {
+    area.innerHTML = `<div class="opts ${q.opts.length === 3 ? 'three' : ''}">${q.opts.map((o, k) => `<button class="opt ${q.optCls || ''}" data-k="${k}">${o}</button>`).join('')}</div>`;
+    area.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+      if (locked || b.disabled) return;
+      if (+b.dataset.k === q.answer) { b.classList.add('right'); correct(); }
+      else { b.classList.add('wrong'); b.disabled = true; wrong(() => area.querySelector(`[data-k="${q.answer}"]`).classList.add('right')); }
+    });
+    keyHandler = e => { const n = +e.key; if (n >= 1 && n <= q.opts.length) { const b = area.querySelectorAll('.opt')[n - 1]; b && b.click(); } };
+  } else if (q.type === 'num') {
+    let val = ''; const ab = el.querySelector('#ab');
+    area.innerHTML = `<div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(d => `<button data-d="${d}">${d}</button>`).join('')}<button data-d="del" class="del">⌫</button><button data-d="ok" class="ok">✔ OK</button></div>`;
+    const press = d => {
+      if (locked) return;
+      if (d === 'del') { val = val.slice(0, -1); sfx.tick(); }
+      else if (d === 'ok') {
+        if (!val) return;
+        if (+val === q.numAns) { ab.classList.remove('bad'); ab.classList.add('good'); correct(); }
+        else { ab.classList.remove('bad'); void ab.offsetWidth; ab.classList.add('bad'); wrong(() => { ab.textContent = q.numAns; ab.classList.remove('bad'); ab.classList.add('good'); }); if (!locked) later(() => { if (!locked) { val = ''; ab.textContent = '?'; ab.classList.remove('bad'); } }, 600); }
+        return;
+      } else if (val.length < 2) { val = (val === '0' ? '' : val) + d; sfx.pop(); }
+      ab.textContent = val || '?';
+      if (opt.auto && val.length === String(q.numAns).length) press('ok');
+    };
+    area.querySelectorAll('.pad button').forEach(b => b.onclick = () => press(b.dataset.d));
+    keyHandler = e => { if (/^[0-9]$/.test(e.key)) press(e.key); else if (e.key === 'Backspace') press('del'); else if (e.key === 'Enter') press('ok'); };
+  } else if (q.type === 'build') {
+    const tiles = shuffle([...q.letters, ...(q.decoys || [])]), used = tiles.map(() => false);
+    let slots = q.letters.map(() => null);
+    area.innerHTML = `<div class="slots ${isAr ? 'ar' : ''}" dir="${isAr ? 'rtl' : 'ltr'}" id="slots"></div><div class="tiles ${isAr ? 'ar' : ''}" id="tiles"></div><div class="joined ${isAr ? 'ar' : ''}" id="joined"></div>`;
+    const sEl = area.querySelector('#slots'), tEl = area.querySelector('#tiles');
+    const draw = (marks = {}) => {
+      sEl.innerHTML = slots.map((k, s) => `<div class="slot ${k !== null ? 'f' : ''} ${marks[s] || ''}" data-s="${s}">${k !== null ? tiles[k] : ''}</div>`).join('');
+      tEl.innerHTML = tiles.map((c, k) => `<button class="tile ${used[k] ? 'used' : ''}" data-k="${k}">${c}</button>`).join('');
+      sEl.querySelectorAll('.slot').forEach(d => d.onclick = () => { const s = +d.dataset.s; if (locked || slots[s] === null) return; used[slots[s]] = false; slots[s] = null; sfx.tick(); draw(); });
+      tEl.querySelectorAll('.tile').forEach(b => b.onclick = () => tap(+b.dataset.k));
+    };
+    const tap = k => {
+      if (locked || used[k]) return;
+      const s = slots.indexOf(null); if (s < 0) return;
+      slots[s] = k; used[k] = true; sfx.pop(); speak(isAr ? arName(tiles[k]) : tiles[k], q.lang); draw();
+      if (slots.every(x => x !== null)) {
+        const word = slots.map(x => tiles[x]).join('');
+        if (word === q.letters.join('')) { draw(Object.fromEntries(slots.map((_, s) => [s, 'good']))); area.querySelector('#joined').textContent = word; correct(); }
+        else {
+          const marks = {}; slots.forEach((x, s) => { if (tiles[x] !== q.letters[s]) marks[s] = 'bad'; });
+          draw(marks);
+          wrong(() => { area.querySelector('#joined').textContent = q.letters.join(''); sEl.innerHTML = q.letters.map(c => `<div class="slot good">${c}</div>`).join(''); });
+          if (!locked) later(() => { if (locked) return; slots = slots.map((x, s) => { if (marks[s]) { used[x] = false; return null; } return x; }); draw(); }, 900);
+        }
+      }
+    };
+    keyHandler = e => { if (e.key === 'Backspace') { for (let s = slots.length - 1; s >= 0; s--) if (slots[s] !== null) { used[slots[s]] = false; slots[s] = null; draw(); break; } } else { const k = tiles.findIndex((c, j) => !used[j] && c === e.key.toLowerCase()); if (k >= 0) tap(k); } };
+    draw();
+  }
+}
+
+/* ===================== quiz runner ===================== */
+const topbar = (title, col) => `<div class="topbar"><button class="hbtn" onclick="BACK()">⬅️</button><h2 style="color:${col}">${title}</h2></div>`;
+const qKey = q => [q.text, q.vis, q.say, q.numAns, (q.opts || [])[q.answer]].join('|');
+function runQuiz(cfg) {
+  go(); BACK = cfg.back || home;
+  const rounds = cfg.rounds || 10, res = [], asked = new Set(); let i = 0, score = 0;
+  const rawGen = cfg.makeGen ? cfg.makeGen() : cfg.gen;
+  // never ask the same question twice in one game
+  const gen = i => { let q, tries = 0; do { q = rawGen(i); } while (asked.has(qKey(q)) && ++tries < 25); asked.add(qKey(q)); return q; };
+  function next() {
+    if (i >= rounds) return results();
+    main.innerHTML = `${topbar(cfg.title, cfg.col)}<div class="prog">${range(0, rounds - 1).map(k => `<i class="${res[k] === true ? 'ok' : res[k] === false ? 'no' : k === i ? 'cur' : ''}"></i>`).join('')}</div><div class="card" id="qc"></div>`;
+    renderQuestion(gen(i), $('#qc'), ok => { res[i] = ok; if (ok) { score++; addStars(1); } i++; next(); });
+  }
+  function results() {
+    keyHandler = null;
+    const p = score / rounds, tr = p === 1 ? '🏆' : p >= .7 ? '🥇' : p >= .4 ? '🥈' : '🥉';
+    const msg = p === 1 ? `PERFECT, ${S.name}! You are a SUPERSTAR! 🤩` : p >= .7 ? 'Amazing work! Your brain is on fire! 🔥' : p >= .4 ? 'Good job! Practice makes you stronger! 💪' : 'Nice try! Every try makes your brain grow! 🌱';
+    main.innerHTML = `${topbar(cfg.title, cfg.col)}<div class="card center"><div class="trophy">${tr}</div><h2 style="font-size:40px;margin:0">${score} / ${rounds}</h2><div style="font-size:34px">${'⭐'.repeat(score) || '🌱'}</div><p style="font-size:24px;font-weight:900">${msg}</p><button class="big green" id="again">🔁 Play again</button><button class="big" onclick="BACK()">🗺️ Back</button></div>`;
+    $('#again').onclick = () => runQuiz(cfg);
+    sfx.win(); burst(p >= .7 ? 120 : 50, p >= .7 ? ['🎉', '⭐', '🏆', '🍌'] : null); say(msg, true); speak(msg.replace(/[^\w\s,!']/g, ''));
+  }
+  next();
+}
+
+/* ===================== tracing / writing ===================== */
+function traceScreen(cfg) {
+  go(); BACK = cfg.back || home;
+  const tok = SCREEN, W = 900, H = 460, items = cfg.items;
+  let idx = 0, strokes = [], cur = null, ghost = false, hidden = false, passed = false, fs = 300, base = 300, ghostT;
+  const doneSet = new Set();
+  main.innerHTML = `${topbar(cfg.title, cfg.col)}<div class="card">
+    <div class="tracetop"><span id="tl"></span><button class="sayb" id="tsay">🔊</button></div>
+    <canvas id="tc" width="${W}" height="${H}"></canvas>
+    <div class="tbtns"><button class="tb" id="prev">◀</button><button class="tb" id="clr">🧽 Erase</button><button class="tb" id="gh">👻 Ghost mode</button><button class="tb go" id="chk">✅ Check!</button><button class="tb" id="nxt">▶</button></div>
+    <div id="tmsg"></div><div class="strip" id="strip"></div>
+    <div class="note">✏️ Trace on the dotted letter with your finger or mouse. 👻 Ghost mode: the letter disappears — write it from memory for a BONUS star!</div></div>`;
+  const cv = $('#tc'), ctx = cv.getContext('2d'), msg = $('#tmsg');
+  const item = () => items[idx];
+  const fontOf = (it, size) => it.lang === 'ar' ? `bold ${size}px "Segoe UI", Tahoma, Arial, sans-serif` : `bold ${size}px "Comic Sans MS", "Chalkboard SE", "Segoe UI", sans-serif`;
+  function layout() {
+    const it = item(); fs = it.t.length === 1 ? 330 : it.t.length === 2 ? 300 : it.t.length === 3 ? 240 : 200;
+    ctx.font = fontOf(it, fs);
+    while (ctx.measureText(it.t).width > W * .86 && fs > 60) { fs -= 10; ctx.font = fontOf(it, fs); }
+    if (it.lang === 'ar') { const m = ctx.measureText(it.t); base = H / 2 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2; }
+    else base = H * .70;
+  }
+  function glyph(c, mode, tol) {
+    const it = item(); c.font = fontOf(it, fs); c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.direction = it.lang === 'ar' ? 'rtl' : 'ltr';
+    c.lineJoin = 'round'; c.lineCap = 'round';
+    if (mode === 'mask') { c.fillStyle = '#000'; c.fillText(it.t, W / 2, base); if (tol) { c.strokeStyle = '#000'; c.lineWidth = tol; c.strokeText(it.t, W / 2, base); } return; }
+    c.fillStyle = '#eef3ff'; c.fillText(it.t, W / 2, base);
+    c.setLineDash([9, 9]); c.strokeStyle = '#8fa6dd'; c.lineWidth = 3; c.strokeText(it.t, W / 2, base); c.setLineDash([]);
+  }
+  const brush = () => Math.max(12, fs * .07);
+  function drawStrokes(c, width, colorful) {
+    c.lineCap = 'round'; c.lineJoin = 'round'; c.lineWidth = width;
+    for (const s of strokes) {
+      c.strokeStyle = colorful ? `hsl(${s.h},85%,55%)` : '#000'; c.fillStyle = c.strokeStyle;
+      if (s.pts.length === 1) { c.beginPath(); c.arc(s.pts[0][0], s.pts[0][1], width / 2, 0, 7); c.fill(); continue; }
+      c.beginPath(); c.moveTo(...s.pts[0]); for (const p of s.pts) c.lineTo(...p); c.stroke();
+    }
+  }
+  function redraw() {
+    ctx.clearRect(0, 0, W, H);
+    const it = item();
+    if (it.lang !== 'ar') {
+      const cap = fs * .72, xh = fs * .5;
+      ctx.lineWidth = 3; ctx.strokeStyle = '#9cc3ff'; ctx.setLineDash([]);
+      [[base - cap, '#9cc3ff', []], [base - xh, '#ffb3c7', [14, 10]], [base, '#4d8af0', []]].forEach(([y, c, d]) => { ctx.strokeStyle = c; ctx.setLineDash(d); ctx.beginPath(); ctx.moveTo(20, y); ctx.lineTo(W - 20, y); ctx.stroke(); });
+      ctx.setLineDash([]);
+    } else { ctx.strokeStyle = '#d6e4ff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(20, base); ctx.lineTo(W - 20, base); ctx.stroke(); }
+    if (!(ghost && hidden)) glyph(ctx, 'guide');
+    drawStrokes(ctx, brush(), true);
+  }
+  function load(k) {
+    idx = (k + items.length) % items.length; strokes = []; passed = false; hidden = false; clearTimeout(ghostT);
+    const it = item();
+    $('#tl').innerHTML = `<span class="${it.lang === 'ar' ? 'ar' : ''}">${it.label}</span>`;
+    msg.textContent = ''; $('#nxt').classList.remove('glow');
+    layout(); redraw(); strip(); speak(it.say, it.lang === 'ar' ? 'ar' : 'en');
+    if (ghost) { msg.textContent = '👀 Look carefully… it will vanish in 3 seconds!'; ghostT = setTimeout(() => { if (tok !== SCREEN) return; hidden = true; redraw(); msg.textContent = '👻 Poof! Now write it from memory!'; sfx.boing(); }, 3000); }
+  }
+  function strip() {
+    $('#strip').innerHTML = items.map((it, k) => `<button class="${k === idx ? 'cur' : ''} ${doneSet.has(k) ? 'done' : ''} ${it.lang === 'ar' ? 'ar' : ''}" data-k="${k}">${it.t}</button>`).join('');
+    $('#strip').querySelectorAll('button').forEach(b => b.onclick = () => load(+b.dataset.k));
+  }
+  const pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
+  cv.onpointerdown = e => { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (_) {} cur = { h: (strokes.length * 55 + 200) % 360, pts: [pos(e)] }; strokes.push(cur); redraw(); };
+  cv.onpointermove = e => { if (!cur) return; const p = pos(e), l = cur.pts.at(-1); if (Math.hypot(p[0] - l[0], p[1] - l[1]) < 2) return; cur.pts.push(p);
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = brush(); ctx.strokeStyle = `hsl(${cur.h},85%,55%)`;
+    ctx.beginPath(); ctx.moveTo(l[0], l[1]); ctx.lineTo(p[0], p[1]); ctx.stroke(); if (Math.random() < .08) sfx.tick(); };
+  cv.onpointerup = cv.onpointercancel = () => { cur = null; };
+  function off() { const c = document.createElement('canvas'); c.width = W; c.height = H; return c.getContext('2d', { willReadFrequently: true }); }
+  function check() {
+    if (passed) { load(idx + 1); return; }
+    if (!strokes.length) { msg.textContent = '✏️ Draw on the letter first!'; sfx.boing(); return; }
+    const g = off(), t = off(), c = off(), u = off();
+    glyph(g, 'mask'); glyph(t, 'mask', fs * .12 + 14); drawStrokes(c, fs * .17 + 12, false); drawStrokes(u, brush(), false);
+    const G = g.getImageData(0, 0, W, H).data, T = t.getImageData(0, 0, W, H).data, C = c.getImageData(0, 0, W, H).data, U = u.getImageData(0, 0, W, H).data;
+    let gl = 0, cov = 0, us = 0, ins = 0;
+    for (let y = 0; y < H; y += 3) for (let x = 0; x < W; x += 3) {
+      const p = (y * W + x) * 4 + 3;
+      if (G[p] > 128) { gl++; if (C[p] > 128) cov++; }
+      if (U[p] > 128) { us++; if (T[p] > 128) ins++; }
+    }
+    const cR = cov / Math.max(1, gl), iR = ins / Math.max(1, us);
+    if (cR >= .72 && iR >= .7) {
+      passed = true; doneSet.add(idx); strip();
+      let st = cR >= .88 && iR >= .88 ? 3 : cR >= .8 && iR >= .8 ? 2 : 1; const bonus = ghost ? 1 : 0;
+      addStars(st + bonus); sfx.win(); burst(70, ['⭐', '✏️', '🌈', '🎉']);
+      msg.innerHTML = `${'⭐'.repeat(st)}${bonus ? ' +👻⭐' : ''} ${st === 3 ? 'PERFECT writing!' : st === 2 ? 'Great writing!' : 'Good! Try for 3 stars next time!'}`;
+      say(pick(GOOD), true); onCorrectStreak();
+      $('#nxt').classList.add('glow'); $('#chk').textContent = '▶ Next!';
+      setTimeout(() => { if (tok === SCREEN) $('#chk').textContent = '✅ Check!'; }, 6000);
+    } else {
+      sfx.bad(); streak = 0;
+      if (iR < .7) { msg.textContent = '🎯 Oops! You went outside the letter. Erase and try again!'; say('Stay on the dotted line, like a train on its track! 🚂'); }
+      else { msg.textContent = '🐛 Keep going! Cover the WHOLE letter.'; say('Almost! Finish the letter! ✏️'); }
+    }
+  }
+  $('#chk').onclick = () => { if (passed && $('#chk').textContent.startsWith('▶')) { $('#chk').textContent = '✅ Check!'; load(idx + 1); } else check(); };
+  $('#clr').onclick = () => { strokes = []; passed = false; msg.textContent = ''; $('#chk').textContent = '✅ Check!'; redraw(); sfx.pop(); };
+  $('#prev').onclick = () => { $('#chk').textContent = '✅ Check!'; load(idx - 1); };
+  $('#nxt').onclick = () => { $('#chk').textContent = '✅ Check!'; load(idx + 1); };
+  $('#tsay').onclick = () => speak(item().say, item().lang === 'ar' ? 'ar' : 'en');
+  $('#gh').onclick = () => { ghost = !ghost; $('#gh').classList.toggle('on', ghost); $('#gh').textContent = ghost ? '👻 Ghost: ON' : '👻 Ghost mode'; load(idx); };
+  load(0);
+}
+const T_EN_UP = EN.map(([L, w, e]) => ({ t: L, lang: 'en', label: `${L} is for ${w} ${e}`, say: `${L}. ${L} is for ${w}` }));
+const T_EN_LOW = EN.map(([L, w, e]) => ({ t: L.toLowerCase(), lang: 'en', label: `small ${L.toLowerCase()} — ${w.toLowerCase()} ${e}`, say: `small ${L}. ${w}` }));
+const T_EN_W = EN_WORDS.map(([w, e]) => ({ t: w, lang: 'en', label: `${e} ${w}`, say: `${w}. ${[...w].join(', ')}. ${w}` }));
+const T_AR_L = AR.map(a => ({ t: a[0], lang: 'ar', label: `${a[0]} — ${a[1]} — ${a[2]} ${a[3]}`, say: `${a[1]}. ${a[2]}` }));
+const T_AR_W = AR_WORDS.map(([w, e]) => ({ t: w, lang: 'ar', label: `${e} ${w}`, say: w }));
+const T_NUM = range(0, 30).map(n => ({ t: String(n), lang: 'num', label: `${n} — ${NUM_WORDS[n]} ${n <= 10 ? '🍎'.repeat(n) : ''}`, say: NUM_WORDS[n] }));
+
+/* ===================== speed race ===================== */
+function speedRace(back) {
+  go(); BACK = back; const tok = SCREEN; let t = 60, score = 0, n = 0, timer;
+  main.innerHTML = `${topbar('⏱️ Speed Race', '#4d8af0')}<div class="card center"><div style="font-size:90px">🏎️💨</div><h2>Answer as many as you can in 60 seconds!</h2><p style="font-size:20px">🏆 Your best: <b>${S.best.speed || 0}</b></p><button class="big green" id="goB">🚦 READY… GO!</button></div>`;
+  $('#goB').onclick = () => {
+    let c = 3; main.innerHTML = `${topbar('⏱️ Speed Race', '#4d8af0')}<div class="card center"><div id="cd" style="font-size:160px;font-weight:900;color:#ff5d8f">3</div></div>`;
+    sfx.tick();
+    const cd = setInterval(() => { if (tok !== SCREEN) return clearInterval(cd); c--; if (c > 0) { $('#cd').textContent = c; sfx.tick(); } else { clearInterval(cd); start(); } }, 800);
+  };
+  function start() {
+    main.innerHTML = `${topbar('⏱️ Speed Race', '#4d8af0')}<div class="race"><span id="tm">⏱️ 60</span><span id="sc">✅ 0</span><span>🏆 ${S.best.speed || 0}</span></div><div class="card" id="qc"></div>`;
+    sfx.win();
+    timer = setInterval(() => { if (tok !== SCREEN) return clearInterval(timer); t--; $('#tm').textContent = '⏱️ ' + t; if (t <= 5) sfx.tick(); if (t <= 0) { clearInterval(timer); end(); } }, 1000);
+    next();
+  }
+  function next() {
+    if (t <= 0 || tok !== SCREEN) return;
+    const lv = n < 5 ? 1 : n < 12 ? 4 : 8; n++;
+    const q = Math.random() < .55 ? genAdd(lv) : genSub(lv); q.vis = ''; q.tricky = 0;
+    renderQuestion(q, $('#qc'), ok => { if (ok) { score++; $('#sc').textContent = '✅ ' + score; } next(); }, { fast: true, auto: true, oneTry: true });
+  }
+  function end() {
+    SCREEN++; keyHandler = null; BACK = back;
+    const best = score > (S.best.speed || 0); if (best) { S.best.speed = score; save(); }
+    main.innerHTML = `${topbar('⏱️ Speed Race', '#4d8af0')}<div class="card center"><div class="trophy">${best ? '🏆' : '🏁'}</div><h2 style="font-size:38px">You got ${score} right!</h2>${best ? '<h2 style="color:#ff5d8f">🎉 NEW RECORD! 🎉</h2>' : `<p style="font-size:22px">Your record is ${S.best.speed}. Can you beat it?</p>`}<button class="big green" id="again">🔁 Race again</button><button class="big" onclick="BACK()">🗺️ Back</button></div>`;
+    $('#again').onclick = () => speedRace(back);
+    addStars(Math.ceil(score / 3)); sfx.win(); burst(best ? 140 : 60, best ? ['🏆', '🏎️', '⭐'] : null); say(best ? 'NEW RECORD! You are super fast! 🏎️' : 'Vroom vroom! Great race! 🏁', true);
+  }
+}
+
+/* ===================== monster battle ===================== */
+const MONSTERS = [['👾', 'Zorg the Space Blob'], ['🐲', 'Drago the Lazy Dragon'], ['👹', 'Grumbo the Grump'], ['🦖', 'Rexy the Homework Eater'], ['🐙', 'Octo the Tickle Monster'], ['🧌', 'Bonk the Sock Thief'], ['👻', 'Boo the Shy Ghost'], ['🦑', 'Squidge the Ink Sneezer'], ['🤖', 'Beep-Bop the Broken Robot'], ['🧛', 'Count Snackula']];
+function boss() {
+  go(); BACK = home; const tok = SCREEN;
+  const [m, name] = pick(MONSTERS), MAX = 8, seenQ = new Set(); let hp = MAX, hearts = 3, n = 0;
+  const gens = [genRhyme, genOpp, genVerb, genSilly, genArColor, genArOpp, genArBody, genArNum, genShape, () => genClock(5), () => genPattern(3), () => genTens(4), () => genDouble(4), genSound, genBaby, genDress, genLab, genSpace, () => genAdd(4), () => genSub(4), () => genEnStart(2), () => genEnMissing(2), () => genArFirst(2), () => genArDots(2), genSci, () => genCompare(3), genRiddle, () => genNear(5), () => genMissing(4), () => genStory(3)];
+  main.innerHTML = `${topbar('👾 Monster Battle', '#8a4fff')}<div class="arena"><div style="font-size:22px;font-weight:900">${name}</div><div class="mon" id="mon">${m}</div><div class="hpw"><div id="hp" style="width:100%"></div></div><div id="hearts" style="font-size:34px">❤️❤️❤️</div><div id="btxt" style="font-size:22px;font-weight:900;min-height:30px">Answer right to bonk the monster! 💥</div></div><div class="card" id="qc"></div>`;
+  say(`Oh no! ${name} wants to steal our bananas! Bonk him with right answers! 💥`, true);
+  const anim = c => { const e = $('#mon'); e.className = 'mon'; void e.offsetWidth; e.className = 'mon ' + c; };
+  function next() {
+    if (tok !== SCREEN) return;
+    let q, tries = 0; do { q = pick(gens)(); } while (seenQ.has(qKey(q)) && ++tries < 25); seenQ.add(qKey(q)); n++;
+    renderQuestion(q, $('#qc'), () => {
+      if (hp <= 0) return win(); if (hearts <= 0) return lose(); next();
+    }, {
+      oneTry: true, react: ok => {
+        if (ok) { hp--; sfx.hit(); anim('hit'); $('#hp').style.width = (hp / MAX * 100) + '%'; $('#btxt').textContent = pick(['💥 POW!', '💥 BONK!', '⚡ ZAP!', '🥊 BAM!', '🍌 SPLAT!']); addStars(1); }
+        else { hearts--; setTimeout(sfx.laugh, 300); anim('laugh'); $('#hearts').textContent = '❤️'.repeat(hearts) + '🤍'.repeat(3 - hearts); $('#btxt').textContent = pick(['😝 HA HA HA! Missed me!', '🤪 Nyah nyah!', '😜 Too slow!']); }
+      }
+    });
+  }
+  function win() { keyHandler = null; anim(''); $('#mon').textContent = '💫'; addStars(5); sfx.win(); burst(150, ['🎉', '⭐', '🍌', '🏆']);
+    $('#qc').innerHTML = `<div class="center"><div class="trophy">🏆</div><h2 style="font-size:34px">YOU BEAT ${name.toUpperCase()}!</h2><p style="font-size:22px">The bananas are safe! 🍌 +5 ⭐ bonus</p><button class="big green" onclick="boss()">👾 Fight another monster</button><button class="big" onclick="home()">🏠 Home</button></div>`;
+    say(`${S.name} the HERO! 🦸`, true); speak(`You beat ${name}! You are a hero!`); }
+  function lose() { keyHandler = null; anim('laugh');
+    $('#qc').innerHTML = `<div class="center"><div style="font-size:90px">🏃💨🍌</div><h2>${name} ran away with a banana!</h2><p style="font-size:22px">Train a little more and come back stronger! 💪</p><button class="big pink" onclick="boss()">🔁 Try again</button><button class="big" onclick="home()">🏠 Home</button></div>`;
+    say('Next time we will get him! 💪'); }
+  next();
+}
+
+/* ===================== worlds & menus ===================== */
+const WORLDS = {
+  en: { title: 'English Land', ico: '🔤', col: '#ff5d8f', sub: 'Letters & Words', modes: [
+    { ico: '✏️', t: 'Write BIG letters', s: 'A B C … Z', run: b => traceScreen({ title: '✏️ BIG letters', col: '#ff5d8f', items: T_EN_UP, back: b }) },
+    { ico: '✏️', t: 'Write small letters', s: 'a b c … z', run: b => traceScreen({ title: '✏️ small letters', col: '#ff5d8f', items: T_EN_LOW, back: b }) },
+    { ico: '📝', t: 'Write words', s: 'cat, dog, sun…', run: b => traceScreen({ title: '📝 Write words', col: '#ff5d8f', items: T_EN_W, back: b }) },
+    { ico: '🦁', t: 'Letter Sound Safari', s: 'Which letter starts it?', run: b => runQuiz({ title: '🦁 Sound Safari', col: '#ff5d8f', gen: genEnStart, back: b }) },
+    { ico: '🧩', t: 'Build the Word', s: 'Tap letters to spell', run: b => runQuiz({ title: '🧩 Build the Word', col: '#ff5d8f', gen: i => genEnBuild(i), back: b }) },
+    { ico: '🕳️', t: 'Missing Letter', s: 'c _ t', run: b => runQuiz({ title: '🕳️ Missing Letter', col: '#ff5d8f', gen: genEnMissing, back: b }) },
+    { ico: '👯', t: 'Big & Small Twins', s: 'b d p q … tricky!', tag: 1, run: b => runQuiz({ title: '👯 Letter Twins', col: '#ff5d8f', gen: genEnTwins, back: b }) },
+    { ico: '🎧', t: 'Listen & Spell', s: 'No picture! Super hard', tag: 1, run: b => runQuiz({ title: '🎧 Listen & Spell', col: '#ff5d8f', gen: i => genEnBuild(i, true), back: b }) },
+    { ico: '🎵', t: 'Rhyme Time', s: 'goat … boat … coat!', nw: 1, run: b => runQuiz({ title: '🎵 Rhyme Time', col: '#ff5d8f', gen: genRhyme, back: b }) },
+    { ico: '🔄', t: 'Opposites Party', s: 'big ↔ small', nw: 1, run: b => runQuiz({ title: '🔄 Opposites Party', col: '#ff5d8f', gen: genOpp, back: b }) },
+    { ico: '🎬', t: 'Action Words', s: 'swim, climb, juggle…', nw: 1, run: b => runQuiz({ title: '🎬 Action Words', col: '#ff5d8f', gen: genVerb, back: b }) },
+    { ico: '🤪', t: 'Silly or Sensible?', s: 'Read the sentence!', nw: 1, tag: 1, run: b => runQuiz({ title: '🤪 Silly or Sensible?', col: '#ff5d8f', gen: genSilly, back: b }) }
+  ] },
+  ar: { title: 'عالم العربي', ico: '🌙', col: '#2fbf71', sub: 'الحروف والكلمات', modes: [
+    { ico: '✏️', t: 'اكتب الحروف', s: 'ا ب ت … ي', run: b => traceScreen({ title: '✏️ اكتب الحروف', col: '#2fbf71', items: T_AR_L, back: b }) },
+    { ico: '📝', t: 'اكتب الكلمات', s: 'قط، باب، شمس…', run: b => traceScreen({ title: '📝 اكتب الكلمات', col: '#2fbf71', items: T_AR_W, back: b }) },
+    { ico: '🐰', t: 'الحرف الأول', s: 'بأيّ حرف تبدأ؟', run: b => runQuiz({ title: '🐰 الحرف الأول', col: '#2fbf71', gen: genArFirst, back: b }) },
+    { ico: '🧩', t: 'ركّب الكلمة', s: 'اضغط على الحروف', run: b => runQuiz({ title: '🧩 ركّب الكلمة', col: '#2fbf71', gen: i => genArBuild(i), back: b }) },
+    { ico: '🕳️', t: 'الحرف الناقص', s: 'ش ؟ س', run: b => runQuiz({ title: '🕳️ الحرف الناقص', col: '#2fbf71', gen: genArMissing, back: b }) },
+    { ico: '🔵', t: 'عدّ النقاط', s: 'فوق أم تحت؟', tag: 1, run: b => runQuiz({ title: '🔵 عدّ النقاط', col: '#2fbf71', gen: genArDots, back: b }) },
+    { ico: '👯', t: 'الحروف المتشابهة', s: 'ج ح خ … صعبة!', tag: 1, run: b => runQuiz({ title: '👯 الحروف المتشابهة', col: '#2fbf71', gen: genArTwins, back: b }) },
+    { ico: '🎧', t: 'اسمع واكتب', s: 'بدون صورة!', tag: 1, run: b => runQuiz({ title: '🎧 اسمع واكتب', col: '#2fbf71', gen: i => genArBuild(i, true), back: b }) },
+    { ico: '🎨', t: 'الألوان', s: 'أحمر، أزرق، أصفر…', nw: 1, run: b => runQuiz({ title: '🎨 الألوان', col: '#2fbf71', gen: genArColor, back: b }) },
+    { ico: '🔄', t: 'الأضداد', s: 'كبير ↔ صغير', nw: 1, run: b => runQuiz({ title: '🔄 الأضداد', col: '#2fbf71', gen: genArOpp, back: b }) },
+    { ico: '🧍', t: 'جسمي', s: 'أذن، أنف، فم…', nw: 1, run: b => runQuiz({ title: '🧍 جسمي', col: '#2fbf71', gen: genArBody, back: b }) },
+    { ico: '🔢', t: 'الأرقام العربية', s: '٠ ١ ٢ ٣ … ٥٠', nw: 1, tag: 1, run: b => runQuiz({ title: '🔢 الأرقام العربية', col: '#2fbf71', gen: genArNum, back: b }) }
+  ] },
+  math: { title: 'Number Jungle', ico: '🔢', col: '#4d8af0', sub: 'Plus & Minus up to 30', modes: [
+    { ico: '➕', t: 'Plus Party', s: 'Add up to 30', run: b => runQuiz({ title: '➕ Plus Party', col: '#4d8af0', gen: genAdd, back: b }) },
+    { ico: '🐵', t: 'Monkey Minus', s: 'Momo eats the bananas!', run: b => runQuiz({ title: '🐵 Monkey Minus', col: '#4d8af0', gen: genSub, back: b }) },
+    { ico: '🙈', t: 'Hiding Number', s: '7 + ? = 12', tag: 1, run: b => runQuiz({ title: '🙈 Hiding Number', col: '#4d8af0', gen: genMissing, back: b }) },
+    { ico: '🐊', t: 'Hungry Croc', s: 'Bigger or smaller?', run: b => runQuiz({ title: '🐊 Hungry Croc', col: '#4d8af0', gen: genCompare, back: b }) },
+    { ico: '🚂', t: 'Number Train', s: 'Before, after, between', run: b => runQuiz({ title: '🚂 Number Train', col: '#4d8af0', gen: genNear, back: b }) },
+    { ico: '📖', t: 'Story Problems', s: 'With trick questions!', tag: 1, run: b => runQuiz({ title: '📖 Story Problems', col: '#4d8af0', gen: genStory, back: b }) },
+    { ico: '⏱️', t: 'Speed Race', s: '60 seconds — beat your record!', run: b => speedRace(b) },
+    { ico: '✏️', t: 'Write Numbers', s: '0 to 30', run: b => traceScreen({ title: '✏️ Write Numbers', col: '#4d8af0', items: T_NUM, back: b }) },
+    { ico: '🔷', t: 'Shape Detective', s: 'Triangles, hexagons…', nw: 1, run: b => runQuiz({ title: '🔷 Shape Detective', col: '#4d8af0', gen: genShape, back: b }) },
+    { ico: '🕐', t: 'Clock Time', s: "o'clock & half past", nw: 1, run: b => runQuiz({ title: '🕐 Clock Time', col: '#4d8af0', gen: genClock, back: b }) },
+    { ico: '🎨', t: 'Pattern Party', s: '🦄🍩🦄🍩 ❓', nw: 1, run: b => runQuiz({ title: '🎨 Pattern Party', col: '#4d8af0', gen: genPattern, back: b }) },
+    { ico: '🖍️', t: 'Tens & Ones', s: 'Count by tens to 49', nw: 1, tag: 1, run: b => runQuiz({ title: '🖍️ Tens & Ones', col: '#4d8af0', gen: genTens, back: b }) },
+    { ico: '🐞', t: 'Double Trouble', s: 'Doubles & halves', nw: 1, tag: 1, run: b => runQuiz({ title: '🐞 Double Trouble', col: '#4d8af0', gen: genDouble, back: b }) }
+  ] },
+  sci: { title: 'Science Lab', ico: '🔬', col: '#ff9f1c', sub: 'Animals, body, space…', modes: [
+    { ico: '🧪', t: 'Science Quiz', s: 'Animals, body, weather, space', run: b => runQuiz({ title: '🧪 Science Quiz', col: '#ff9f1c', gen: genSci, back: b }) },
+    { ico: '🧺', t: 'Sort It!', s: 'Living? Float? Hot?', run: b => runQuiz({ title: '🧺 Sort It!', col: '#ff9f1c', makeGen: makeSortGen, back: b }) },
+    { ico: '🤔', t: 'Who Am I? Riddles', s: 'Funny brain teasers', tag: 1, run: b => runQuiz({ title: '🤔 Who Am I?', col: '#ff9f1c', gen: genRiddle, back: b }) },
+    { ico: '🔊', t: 'Animal Sounds', s: 'Who says HISSS?', nw: 1, run: b => runQuiz({ title: '🔊 Animal Sounds', col: '#ff9f1c', gen: genSound, back: b }) },
+    { ico: '🍼', t: 'Babies & Homes', s: 'puppy, joey, hive…', nw: 1, run: b => runQuiz({ title: '🍼 Babies & Homes', col: '#ff9f1c', gen: genBaby, back: b }) },
+    { ico: '🧥', t: 'Dress Momo!', s: 'Sunny, snowy, rainy…', nw: 1, run: b => runQuiz({ title: '🧥 Dress Momo!', col: '#ff9f1c', gen: genDress, back: b }) },
+    { ico: '🧪', t: 'Mini Lab', s: 'Mix paints & experiments', nw: 1, tag: 1, run: b => runQuiz({ title: '🧪 Mini Lab', col: '#ff9f1c', gen: genLab, back: b }) },
+    { ico: '🚀', t: 'Space Explorer', s: 'Planets, Moon & stars', nw: 1, tag: 1, run: b => runQuiz({ title: '🚀 Space Explorer', col: '#ff9f1c', gen: genSpace, back: b }) }
+  ] }
+};
+function home() {
+  go(); BACK = home; header();
+  const next = PER - (S.stars % PER);
+  main.innerHTML = `<h1 class="title">Hi ${S.name}! 👋 What shall we play today?</h1>
+  <div class="worlds">
+    ${Object.entries(WORLDS).map(([k, w]) => `<button class="world" style="background:${w.col}" onclick="worldMenu('${k}')"><span class="ico">${w.ico}</span><span class="${k === 'ar' ? 'ar' : ''}">${w.title}</span><small class="${k === 'ar' ? 'ar' : ''}">${w.sub}</small></button>`).join('')}
+    <button class="world" style="background:linear-gradient(135deg,#8a4fff,#ff5d8f)" onclick="boss()"><span class="ico">👾</span>Monster Battle<small>Mixed challenge — beat the monster!</small></button>
+    <button class="world" style="background:linear-gradient(135deg,#2fbf71,#4d8af0)" onclick="surprise()"><span class="ico">🎲</span>Surprise Me!<small>A random game — what will it be?</small></button>
+    <button class="world" style="background:#ffc93c;color:#5b3b00;text-shadow:none" onclick="$('#mascot').click()"><span class="ico">😂</span>Tell me a joke!<small>Momo the monkey is funny</small></button>
+  </div>
+  <p class="center" style="font-size:20px;font-weight:900;margin-top:20px">⭐ ${next} more star${next > 1 ? 's' : ''} to win a new sticker! 📒</p>`;
+  setTimeout(() => say(pick([`Welcome back, ${S.name}! 🎉`, 'Let\'s make our brains BIGGER! 🧠', 'Tap me for a joke! 🐵', 'Ready for a challenge? 💪'])), 400);
+}
+function surprise() {
+  const all = Object.values(WORLDS).flatMap(w => w.modes.filter(m => !['✏️', '📝', '⏱️'].includes(m.ico)));
+  const m = pick(all); sfx.boing(); say(`🎲 Surprise! Let's play ${m.t}!`, true); m.run(home);
+}
+function worldMenu(k) {
+  go(); const w = WORLDS[k]; BACK = home; const back = () => worldMenu(k);
+  main.innerHTML = `${topbar(`${w.ico} <span class="${k === 'ar' ? 'ar' : ''}">${w.title}</span>`, w.col)}<div class="modes">${w.modes.map((m, j) => `<button class="mode ${k === 'ar' ? 'ar' : ''}" data-j="${j}" style="border-bottom:6px solid ${w.col}"><span class="ico">${m.ico}</span>${m.t}<small>${m.s}</small>${m.nw ? '<span class="tag nw">✨ NEW</span> ' : ''}${m.tag ? '<span class="tag">🧠 TRICKY</span>' : ''}</button>`).join('')}</div>
+  ${k === 'ar' && !hasArVoice() ? '<div class="note">🔊 To hear Arabic words, add the Arabic language/voice in Windows Settings → Time & Language → Speech. Everything else works without it.</div>' : ''}`;
+  main.querySelectorAll('.mode').forEach(b => b.onclick = () => { sfx.pop(); w.modes[+b.dataset.j].run(back); });
+  say(pick(['Pick a game! 🎮', 'Ooh, this is my favourite! 🤩', 'Let\'s gooo! 🚀']));
+}
+function stickerBook() {
+  go(); BACK = home;
+  const next = PER - (S.stars % PER);
+  main.innerHTML = `${topbar('📒 My Sticker Book', '#8a4fff')}<p class="center" style="font-size:22px;font-weight:900">You have ${S.stickers.length} of ${STICKERS.length} stickers! ${S.stickers.length < STICKERS.length ? `⭐ ${next} more stars for the next one!` : '🏆 ALL COLLECTED!'}</p>
+  <div class="stickers">${STICKERS.map((s, k) => k < S.stickers.length ? `<div class="stk" data-s="${s}">${s}</div>` : '<div class="stk lock">🔒</div>').join('')}</div>`;
+  main.querySelectorAll('.stk[data-s]').forEach(d => d.onclick = e => { sfx.boing(); burst(25, [d.dataset.s], e.clientX, e.clientY); });
+}
+header(); home();
+
+/* ===================== PWA: offline + install ===================== */
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+let installEvt = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; $('#installBtn').style.display = 'inline-block'; });
+$('#installBtn').onclick = async () => { if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt = null; $('#installBtn').style.display = 'none'; };
+addEventListener('appinstalled', () => { $('#installBtn').style.display = 'none'; say('Yay! I live on your home screen now! 🏠🐵', true); });
+</script>
+</body>
+</html>
