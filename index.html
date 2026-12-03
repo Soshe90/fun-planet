@@ -310,6 +310,7 @@ canvas#tc{display:block;width:auto;max-width:min(100%,860px);max-height:max(220p
 .meter-l{font-weight:700}
 .meter-l small{font-weight:400;font-size:var(--t-xs);color:var(--ink-2);margin-inline-start:var(--s2)}
 .meter-v{font-weight:700;font-variant-numeric:tabular-nums}
+.meter-sub{grid-column:1/-1;font-size:var(--t-xs);color:var(--ink-2)}
 .meter-v.none{font-weight:400;font-size:var(--t-xs);color:var(--ink-2)}
 .bar.acc i{min-width:0;background:var(--info)}
 .card + .card{margin-top:var(--s4)}
@@ -1364,6 +1365,17 @@ function recordRound(score, rounds) {
 const pct = (ok, q) => Math.round(ok / q * 100) + '%';
 const countOf = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 function ago(ts) { const d = Math.floor((new Date().setHours(0, 0, 0, 0) - new Date(ts).setHours(0, 0, 0, 0)) / 864e5); return d <= 0 ? 'today' : d === 1 ? 'yesterday' : `${d} days ago`; }
+// Level 4 games name their subject in the subtitle ("Math • ½ ⅓ ¼ ¾"); total each subject's answers.
+function subjectSplit(rs) {
+  const g = {};
+  for (const r of rs) { const sub = r.m.s.split(' • ')[0], e = g[sub] || (g[sub] = { ok: 0, q: 0 }); e.ok += r.ok; e.q += r.q; }
+  return `<small class="meter-sub">${Object.entries(g).map(([sub, e]) => `<bdi>${sub}</bdi> ${pct(e.ok, e.q)}`).join(' · ')}</small>`;
+}
+const hasResults = () => !!S.stats && Object.keys(S.stats).length > 0;
+function clearResults() {
+  modal(`<h2>Clear all quiz results?</h2><p>The Progress tab will start again from zero. Stars, stickers, the PIN and settings stay as they are.</p><div class="actions row"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-danger" id="clearOk">Clear</button></div>`);
+  $('#clearOk').onclick = () => { delete S.stats; save(); closeModal(); sfx.pop(); parentPanel(); };
+}
 function progressView() {
   // One row per game that still exists and has at least one finished round.
   const rows = Object.entries(S.stats || {}).map(([id, st]) => {
@@ -1385,7 +1397,7 @@ function progressView() {
   const bySubject = Object.entries(WORLDS).map(([k, w]) => {
     const rs = rows.filter(r => r.k === k), wn = rs.reduce((a, r) => a + r.n, 0), wok = rs.reduce((a, r) => a + r.ok, 0), wq = rs.reduce((a, r) => a + r.q, 0), name = `<bdi class="${k === 'ar' ? 'ar' : ''}">${w.title}</bdi>`;
     return `<div class="meter-row"><span class="meter-l">${w.ico} ${name}${wq ? `<small>${countOf(wn, 'round')}</small>` : ''}</span>${wq ? `<span class="meter-v">${pct(wok, wq)}</span>` : '<span class="meter-v none">Not played yet</span>'}
-      <span class="bar acc" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${wq ? Math.round(wok / wq * 100) : 0}" aria-label="${w.title}: ${wq ? pct(wok, wq) + ' right first time' : 'not played yet'}">${wq ? `<i style="width:${wok / wq * 100}%"></i>` : ''}</span></div>`;
+      <span class="bar acc" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${wq ? Math.round(wok / wq * 100) : 0}" aria-label="${w.title}: ${wq ? pct(wok, wq) + ' right first time' : 'not played yet'}">${wq ? `<i style="width:${wok / wq * 100}%"></i>` : ''}</span>${k === 'lv4' && wq ? subjectSplit(rs) : ''}</div>`;
   }).join('');
   const weak = rows.filter(r => r.ok / r.q < .7).sort((a, b) => a.ok / a.q - b.ok / b.q).slice(0, 3);
   const practice = weak.length ? `<div class="modes">${weak.map((r, j) => `<button class="mode ${r.k === 'ar' ? 'ar' : ''}" data-w="${j}" style="--c:${WORLDS[r.k].col}"><span class="ico">${r.m.ico}</span><span class="mode-txt"><span class="mode-t">${r.m.t}</span><small dir="ltr">${pct(r.ok, r.q)} right · last time ${r.lastOk} of ${r.lastQ} · played ${r.n}×</small></span><span class="chev" aria-hidden="true">›</span></button>`).join('')}</div>`
@@ -1402,7 +1414,9 @@ function settingsView() {
     <div class="modes" role="radiogroup">${HINT_MODES.map(([k, t, s]) => `<button class="mode ${hintMode() === k ? 'on' : ''}" data-k="${k}" role="radio" aria-checked="${hintMode() === k}"><span class="mode-txt"><span class="mode-t">${t}</span><small>${s}</small></span><span class="radio" aria-hidden="true"></span></button>`).join('')}</div>
     <h2>🔑 Parent PIN</h2>
     <p>${S.pin ? 'A PIN is set 🔐. You need it to open this zone and to approve hints.' : 'No PIN yet. Until you set one, a grown-up maths question (like 14 × 7) is used instead.'}</p>
-    <div class="actions start"><button class="btn btn-primary" id="setpin">${S.pin ? '🔁 Change PIN' : '🔑 Set a PIN'}</button>${S.pin ? '<button class="btn btn-danger" id="rmpin">🗑️ Remove PIN</button>' : ''}</div></div>`;
+    <div class="actions start"><button class="btn btn-primary" id="setpin">${S.pin ? '🔁 Change PIN' : '🔑 Set a PIN'}</button>${S.pin ? '<button class="btn btn-danger" id="rmpin">🗑️ Remove PIN</button>' : ''}</div>
+    <h2>🧹 Progress results</h2>
+    ${hasResults() ? '<p>Start the Progress tab again from zero — for example before a new practice week, or if another child used this device.</p><div class="actions start"><button class="btn btn-danger" id="clearRes">🧹 Clear results</button></div>' : '<p>There are no quiz results to clear yet.</p>'}</div>`;
 }
 function parentPanel(focusTab) {
   go(); BACK = home; PLAYING = null; document.body.classList.add('grown');
@@ -1419,6 +1433,7 @@ function parentPanel(focusTab) {
     $('#setpin').onclick = newPin;
     $('#rename').onclick = () => nameDialog(parentPanel);
     const rm = $('#rmpin'); if (rm) rm.onclick = () => { S.pin = null; save(); sfx.pop(); parentPanel(); };
+    const cr = $('#clearRes'); if (cr) cr.onclick = clearResults;
   } else main.querySelectorAll('.mode[data-w]').forEach(b => b.onclick = () => { const r = pzWeak[+b.dataset.w]; sfx.pop(); play(r.k, r.m, parentPanel); });
   keyHandler = e => { if (document.activeElement && document.activeElement.classList.contains('tab') && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) show(pzTab === 'progress' ? 'settings' : 'progress', true); };
   if (focusTab === true) $('#tab-' + pzTab).focus({ preventScroll: true });
