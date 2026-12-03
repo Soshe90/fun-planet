@@ -160,6 +160,7 @@ canvas#tc{width:100%;max-width:860px;display:block;margin:6px auto;background:#f
 <div id="bubble"></div>
 <canvas id="fx"></canvas>
 
+<script src="audio/ar/recordings.js"></script>
 <script>
 /* ===================== helpers & state ===================== */
 const $ = s => document.querySelector(s);
@@ -172,7 +173,7 @@ const SAVE = 'ramiFunPlanet_v1';
 const S = Object.assign({ name: 'Rami', stars: 0, stickers: [], best: {}, sound: true }, JSON.parse(localStorage.getItem(SAVE) || '{}'));
 const save = () => localStorage.setItem(SAVE, JSON.stringify(S));
 let SCREEN = 0, BACK = () => home(), keyHandler = null, streak = 0;
-function go() { SCREEN++; keyHandler = null; if ('speechSynthesis' in window) speechSynthesis.cancel(); window.scrollTo(0, 0); }
+function go() { SCREEN++; keyHandler = null; hush(); window.scrollTo(0, 0); }
 addEventListener('keydown', e => keyHandler && !$('#modal') && keyHandler(e));
 
 /* ===================== sound ===================== */
@@ -202,16 +203,40 @@ let voices = [];
 function loadV() { voices = speechSynthesis.getVoices(); }
 if ('speechSynthesis' in window) { loadV(); speechSynthesis.onvoiceschanged = loadV; }
 const hasArVoice = () => voices.some(v => v.lang.toLowerCase().startsWith('ar'));
+/* Recorded Arabic clips (audio/ar) are used first; device speech is the fallback. */
+const RECORDED = self.AR_AUDIO || {};
+function clipsFor(text) {
+  const parts = RECORDED[text] ? [text] : String(text).split('. ');
+  return parts.every(p => RECORDED[p]) ? parts.map(p => 'audio/ar/' + RECORDED[p]) : null;
+}
+const canSayAr = text => !!clipsFor(text) || hasArVoice();
+const player = new Audio(); let playId = 0;
+function hush() { playId++; player.pause(); if ('speechSynthesis' in window) speechSynthesis.cancel(); }
+function playClips(files, fallback) {
+  const id = playId; let k = 0;
+  const next = () => {
+    if (id !== playId || k >= files.length) return;
+    player.src = files[k++]; player.onended = next;
+    player.play().catch(e => { if (id === playId && e.name !== 'AbortError') fallback(); });
+  };
+  next();
+}
 function speak(text, lang = 'en') {
-  if (!S.sound || !('speechSynthesis' in window) || !text) return;
-  speechSynthesis.cancel();
+  if (!S.sound || !text) return;
+  hush();
+  const files = lang === 'ar' && clipsFor(text);
+  if (files) return playClips(files, () => deviceSpeak(text, lang));
+  deviceSpeak(text, lang);
+}
+function deviceSpeak(text, lang) {
+  if (!('speechSynthesis' in window)) return;
   const u = new SpeechSynthesisUtterance(text);
   const v = voices.find(v => v.lang.toLowerCase().startsWith(lang === 'ar' ? 'ar' : 'en'));
   if (v) u.voice = v;
   u.lang = lang === 'ar' ? 'ar-SA' : 'en-US'; u.rate = .85; u.pitch = 1.15;
   speechSynthesis.speak(u);
 }
-function toggleSound() { S.sound = !S.sound; save(); $('#sndBtn').textContent = S.sound ? '🔊' : '🔇'; if (!S.sound && 'speechSynthesis' in window) speechSynthesis.cancel(); }
+function toggleSound() { S.sound = !S.sound; save(); $('#sndBtn').textContent = S.sound ? '🔊' : '🔇'; if (!S.sound) hush(); }
 
 /* ===================== confetti / fx ===================== */
 const fx = $('#fx'), fc = fx.getContext('2d'); let parts = [], fxRun = false;
@@ -464,7 +489,8 @@ function genArFirst(i) {
 }
 function genArBuild(i, listen) {
   const [w, e] = arWordDeck(), nd = listen ? 2 : i < 4 ? 0 : i < 7 ? 1 : 2;
-  return { type: 'build', lang: 'ar', letters: [...w], decoys: others('', AR_LET.filter(c => !w.includes(c)), nd), text: listen ? '🎧 اسمع واكتب الكلمة' : 'ركّب الكلمة! 🧩', vis: listen ? '🎧' : e, say: w, tricky: nd >= 2 ? 1 : 0, reveal: e };
+  const blind = listen && canSayAr(w); // without a way to say the word, show its picture
+  return { type: 'build', lang: 'ar', letters: [...w], decoys: others('', AR_LET.filter(c => !w.includes(c)), nd), text: blind ? '🎧 اسمع واكتب الكلمة' : 'ركّب الكلمة! 🧩', vis: blind ? '🎧' : e, say: w, tricky: nd >= 2 ? 1 : 0, reveal: e };
 }
 function genArMissing(i) {
   const [w, e] = arWord3Deck(), L = [...w], k = rnd(L.length), ans = L[k];
@@ -510,7 +536,7 @@ function genCompare(i) {
   return { type: 'mc', tricky, text: '🐊 The hungry croc opens his mouth to the <u>BIGGER</u> number!', vis: `<b>${left}</b> <span class="ansbox">?</span> <b>${b}</b>`, opts: ['&gt;', '&lt;', '='], answer: ans, optCls: 'big', say: `${left.replace('+', ' plus ')} or ${b}. Which is bigger?`, reveal: `${left} ${['&gt;', '&lt;', '='][ans]} ${b}` };
 }
 const STORY = [
-  () => { const a = 2 + rnd(9), b = 1 + rnd(9), e = pick(['🍎', '🍪', '🎈', '🚗', '⚽']); return { text: `${S.name} has ${a} ${e}. Mom gives him ${b} more. How many now?`, ans: a + b, vis: emojiRow(a, e) + ' + ' + emojiRow(b, e) }; },
+  () => { const a = 2 + rnd(9), b = 1 + rnd(9), e = pick(['🍎', '🍪', '🎈', '🚗', '⚽']); return { text: `${S.name} has ${a} ${e}. Mom gives ${S.name} ${b} more. How many now?`, ans: a + b, vis: emojiRow(a, e) + ' + ' + emojiRow(b, e) }; },
   () => { const a = 5 + rnd(14), b = 1 + rnd(a - 1); return { text: `${a} birds sit on a tree. ${b} fly away! How many are left?`, ans: a - b, vis: emojiRow(a, '🐦', b) }; },
   () => { const a = 10 + rnd(11), b = 1 + rnd(30 - a); return { text: `A bus has ${a} kids. ${b} more kids get on. How many kids now? 🚌`, ans: a + b }; },
   () => { const a = 8 + rnd(15), b = 1 + rnd(7); return { text: `${S.name} has ${a} balloons. ${b} go POP! 💥 How many are left?`, ans: a - b, vis: a <= 20 ? emojiRow(a, '🎈', b) : '🎈💥' }; },
@@ -1481,7 +1507,7 @@ function surprise() {
 function worldMenu(k) {
   go(); const w = WORLDS[k]; BACK = home; const back = () => worldMenu(k);
   main.innerHTML = `${topbar(`${w.ico} <span class="${k === 'ar' ? 'ar' : ''}">${w.title}</span>`, w.col)}<div class="modes">${w.modes.map((m, j) => `<button class="mode ${k === 'ar' ? 'ar' : ''}" data-j="${j}" style="border-bottom:6px solid ${w.col}"><span class="ico">${m.ico}</span>${m.t}<small>${m.s}</small>${m.nw ? '<span class="tag nw">✨ NEW</span> ' : ''}${m.tag ? '<span class="tag">🧠 TRICKY</span>' : ''}</button>`).join('')}</div>
-  ${k === 'ar' && !hasArVoice() ? '<div class="note">🔊 To hear Arabic words, add the Arabic language/voice in Windows Settings → Time & Language → Speech. Everything else works without it.</div>' : ''}`;
+  ${k === 'ar' && !hasArVoice() ? '<div class="note">🔊 To hear Arabic words, this device needs an Arabic voice. A grown-up can add one in the device\'s language or speech settings.<div lang="ar" dir="rtl">🔊 لسماع الكلمات العربية، يحتاج هذا الجهاز إلى صوت عربي. يمكن لأحد الكبار إضافته من إعدادات اللغة أو النطق في الجهاز.</div></div>' : ''}`;
   main.querySelectorAll('.mode').forEach(b => b.onclick = () => { sfx.pop(); w.modes[+b.dataset.j].run(back); });
   say(pick(['Pick a game! 🎮', 'Ooh, this is my favourite! 🤩', 'Let\'s gooo! 🚀']));
 }
