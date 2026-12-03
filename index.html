@@ -295,10 +295,34 @@ canvas#tc{display:block;width:auto;max-width:min(100%,860px);max-height:max(220p
 .setting{display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap}
 .setting b{flex:1;font-size:var(--t-lg)}
 
+/* ---------- parent dashboard ---------- */
+.tabs{display:flex;gap:var(--s1);padding:var(--s1);margin-bottom:var(--s4);border-radius:var(--r-md);background:var(--sunken)}
+.tab{flex:1;min-height:var(--icon-btn);border:none;border-radius:var(--r-sm);background:none;color:var(--ink-2);font-size:var(--t-md);font-weight:700;cursor:pointer}
+.tab.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(31,35,64,.16)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s3);margin:0 0 var(--s4)}
+.stat{display:flex;flex-direction:column;padding:var(--s3) var(--s4);border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface)}
+.stat dt{font-size:var(--t-xs);color:var(--ink-2)}
+.stat dd{margin:0;font-size:var(--t-xl);font-weight:700;line-height:1.25}
+.stat dd.sub{font-size:var(--t-xs);font-weight:400;color:var(--ink-2);line-height:1.3}
+.meters{display:grid;gap:var(--s4)}
+.meter-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s1) var(--s3);align-items:baseline}
+.meter-row .bar{grid-column:1/-1}
+.meter-l{font-weight:700}
+.meter-l small{font-weight:400;font-size:var(--t-xs);color:var(--ink-2);margin-inline-start:var(--s2)}
+.meter-v{font-weight:700;font-variant-numeric:tabular-nums}
+.meter-v.none{font-weight:400;font-size:var(--t-xs);color:var(--ink-2)}
+.bar.acc i{min-width:0;background:var(--info)}
+.card + .card{margin-top:var(--s4)}
+.empty{padding:var(--s3) 0;color:var(--ink-2);text-align:center}
+.note.start{text-align:start;margin:0 0 var(--s3)}
+.notice{margin-bottom:var(--s4);padding:var(--s3) var(--s4);border:1px solid var(--bad-edge);border-radius:var(--r-md);background:var(--bad-tint);font-size:var(--t-sm)}
+
 /* ---------- mascot + toast ---------- */
 #mascot{position:fixed;left:max(var(--s3),env(safe-area-inset-left));bottom:calc(var(--s3) + env(safe-area-inset-bottom));z-index:30;font-size:56px;line-height:1;cursor:pointer;filter:drop-shadow(0 3px 2px #0003)}
 #bubble{position:fixed;left:calc(max(var(--s3),env(safe-area-inset-left)) + 64px);bottom:calc(var(--s4) + env(safe-area-inset-bottom));z-index:30;max-width:min(400px,calc(100vw - 92px));padding:var(--s2) var(--s4);border:1px solid var(--line);border-radius:var(--r-md) var(--r-md) var(--r-md) 4px;background:var(--surface);box-shadow:var(--shadow-pop);font-size:var(--t-sm);font-weight:700;line-height:1.3;opacity:0;transform:translateY(8px) scale(.96);transform-origin:bottom left;transition:opacity var(--base),transform var(--base) var(--ease);pointer-events:none}
 #bubble.show{opacity:1;transform:none}
+.grown #mascot,.grown #bubble{display:none}
+.grown main{padding-bottom:calc(var(--s6) + env(safe-area-inset-bottom))}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:50}
 .combo{position:fixed;top:38%;left:50%;z-index:60;font-size:clamp(26px,8vw,54px);font-weight:700;color:var(--brand);text-shadow:0 3px 0 #fff,0 0 12px #fff;white-space:nowrap;pointer-events:none;animation:zoom 1.6s forwards}
 
@@ -326,6 +350,7 @@ canvas#tc{display:block;width:auto;max-width:min(100%,860px);max-height:max(220p
 }
 @media (max-height:700px) and (max-width:600px){.qvis{font-size:38px;margin:0}.erow{font-size:22px}.pad{margin-top:var(--s3)}.pad button{min-height:48px}.hintb{margin:var(--s1) 0}.topbar{margin-bottom:var(--s2)}.opt{min-height:64px}}
 @media (min-width:640px){
+  .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
   main{padding-top:var(--s5)}
   h1.title{font-size:var(--t-2xl)}
   .modes{grid-template-columns:repeat(2,1fr)}
@@ -390,10 +415,12 @@ const pick = a => a[rnd(a.length)];
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 const SAVE = 'ramiFunPlanet_v1';
-const S = Object.assign({ name: 'Rami', stars: 0, stickers: [], best: {}, sound: true }, JSON.parse(localStorage.getItem(SAVE) || '{}'));
-const save = () => localStorage.setItem(SAVE, JSON.stringify(S));
+let saveFailed = false;
+const loadSave = () => { try { const d = JSON.parse(localStorage.getItem(SAVE) || '{}'); return d && typeof d === 'object' ? d : {}; } catch (e) { saveFailed = true; return {}; } };
+const S = Object.assign({ name: 'Rami', stars: 0, stickers: [], best: {}, sound: true }, loadSave());
+const save = () => { try { localStorage.setItem(SAVE, JSON.stringify(S)); saveFailed = false; } catch (e) { saveFailed = true; } };
 let SCREEN = 0, BACK = () => home(), keyHandler = null, streak = 0;
-function go() { SCREEN++; keyHandler = null; hush(); window.scrollTo(0, 0); }
+function go() { SCREEN++; keyHandler = null; hush(); window.scrollTo(0, 0); document.body.classList.remove('grown'); }
 addEventListener('keydown', e => {
   const m = $('#modal');
   if (!m) return keyHandler && keyHandler(e);
@@ -1326,20 +1353,75 @@ function newPin() {
   };
   draw('Choose a 4-digit PIN');
 }
-function parentPanel() {
-  go(); BACK = home;
-  main.innerHTML = `${topbar('🔒 Parent Zone', 'var(--lv4)')}<div class="card">
+/* Progress tracking: which game is running, and a tally per game saved with the rest of the progress. */
+let PLAYING = null, pzTab = 'progress', pzWeak = [];
+function play(k, m, back) { PLAYING = { k, t: m.t }; m.run(back); }
+function recordRound(score, rounds) {
+  if (!PLAYING) return;
+  const all = S.stats || (S.stats = {}), id = PLAYING.k + '|' + PLAYING.t, st = all[id] || (all[id] = { n: 0, ok: 0, q: 0 });
+  st.n++; st.ok += score; st.q += rounds; st.lastOk = score; st.lastQ = rounds; st.last = Date.now(); save();
+}
+const pct = (ok, q) => Math.round(ok / q * 100) + '%';
+const countOf = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+function ago(ts) { const d = Math.floor((new Date().setHours(0, 0, 0, 0) - new Date(ts).setHours(0, 0, 0, 0)) / 864e5); return d <= 0 ? 'today' : d === 1 ? 'yesterday' : `${d} days ago`; }
+function progressView() {
+  // One row per game that still exists and has at least one finished round.
+  const rows = Object.entries(S.stats || {}).map(([id, st]) => {
+    const cut = id.indexOf('|'), k = id.slice(0, cut), t = id.slice(cut + 1), m = WORLDS[k] && WORLDS[k].modes.find(m => m.t === t);
+    return m && st.q > 0 ? { k, m, ...st } : null;
+  }).filter(Boolean);
+  const sum = f => rows.reduce((a, r) => a + f(r), 0), n = sum(r => r.n), ok = sum(r => r.ok), q = sum(r => r.q);
+  const last = rows.length ? Math.max(...rows.map(r => r.last || 0)) : 0;
+  const stat = (label, value, sub = '') => `<div class="stat"><dt>${label}</dt><dd>${value}</dd>${sub ? `<dd class="sub">${sub}</dd>` : ''}</div>`;
+  const tiles = `<dl class="stats">
+    ${stat('Quiz rounds finished', n, last ? 'Last played ' + ago(last) : 'None yet')}
+    ${stat('Right first time', q ? pct(ok, q) : '–', q ? `${ok} of ${countOf(q, 'answer')}` : 'No answers yet')}
+    ${stat('Stars', S.stars + ' ⭐')}
+    ${stat('Stickers', `${S.stickers.length} / ${STICKERS.length}`)}
+    ${stat('Hints used', S.hintsUsed || 0)}
+    ${stat('Speed Race record', S.best.speed || '–', S.best.speed ? 'right in 60 seconds' : 'Not raced yet')}
+  </dl>`;
+  if (!rows.length) return tiles + `<div class="card"><p class="empty">📊 No finished quiz rounds yet.<br>When ${S.name} completes a game, results by subject will appear here.${S.stars ? '<br>Rounds played before this update were not recorded.' : ''}</p></div>`;
+  const bySubject = Object.entries(WORLDS).map(([k, w]) => {
+    const rs = rows.filter(r => r.k === k), wn = rs.reduce((a, r) => a + r.n, 0), wok = rs.reduce((a, r) => a + r.ok, 0), wq = rs.reduce((a, r) => a + r.q, 0), name = `<bdi class="${k === 'ar' ? 'ar' : ''}">${w.title}</bdi>`;
+    return `<div class="meter-row"><span class="meter-l">${w.ico} ${name}${wq ? `<small>${countOf(wn, 'round')}</small>` : ''}</span>${wq ? `<span class="meter-v">${pct(wok, wq)}</span>` : '<span class="meter-v none">Not played yet</span>'}
+      <span class="bar acc" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${wq ? Math.round(wok / wq * 100) : 0}" aria-label="${w.title}: ${wq ? pct(wok, wq) + ' right first time' : 'not played yet'}">${wq ? `<i style="width:${wok / wq * 100}%"></i>` : ''}</span></div>`;
+  }).join('');
+  const weak = rows.filter(r => r.ok / r.q < .7).sort((a, b) => a.ok / a.q - b.ok / b.q).slice(0, 3);
+  const practice = weak.length ? `<div class="modes">${weak.map((r, j) => `<button class="mode ${r.k === 'ar' ? 'ar' : ''}" data-w="${j}" style="--c:${WORLDS[r.k].col}"><span class="ico">${r.m.ico}</span><span class="mode-txt"><span class="mode-t">${r.m.t}</span><small dir="ltr">${pct(r.ok, r.q)} right · last time ${r.lastOk} of ${r.lastQ} · played ${r.n}×</small></span><span class="chev" aria-hidden="true">›</span></button>`).join('')}</div>`
+    : '<p class="empty">🎉 Nothing below 70% — every game played so far is going well.</p>';
+  pzWeak = weak;
+  return tiles + `<div class="card"><h2>Right first time, by subject</h2><div class="meters">${bySubject}</div></div>
+    <div class="card"><h2>Practise next</h2><p class="note start">Games where fewer than 7 in 10 answers were right first time. Tap one to play it together.</p>${practice}</div>
+    <p class="note">Counts finished quiz games only — tracing, Speed Race and Monster Battle are not included.</p>`;
+}
+function settingsView() {
+  return `<div class="card">
     <h2>🧒 Child's name</h2><div class="setting"><b>${S.name}</b><button class="btn" id="rename">✏️ Change</button></div>
     <h2>💡 How can ${S.name} get a hint?</h2>
     <div class="modes" role="radiogroup">${HINT_MODES.map(([k, t, s]) => `<button class="mode ${hintMode() === k ? 'on' : ''}" data-k="${k}" role="radio" aria-checked="${hintMode() === k}"><span class="mode-txt"><span class="mode-t">${t}</span><small>${s}</small></span><span class="radio" aria-hidden="true"></span></button>`).join('')}</div>
     <h2>🔑 Parent PIN</h2>
     <p>${S.pin ? 'A PIN is set 🔐. You need it to open this zone and to approve hints.' : 'No PIN yet. Until you set one, a grown-up maths question (like 14 × 7) is used instead.'}</p>
-    <div class="actions start"><button class="btn btn-primary" id="setpin">${S.pin ? '🔁 Change PIN' : '🔑 Set a PIN'}</button>${S.pin ? '<button class="btn btn-danger" id="rmpin">🗑️ Remove PIN</button>' : ''}</div>
-    <p class="note">Hints used so far: ${S.hintsUsed || 0} &nbsp;•&nbsp; Stars: ${S.stars} ⭐ &nbsp;•&nbsp; Everything is saved only on this device.</p></div>`;
-  main.querySelectorAll('.mode').forEach(b => b.onclick = () => { S.hintMode = b.dataset.k; save(); sfx.pop(); parentPanel(); });
-  $('#setpin').onclick = newPin;
-  $('#rename').onclick = () => nameDialog(parentPanel);
-  const rm = $('#rmpin'); if (rm) rm.onclick = () => { S.pin = null; save(); sfx.pop(); parentPanel(); };
+    <div class="actions start"><button class="btn btn-primary" id="setpin">${S.pin ? '🔁 Change PIN' : '🔑 Set a PIN'}</button>${S.pin ? '<button class="btn btn-danger" id="rmpin">🗑️ Remove PIN</button>' : ''}</div></div>`;
+}
+function parentPanel(focusTab) {
+  go(); BACK = home; PLAYING = null; document.body.classList.add('grown');
+  const tabs = [['progress', '📊 Progress'], ['settings', '⚙️ Settings']];
+  main.innerHTML = `${topbar('🔒 Parent Zone', 'var(--lv4)')}
+    ${saveFailed ? '<p class="notice" role="alert">⚠️ Progress can\'t be saved on this device right now — the browser\'s storage is blocked or full. Stars and results will be lost when the game closes. Leaving private browsing or freeing up space usually fixes this.</p>' : ''}
+    <div class="tabs" role="tablist" aria-label="Parent Zone">${tabs.map(([k, t]) => `<button class="tab ${pzTab === k ? 'on' : ''}" role="tab" id="tab-${k}" aria-selected="${pzTab === k}" aria-controls="pz-panel" tabindex="${pzTab === k ? 0 : -1}" data-tab="${k}">${t}</button>`).join('')}</div>
+    <div id="pz-panel" role="tabpanel" aria-labelledby="tab-${pzTab}">${pzTab === 'settings' ? settingsView() : progressView()}</div>
+    <p class="note">Everything is saved only on this device.${navigator.onLine === false ? ' 📴 You are offline — the game works without internet.' : ''}</p>`;
+  const show = (k, focus) => { pzTab = k; parentPanel(focus); };
+  main.querySelectorAll('.tab').forEach(b => b.onclick = () => show(b.dataset.tab, true));
+  if (pzTab === 'settings') {
+    main.querySelectorAll('.mode[data-k]').forEach(b => b.onclick = () => { S.hintMode = b.dataset.k; save(); sfx.pop(); parentPanel(); });
+    $('#setpin').onclick = newPin;
+    $('#rename').onclick = () => nameDialog(parentPanel);
+    const rm = $('#rmpin'); if (rm) rm.onclick = () => { S.pin = null; save(); sfx.pop(); parentPanel(); };
+  } else main.querySelectorAll('.mode[data-w]').forEach(b => b.onclick = () => { const r = pzWeak[+b.dataset.w]; sfx.pop(); play(r.k, r.m, parentPanel); });
+  keyHandler = e => { if (document.activeElement && document.activeElement.classList.contains('tab') && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) show(pzTab === 'progress' ? 'settings' : 'progress', true); };
+  if (focusTab === true) $('#tab-' + pzTab).focus({ preventScroll: true });
 }
 function parentZone() { parentCheck('Parent Zone', parentPanel); }
 
@@ -1467,7 +1549,7 @@ function runQuiz(cfg) {
     renderQuestion(gen(i), $('#qc'), ok => { res[i] = ok; if (ok) { score++; addStars(1); } i++; next(); });
   }
   function results() {
-    keyHandler = null;
+    keyHandler = null; recordRound(score, rounds);
     const p = score / rounds, tr = p === 1 ? '🏆' : p >= .7 ? '🥇' : p >= .4 ? '🥈' : '🥉';
     const msg = p === 1 ? `PERFECT, ${S.name}! You are a SUPERSTAR! 🤩` : p >= .7 ? 'Amazing work! Your brain is on fire! 🔥' : p >= .4 ? 'Good job! Practice makes you stronger! 💪' : 'Nice try! Every try makes your brain grow! 🌱';
     main.innerHTML = `${topbar(cfg.title, cfg.col)}<div class="card center"><div class="trophy">${tr}</div><div class="score">${score} / ${rounds}</div><div class="score-stars" aria-hidden="true">${Array(score).fill('⭐').join(' ') || '🌱'}</div><h2>${msg}</h2><div class="actions"><button class="btn btn-primary" id="again">🔁 Play again</button><button class="btn" onclick="BACK()">🗺️ Back</button></div></div>${practiceCard(cfg.practice)}`;
@@ -1743,18 +1825,18 @@ function home() {
     <button class="extra" onclick="$('#mascot').click()"><span class="ico">😂</span><span>Tell me a joke!<small>Momo the monkey is funny</small></span></button>
   </div>`;
   $('#nameBtn').onclick = () => nameDialog(home);
-  $('#start-practice').onclick = () => { sfx.pop(); ARABIC_FIRST.run(home); };
+  $('#start-practice').onclick = () => { sfx.pop(); play('ar', ARABIC_FIRST, home); };
   setTimeout(() => say(pick([`Welcome back, ${S.name}! 🎉`, 'Let\'s make our brains BIGGER! 🧠', 'Tap me for a joke! 🐵', 'Ready for a challenge? 💪'])), 400);
 }
 function surprise() {
-  const all = Object.values(WORLDS).flatMap(w => w.modes.filter(m => !['✏️', '📝', '⏱️'].includes(m.ico)));
-  const m = pick(all); sfx.boing(); say(`🎲 Surprise! Let's play ${m.t}!`, true); m.run(home);
+  const all = Object.entries(WORLDS).flatMap(([k, w]) => w.modes.filter(m => !['✏️', '📝', '⏱️'].includes(m.ico)).map(m => [k, m]));
+  const [k, m] = pick(all); sfx.boing(); say(`🎲 Surprise! Let's play ${m.t}!`, true); play(k, m, home);
 }
 function worldMenu(k) {
   go(); const w = WORLDS[k]; BACK = home; const back = () => worldMenu(k);
   main.innerHTML = `${topbar(`${w.ico} <span class="${k === 'ar' ? 'ar' : ''}">${w.title}</span>`, w.col)}<div class="modes" style="--c:${w.col}">${w.modes.map((m, j) => `<button class="mode ${k === 'ar' ? 'ar' : ''}" data-j="${j}"><span class="ico">${m.ico}</span><span class="mode-txt"><span class="mode-t">${m.t}</span><small>${m.s}</small>${m.nw || m.tag ? `<span class="tags">${m.nw ? '<span class="tag nw">NEW</span>' : ''}${m.tag ? '<span class="tag">TRICKY</span>' : ''}</span>` : ''}</span><span class="chev" aria-hidden="true">›</span></button>`).join('')}</div>
   ${k === 'ar' && !hasArVoice() ? '<div class="note">🔊 To hear Arabic words, this device needs an Arabic voice. A grown-up can add one in the device\'s language or speech settings.<div lang="ar" dir="rtl">🔊 لسماع الكلمات العربية، يحتاج هذا الجهاز إلى صوت عربي. يمكن لأحد الكبار إضافته من إعدادات اللغة أو النطق في الجهاز.</div></div>' : ''}`;
-  main.querySelectorAll('.mode').forEach(b => b.onclick = () => { sfx.pop(); w.modes[+b.dataset.j].run(back); });
+  main.querySelectorAll('.mode').forEach(b => b.onclick = () => { sfx.pop(); play(k, w.modes[+b.dataset.j], back); });
   say(pick(['Pick a game! 🎮', 'Ooh, this is my favourite! 🤩', 'Let\'s gooo! 🚀']));
 }
 function stickerBook() {
