@@ -215,25 +215,32 @@ function toggleSound() { S.sound = !S.sound; save(); $('#sndBtn').textContent = 
 
 /* ===================== confetti / fx ===================== */
 const fx = $('#fx'), fc = fx.getContext('2d'); let parts = [], fxRun = false;
+const FX_STEP_MS = 1000 / 60, FX_MAX_PARTICLES = 180;
 function sizeFx() { fx.width = innerWidth; fx.height = innerHeight; }
 addEventListener('resize', sizeFx); sizeFx();
 function burst(n = 60, emojis = null, x = innerWidth / 2, y = innerHeight / 2.5) {
+  const started = performance.now();
   for (let i = 0; i < n; i++) {
     const a = Math.random() * Math.PI * 2, sp = 3 + Math.random() * 10;
-    parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 6, c: `hsl(${rnd(360)},90%,60%)`, e: emojis ? pick(emojis) : null, life: 80 + rnd(50), rot: Math.random() * 6, vr: (Math.random() - .5) * .3 });
+    parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 6, c: `hsl(${rnd(360)},90%,60%)`, e: emojis ? pick(emojis) : null, life: 80 + rnd(50), rot: Math.random() * 6, vr: (Math.random() - .5) * .3, started });
   }
+  if (parts.length > FX_MAX_PARTICLES) parts.splice(0, parts.length - FX_MAX_PARTICLES);
   if (!fxRun) { fxRun = true; requestAnimationFrame(fxLoop); }
 }
-function fxLoop() {
+function fxLoop(now) {
   fc.clearRect(0, 0, fx.width, fx.height);
-  parts = parts.filter(p => p.life-- > 0);
+  parts = parts.filter(p => now - p.started < p.life * FX_STEP_MS);
   for (const p of parts) {
-    p.vy += .25; p.x += p.vx; p.y += p.vy; p.vx *= .99; p.rot += p.vr;
-    fc.save(); fc.globalAlpha = Math.min(1, p.life / 30); fc.translate(p.x, p.y); fc.rotate(p.rot);
+    // Use the original 60 FPS motion in elapsed-time units so missed frames don't stretch the burst.
+    const t = Math.max(0, now - p.started) / FX_STEP_MS;
+    const x = p.x + p.vx * (1 - .99 ** t) / .01;
+    const y = p.y + p.vy * t + .125 * t * (t + 1);
+    if (x < -32 || x > fx.width + 32 || y < -32 || y > fx.height + 32) continue;
+    fc.save(); fc.globalAlpha = Math.min(1, (p.life - t) / 30); fc.translate(x, y); fc.rotate(p.rot + p.vr * t);
     if (p.e) { fc.font = '30px serif'; fc.fillText(p.e, -15, 10); } else { fc.fillStyle = p.c; fc.fillRect(-6, -3, 12, 7); }
     fc.restore();
   }
-  if (parts.length) requestAnimationFrame(fxLoop); else { fxRun = false; fc.clearRect(0, 0, fx.width, fx.height); }
+  if (parts.length) requestAnimationFrame(fxLoop); else fxRun = false;
 }
 function combo(text) { const d = document.createElement('div'); d.className = 'combo'; d.innerHTML = text; document.body.appendChild(d); setTimeout(() => d.remove(), 1700); }
 

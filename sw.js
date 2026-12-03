@@ -1,7 +1,7 @@
 /* Offline support for Rami's Fun Learning Planet.
    Bump VERSION whenever index.html changes so devices pick up the update. */
 const CACHE_PREFIX = 'fun-planet-';
-const VERSION = `${CACHE_PREFIX}v6`;
+const VERSION = `${CACHE_PREFIX}v7`;
 const FILES = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
