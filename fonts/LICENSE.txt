@@ -1,0 +1,2 @@
+Comic Neue (c) 2014 The Comic Neue Project Authors (https://github.com/crozynski/comicneue).
+Licensed under the SIL Open Font License 1.1: https://openfontlicense.org
