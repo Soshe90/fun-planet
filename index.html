@@ -168,6 +168,8 @@ h1.title{font-size:var(--t-xl);line-height:1.15}
 .sayb{width:var(--icon-btn);height:var(--icon-btn);border:2px solid var(--info-edge);border-radius:50%;background:var(--info-tint);font-size:20px;cursor:pointer;vertical-align:middle;padding:0}
 .hintb{min-height:var(--icon-btn);padding:0 var(--s4);border:2px solid var(--gold);border-radius:var(--r-pill);background:var(--gold-tint);color:var(--gold-ink);font-size:var(--t-sm);font-weight:700;cursor:pointer;margin:var(--s2) 0}
 .nline{width:100%;max-width:860px;display:block;margin:var(--s2) auto}
+.nline-scroll{overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin}
+.nline-scroll .nline{min-width:720px}
 .reveal{text-align:center;font-size:var(--t-lg);font-weight:700;color:var(--ok);min-height:10px;margin-top:var(--s3)}
 .fact{display:inline-block;margin-top:var(--s2);padding:var(--s2) var(--s3);border-radius:var(--r-sm);background:var(--gold-tint);color:#6b4a00;font-size:var(--t-sm);font-weight:400}
 
@@ -223,7 +225,7 @@ h1.title{font-size:var(--t-xl);line-height:1.15}
 
 /* ---------- tracing ---------- */
 .tracetop{display:flex;align-items:center;justify-content:center;gap:var(--s3);flex-wrap:wrap;font-size:24px;font-weight:700;text-align:center}
-canvas#tc{display:block;width:100%;max-width:860px;margin:var(--s3) auto;background:#fffdf7;border-radius:var(--r-md);box-shadow:inset 0 0 0 3px var(--gold);touch-action:none;cursor:crosshair}
+canvas#tc{display:block;width:auto;max-width:min(100%,860px);max-height:max(220px,calc(100dvh - 370px));margin:var(--s3) auto;background:#fffdf7;border-radius:var(--r-md);box-shadow:inset 0 0 0 3px var(--gold);touch-action:none;cursor:crosshair}
 .tbtns{display:flex;gap:var(--s2);justify-content:center;align-items:center;margin-top:var(--s2)}
 .tb{min-height:var(--tap);padding:0 var(--s4);border-radius:var(--r-sm);background:var(--surface);font-size:var(--t-md);font-weight:700}
 .tb.nav{width:var(--tap);padding:0}
@@ -339,6 +341,27 @@ canvas#tc{display:block;width:100%;max-width:860px;margin:var(--s3) auto;backgro
   .world:last-child:nth-child(odd) .wtxt{align-items:center}
   .modes{grid-template-columns:repeat(3,1fr)}
   .arena{padding:var(--s4) var(--s5)}.mon{font-size:96px}
+}
+@media (orientation:landscape) and (max-height:500px){
+  header{padding-top:calc(var(--s1) + env(safe-area-inset-top));padding-bottom:var(--s1)}
+  :root{--icon-btn:40px}
+  main{padding-top:var(--s2);padding-left:calc(72px + env(safe-area-inset-left))}
+  #mascot{font-size:44px}#bubble{left:calc(56px + env(safe-area-inset-left))}
+  .topbar{margin-bottom:var(--s2)}.prog{margin-bottom:var(--s2)}
+  .card{padding:var(--s3) var(--s4)}
+  .qtext{font-size:22px}.qtext.eqn{font-size:38px}.qvis{font-size:40px;margin:0}.erow{font-size:24px}
+  .opts{margin-top:var(--s3)}.opts:has(> :nth-child(4):last-child){grid-template-columns:repeat(4,minmax(0,1fr))}
+  .opt{min-height:60px}.pad button{min-height:46px}
+  .card:has(> canvas#tc){display:grid;grid-template-columns:minmax(0,1fr) 220px;grid-template-rows:auto auto auto 1fr;column-gap:var(--s4);padding-top:var(--s2)}
+  .card:has(> canvas#tc) > *{grid-column:1/-1}
+  .card:has(> canvas#tc) > .tracetop{grid-row:1;font-size:20px}
+  .card:has(> canvas#tc) > canvas#tc{grid-column:1;grid-row:2/span 3;width:auto;max-width:100%;max-height:calc(100dvh - 160px);margin:var(--s1) auto 0}
+  .card:has(> canvas#tc) > .tbtns.sub{grid-column:2;grid-row:2;margin:var(--s1) 0 0}
+  .card:has(> canvas#tc) > .tbtns:not(.sub){grid-column:2;grid-row:3;margin:var(--s3) 0 0}
+  .card:has(> canvas#tc) > #tmsg{grid-column:2;grid-row:4;font-size:var(--t-sm)}
+  .card:has(> canvas#tc) .tb.go{font-size:var(--t-md);padding:0 var(--s2);white-space:nowrap}
+  .card:has(> canvas#tc) .tbtns.sub .tb{padding:0 var(--s3)}
+  .hero{margin-top:0}
 }
 </style>
 </head>
@@ -655,16 +678,16 @@ function emojiRow(n, e, gone = 0) {
 }
 function numLine(a, b, op) {
   const x = n => 30 + n * 28, end = op === '+' ? a + b : a - b;
-  let s = `<svg viewBox="0 0 900 120" class="nline gfx"><line class="ln" x1="20" y1="80" x2="880" y2="80" stroke-width="4" stroke-linecap="round"/>`;
+  let s = `<div class="nline-scroll" data-at="${((x(a) + x(end)) / 2 / 900).toFixed(3)}"><svg viewBox="0 0 900 120" class="nline gfx" role="img" aria-label="Number line from 0 to 30"><line class="ln" x1="20" y1="80" x2="880" y2="80" stroke-width="4" stroke-linecap="round"/>`;
   for (let n = 0; n <= 30; n++) {
     const big = n % 5 === 0;
     s += `<line x1="${x(n)}" y1="${big ? 68 : 73}" x2="${x(n)}" y2="${big ? 92 : 87}" class="ln" stroke-width="${big ? 3 : 2}"/>`;
-    s += `<text x="${x(n)}" y="112" font-size="${big ? 18 : 13}" text-anchor="middle" font-weight="${big ? 900 : 400}" class="tx">${n}</text>`;
+    s += `<text x="${x(n)}" y="112" font-size="${big ? 20 : 15}" text-anchor="middle" font-weight="${big ? 900 : 400}" class="tx">${n}</text>`;
   }
   const h = Math.min(70, 20 + Math.abs(b) * 4);
   s += `<path d="M${x(a)},76 Q${(x(a) + x(end)) / 2},${76 - h * 1.4} ${x(end)},76" fill="none" class="jump" stroke-width="5" stroke-dasharray="10 7"/>`;
   s += `<text x="${(x(a) + x(end)) / 2}" y="${Math.max(18, 70 - h * .7)}" font-size="22" font-weight="900" text-anchor="middle" class="jtx">${op}${b}</text>`;
-  s += `<circle cx="${x(a)}" cy="80" r="11" class="start"/><text x="${x(end)}" y="62" font-size="26" text-anchor="middle">🐸</text></svg>`;
+  s += `<circle cx="${x(a)}" cy="80" r="11" class="start"/><text x="${x(end)}" y="62" font-size="26" text-anchor="middle">🐸</text></svg></div>`;
   return `<div class="small">🐸 Froggy starts on the green dot and jumps ${op === '+' ? 'forward' : 'back'} ${b}. Count the jumps!</div>` + s;
 }
 
@@ -1332,7 +1355,7 @@ function renderQuestion(q, el, done, opt = {}) {
     <div id="ansArea"></div><div id="reveal" class="reveal"></div>`;
   if (q.say && !fast) { if (!q.quiet) later(() => speak(q.say, q.lang), 150); el.querySelector('#sayb').onclick = () => speak(q.say, q.lang); }
   if (q.hint && !fast && hintMode() !== 'off') el.querySelector('#hintb').onclick = e => askHint(tries, () => {
-    if (tok !== SCREEN) return; const hb = el.querySelector('#hintbox'); hb.innerHTML = q.hint; hb.hidden = false; e.target.remove(); sfx.pop(); S.hintsUsed = (S.hintsUsed || 0) + 1; save(); });
+    if (tok !== SCREEN) return; const hb = el.querySelector('#hintbox'); hb.innerHTML = q.hint; hb.hidden = false; const sc = hb.querySelector('.nline-scroll'); if (sc) sc.scrollLeft = sc.scrollWidth * +sc.dataset.at - sc.clientWidth / 2; e.target.remove(); sfx.pop(); S.hintsUsed = (S.hintsUsed || 0) + 1; save(); });
   const area = el.querySelector('#ansArea'), rev = el.querySelector('#reveal');
   function showReveal() { let h = q.reveal || ''; if (q.fact && !fast) h += `<div><span class="fact">💡 Did you know? ${q.fact}</span></div>`; rev.innerHTML = h; }
   function correct() {

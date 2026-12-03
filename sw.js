@@ -1,7 +1,7 @@
 /* Offline support for Rami's Fun Learning Planet.
    Bump VERSION whenever index.html changes so devices pick up the update. */
 const CACHE_PREFIX = 'fun-planet-';
-const VERSION = `${CACHE_PREFIX}v9`;
+const VERSION = `${CACHE_PREFIX}v10`;
 importScripts('audio/ar/recordings.js'); // sets self.AR_AUDIO
 const FILES = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png', './fonts/comic-neue-400.woff2', './fonts/comic-neue-700.woff2',
   './audio/ar/recordings.js', ...Object.values(self.AR_AUDIO).map(f => './audio/ar/' + f)];
