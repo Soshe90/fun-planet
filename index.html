@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rami's Fun Learning Planet 🪐</title>
 <meta name="theme-color" content="#ff5d8f">
 <meta name="description" content="English, Arabic, Math and Science games for Grade 1">
@@ -39,6 +39,9 @@ h1.title{text-align:center;font-size:34px;margin:8px 0 18px}
 .mode .tag{display:inline-block;background:#8a4fff;color:#fff;border-radius:10px;padding:1px 8px;font-size:12px;margin-top:5px}
 .card{background:#fff;border-radius:28px;padding:18px;box-shadow:0 10px 30px #0001;position:relative}
 .center{text-align:center}
+.starter{margin-bottom:24px}
+.starter h2{margin:0}
+.starter button{max-width:100%;white-space:normal}
 .prog{display:flex;gap:7px;justify-content:center;margin-bottom:12px;flex-wrap:wrap}
 .prog i{width:20px;height:20px;border-radius:50%;background:#e4e7f2;display:block;transition:.3s}
 .prog i.ok{background:#2ecc71}.prog i.no{background:#ff6b6b}.prog i.cur{background:#ffc93c;transform:scale(1.35)}
@@ -1155,6 +1158,28 @@ function renderQuestion(q, el, done, opt = {}) {
 /* ===================== quiz runner ===================== */
 const topbar = (title, col) => `<div class="topbar"><button class="hbtn" onclick="BACK()">⬅️</button><h2 style="color:${col}">${title}</h2></div>`;
 const qKey = q => [q.text, q.vis, q.say, q.numAns, (q.opts || [])[q.answer]].join('|');
+const PRACTICE = {
+  arFirst: {
+    en: ['Say <bdi lang="ar">قَلَم، سَمَك، بَاب</bdi> one at a time without showing the words. Ask for the first letter.', 'Which starts like <bdi lang="ar">قَلَم</bdi>: <bdi lang="ar">قَمَر</bdi> or <bdi lang="ar">بَاب</bdi>? How did you know?'],
+    ar: ['قل «قَلَم، سَمَك، بَاب» كلمةً كلمةً من دون عرضها مكتوبة. اطلب من الطفل أن يقول الحرف الأول.', 'أيّ كلمة تبدأ بالحرف نفسه الذي تبدأ به كلمة قَلَم: قَمَر أم بَاب؟ كيف عرفت؟']
+  },
+  enFirst: {
+    en: ['Say <em>map</em>, <em>sun</em>, and <em>fish</em> one at a time without showing the words. Ask for the letter that makes the first sound.', 'Which starts like <em>map</em>: <em>moon</em> or <em>fish</em>? Say the sound you heard first.'],
+    ar: ['انطق <bdi lang="en">map, sun, fish</bdi> كلمةً كلمةً من دون عرضها مكتوبة. اطلب من الطفل أن يقول الحرف الذي يمثّل الصوت الأول.', 'أيّ كلمة تبدأ بالصوت نفسه الذي تبدأ به كلمة <bdi lang="en">map</bdi>: <bdi lang="en">moon</bdi> أم <bdi lang="en">fish</bdi>؟ قل الصوت الذي سمعته أولًا.']
+  },
+  tens: {
+    en: ['Make 24 with two groups of ten marks and four loose marks. No pencil? Use small objects or say how many tens and ones you need.', 'Add one group of ten. Keep the loose ones the same. What number do you have now, and how do you know?'],
+    ar: ['مثّل العدد ٢٤ بمجموعتين من عشر علامات وأربع علامات منفردة. يمكنك استخدام أشياء صغيرة أو قول عدد العشرات والآحاد.', 'أضف مجموعةً من عشرة واترك الآحاد كما هي. ما العدد الجديد؟ كيف عرفت؟']
+  }
+};
+function practiceCard(task) {
+  if (!task) return '';
+  return `<details class="card" id="practice-card">
+    <summary><strong>Try it away from the screen</strong> · <bdi lang="ar">جرّب بعيدًا عن الشاشة</bdi></summary>
+    <p><strong>Try:</strong> ${task.en[0]}</p><p><strong>Tell:</strong> ${task.en[1]}</p>
+    <div lang="ar" dir="rtl"><p><strong>جرّب:</strong> ${task.ar[0]}</p><p><strong>اشرح:</strong> ${task.ar[1]}</p></div>
+  </details>`;
+}
 function runQuiz(cfg) {
   go(); BACK = cfg.back || home;
   const rounds = cfg.rounds || 10, res = [], asked = new Set(); let i = 0, score = 0;
@@ -1170,7 +1195,7 @@ function runQuiz(cfg) {
     keyHandler = null;
     const p = score / rounds, tr = p === 1 ? '🏆' : p >= .7 ? '🥇' : p >= .4 ? '🥈' : '🥉';
     const msg = p === 1 ? `PERFECT, ${S.name}! You are a SUPERSTAR! 🤩` : p >= .7 ? 'Amazing work! Your brain is on fire! 🔥' : p >= .4 ? 'Good job! Practice makes you stronger! 💪' : 'Nice try! Every try makes your brain grow! 🌱';
-    main.innerHTML = `${topbar(cfg.title, cfg.col)}<div class="card center"><div class="trophy">${tr}</div><h2 style="font-size:40px;margin:0">${score} / ${rounds}</h2><div style="font-size:34px">${'⭐'.repeat(score) || '🌱'}</div><p style="font-size:24px;font-weight:900">${msg}</p><button class="big green" id="again">🔁 Play again</button><button class="big" onclick="BACK()">🗺️ Back</button></div>`;
+    main.innerHTML = `${topbar(cfg.title, cfg.col)}<div class="card center"><div class="trophy">${tr}</div><h2 style="font-size:40px;margin:0">${score} / ${rounds}</h2><div style="font-size:34px" aria-hidden="true">${Array(score).fill('⭐').join(' ') || '🌱'}</div><p style="font-size:24px;font-weight:900">${msg}</p><button class="big green" id="again">🔁 Play again</button><button class="big" onclick="BACK()">🗺️ Back</button></div>${practiceCard(cfg.practice)}`;
     $('#again').onclick = () => runQuiz(cfg);
     sfx.win(); burst(p >= .7 ? 120 : 50, p >= .7 ? ['🎉', '⭐', '🏆', '🍌'] : null); say(msg, true); speak(msg.replace(/[^\w\s,!']/g, ''));
   }
@@ -1350,12 +1375,16 @@ function boss() {
 
 /* ===================== worlds & menus ===================== */
 const L4 = (ico, t, s, gen, tag) => ({ ico, t, s, nw: 1, tag, run: b => runQuiz({ title: `${ico} ${t}`, col: '#8a4fff', gen, back: b }) });
+const ARABIC_FIRST = {
+  ico: '🐰', t: 'الحرف الأول', s: 'بأيّ حرف تبدأ؟',
+  run: back => runQuiz({ title: '🐰 الحرف الأول', col: '#2fbf71', gen: genArFirst, practice: PRACTICE.arFirst, back })
+};
 const WORLDS = {
   en: { title: 'English Land', ico: '🔤', col: '#ff5d8f', sub: 'Letters & Words', modes: [
     { ico: '✏️', t: 'Write BIG letters', s: 'A B C … Z', run: b => traceScreen({ title: '✏️ BIG letters', col: '#ff5d8f', items: T_EN_UP, back: b }) },
     { ico: '✏️', t: 'Write small letters', s: 'a b c … z', run: b => traceScreen({ title: '✏️ small letters', col: '#ff5d8f', items: T_EN_LOW, back: b }) },
     { ico: '📝', t: 'Write words', s: 'cat, dog, sun…', run: b => traceScreen({ title: '📝 Write words', col: '#ff5d8f', items: T_EN_W, back: b }) },
-    { ico: '🦁', t: 'Letter Sound Safari', s: 'Which letter starts it?', run: b => runQuiz({ title: '🦁 Sound Safari', col: '#ff5d8f', gen: genEnStart, back: b }) },
+    { ico: '🦁', t: 'Letter Sound Safari', s: 'Which letter starts it?', run: b => runQuiz({ title: '🦁 Sound Safari', col: '#ff5d8f', gen: genEnStart, practice: PRACTICE.enFirst, back: b }) },
     { ico: '🧩', t: 'Build the Word', s: 'Tap letters to spell', run: b => runQuiz({ title: '🧩 Build the Word', col: '#ff5d8f', gen: i => genEnBuild(i), back: b }) },
     { ico: '🕳️', t: 'Missing Letter', s: 'c _ t', run: b => runQuiz({ title: '🕳️ Missing Letter', col: '#ff5d8f', gen: genEnMissing, back: b }) },
     { ico: '👯', t: 'Big & Small Twins', s: 'b d p q … tricky!', tag: 1, run: b => runQuiz({ title: '👯 Letter Twins', col: '#ff5d8f', gen: genEnTwins, back: b }) },
@@ -1368,7 +1397,7 @@ const WORLDS = {
   ar: { title: 'عالم العربي', ico: '🌙', col: '#2fbf71', sub: 'الحروف والكلمات', modes: [
     { ico: '✏️', t: 'اكتب الحروف', s: 'ا ب ت … ي', run: b => traceScreen({ title: '✏️ اكتب الحروف', col: '#2fbf71', items: T_AR_L, back: b }) },
     { ico: '📝', t: 'اكتب الكلمات', s: 'قط، باب، شمس…', run: b => traceScreen({ title: '📝 اكتب الكلمات', col: '#2fbf71', items: T_AR_W, back: b }) },
-    { ico: '🐰', t: 'الحرف الأول', s: 'بأيّ حرف تبدأ؟', run: b => runQuiz({ title: '🐰 الحرف الأول', col: '#2fbf71', gen: genArFirst, back: b }) },
+    ARABIC_FIRST,
     { ico: '🧩', t: 'ركّب الكلمة', s: 'اضغط على الحروف', run: b => runQuiz({ title: '🧩 ركّب الكلمة', col: '#2fbf71', gen: i => genArBuild(i), back: b }) },
     { ico: '🕳️', t: 'الحرف الناقص', s: 'ش ؟ س', run: b => runQuiz({ title: '🕳️ الحرف الناقص', col: '#2fbf71', gen: genArMissing, back: b }) },
     { ico: '🔵', t: 'عدّ النقاط', s: 'فوق أم تحت؟', tag: 1, run: b => runQuiz({ title: '🔵 عدّ النقاط', col: '#2fbf71', gen: genArDots, back: b }) },
@@ -1391,7 +1420,7 @@ const WORLDS = {
     { ico: '🔷', t: 'Shape Detective', s: 'Triangles, hexagons…', nw: 1, run: b => runQuiz({ title: '🔷 Shape Detective', col: '#4d8af0', gen: genShape, back: b }) },
     { ico: '🕐', t: 'Clock Time', s: "o'clock & half past", nw: 1, run: b => runQuiz({ title: '🕐 Clock Time', col: '#4d8af0', gen: genClock, back: b }) },
     { ico: '🎨', t: 'Pattern Party', s: '🦄🍩🦄🍩 ❓', nw: 1, run: b => runQuiz({ title: '🎨 Pattern Party', col: '#4d8af0', gen: genPattern, back: b }) },
-    { ico: '🖍️', t: 'Tens & Ones', s: 'Count by tens to 49', nw: 1, tag: 1, run: b => runQuiz({ title: '🖍️ Tens & Ones', col: '#4d8af0', gen: genTens, back: b }) },
+    { ico: '🖍️', t: 'Tens & Ones', s: 'Count by tens to 49', nw: 1, tag: 1, run: b => runQuiz({ title: '🖍️ Tens & Ones', col: '#4d8af0', gen: genTens, practice: PRACTICE.tens, back: b }) },
     { ico: '🐞', t: 'Double Trouble', s: 'Doubles & halves', nw: 1, tag: 1, run: b => runQuiz({ title: '🐞 Double Trouble', col: '#4d8af0', gen: genDouble, back: b }) }
   ] },
   sci: { title: 'Science Lab', ico: '🔬', col: '#ff9f1c', sub: 'Animals, body, space…', modes: [
@@ -1421,6 +1450,13 @@ function home() {
   go(); BACK = home; header();
   const next = PER - (S.stars % PER);
   main.innerHTML = `<h1 class="title">Hi ${S.name}! 👋 What shall we play today?</h1>
+  <section class="card starter" aria-labelledby="starter-title">
+    <h2 id="starter-title">Try one activity · <bdi lang="ar">جرّب نشاطًا</bdi></h2>
+    <p>Play a round, then try a speaking activity together. No printer needed.</p>
+    <p lang="ar" dir="rtl">العب جولة، ثم جرّب نشاطًا شفهيًا مع أحد أفراد الأسرة. لا حاجة إلى طابعة.</p>
+    <button class="big green" id="start-practice">Arabic first letter · <bdi lang="ar">الحرف الأول</bdi></button>
+  </section>
+  <h2>Explore all games · <bdi lang="ar">استكشف كل الألعاب</bdi></h2>
   <div class="worlds">
     ${Object.entries(WORLDS).map(([k, w]) => `<button class="world" style="background:${w.col}" onclick="worldMenu('${k}')"><span class="ico">${w.ico}</span><span class="${k === 'ar' ? 'ar' : ''}">${w.title}</span><small class="${k === 'ar' ? 'ar' : ''}">${w.sub}</small></button>`).join('')}
     <button class="world" style="background:linear-gradient(135deg,#8a4fff,#ff5d8f)" onclick="boss()"><span class="ico">👾</span>Monster Battle<small>Mixed challenge — beat the monster!</small></button>
@@ -1428,6 +1464,7 @@ function home() {
     <button class="world" style="background:#ffc93c;color:#5b3b00;text-shadow:none" onclick="$('#mascot').click()"><span class="ico">😂</span>Tell me a joke!<small>Momo the monkey is funny</small></button>
   </div>
   <p class="center" style="font-size:20px;font-weight:900;margin-top:20px">⭐ ${next} more star${next > 1 ? 's' : ''} to win a new sticker! 📒</p>`;
+  $('#start-practice').onclick = () => { sfx.pop(); ARABIC_FIRST.run(home); };
   setTimeout(() => say(pick([`Welcome back, ${S.name}! 🎉`, 'Let\'s make our brains BIGGER! 🧠', 'Tap me for a joke! 🐵', 'Ready for a challenge? 💪'])), 400);
 }
 function surprise() {

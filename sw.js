@@ -1,6 +1,7 @@
 /* Offline support for Rami's Fun Learning Planet.
    Bump VERSION whenever index.html changes so devices pick up the update. */
-const VERSION = 'fun-planet-v3';
+const CACHE_PREFIX = 'fun-planet-';
+const VERSION = `${CACHE_PREFIX}v6`;
 const FILES = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -8,7 +9,7 @@ self.addEventListener('install', e => {
 });
 
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith(CACHE_PREFIX) && k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
 // Pages: network first (get updates when online), fall back to cache offline.
