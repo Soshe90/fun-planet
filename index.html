@@ -910,6 +910,85 @@ function genSilly(i) {
   return { type: 'mc', quiet: 1, text: '📜 Read it! Does it make sense?', vis: `<div class="sent">${s}</div>`, say: s, opts: ['✅ Makes sense', '🤪 Silly!'], answer: k, reveal: `${e} ${k ? 'Ha ha! That is SILLY! 🤣' : 'Yes! That makes sense! 👍'}` };
 }
 
+// ---------- English: Read, Say & Write ----------
+const MIDDLE_SOUNDS = [
+  'map', 'sit', 'pot', 'cup', 'pen', 'bag', 'hen', 'pig', 'dog', 'sun'
+];
+const STORY_CLUES = [
+  ['Rami has a red hat. A gust lifts it. The hat lands in a big box.',
+    'Where does the hat land?', 'In a box', ['In a bag', 'On a mat'], 'The hat lands in a big box.'],
+  ['Mina gets the hat and gives it to Rami. Rami puts it on and smiles.',
+    'How does Rami feel?', 'Happy', ['Angry', 'Tired'], 'His smile is a clue.'],
+  ['Ali puts his boots by the door. Then he runs out in his socks.',
+    'What did Ali leave by the door?', 'His boots', ['His coat', 'His socks'], 'Ali left his boots by the door.'],
+  ['Nour opens her lunch bag. It is empty. She frowns.',
+    'How might Nour feel?', 'Upset', ['Pleased', 'Proud'], 'She frowns when she sees the empty bag.'],
+  ['A cat hides under the bed. Sami hears a soft meow.',
+    'What does Sami hear?', 'A meow', ['A bark', 'A bell'], 'Sami hears a soft meow.'],
+  ['Lina hears a bang. She jumps and covers her ears.',
+    'How might Lina feel?', 'Startled', ['Sleepy', 'Bored'], 'The bang makes Lina jump.'],
+  ['Omar looks under the chair. He sees his lost toy and grins.',
+    'Why does Omar grin?', 'He found his toy.', ['He found a book.', 'He ate lunch.'], 'Omar sees his lost toy.'],
+  ['Hana takes a book from her bag. She sits on a rug to read it.',
+    'Where does Hana sit?', 'On a rug', ['On a bed', 'On a chair'], 'Hana sits on a rug to read.']
+];
+const FIRST_NEXT_LAST = [
+  ['Mina gets a box.', 'She puts a cup in it.', 'She shuts the box.'],
+  ['Fill a pot with soil.', 'Put a bean in the soil.', 'Cover the bean.'],
+  ['Get a piece of paper.', 'Draw a kite.', 'Colour the kite.'],
+  ['Find two socks.', 'Put on your socks.', 'Put on your shoes.'],
+  ['Wet your hands.', 'Rub them with soap.', 'Rinse off the soap.'],
+  ['Get a cup.', 'Fill it with water.', 'Take a sip.'],
+  ['Open your bag.', 'Put your lunch inside.', 'Zip up your bag.'],
+  ['Pick a book.', 'Open the book.', 'Read the first page.']
+];
+const GRADE_ONE_SENTENCES = [
+  'The hat is red.', 'Mina has a cup.', 'The pot is big.', 'A cat is on the mat.',
+  'Rami can run.', 'The bag is full.', 'I see a blue kite.', 'We can plant a bean.'
+];
+
+const middleSoundDeck = deck(MIDDLE_SOUNDS);
+const storyClueDeck = deck(STORY_CLUES);
+const sequenceDeck = deck(FIRST_NEXT_LAST);
+const gradeOneSentenceDeck = deck(GRADE_ONE_SENTENCES);
+
+function genMiddleSound() {
+  const [first, vowel, last] = middleSoundDeck();
+  return mcQ({
+    text: 'Listen. Which letter goes in the middle?',
+    vis: `<span class="bigl">${first} _ ${last}</span>`, say: first + vowel + last,
+    reveal: `<span class="hl">${vowel}</span> goes in ${first + vowel + last}!`
+  }, vowel, fromOthers(vowel, ['a', 'e', 'i', 'o', 'u']));
+}
+
+function genStoryClue() {
+  const [story, question, answer, others, clue] = storyClueDeck();
+  return mcQ({
+    text: question, vis: `<div class="sent">${story}</div>`,
+    say: `${story} ${question}`, quiet: 1, reveal: clue
+  }, answer, others);
+}
+
+function genFirstNextLast(i) {
+  const steps = sequenceDeck(), position = i % steps.length;
+  const question = ['What happens first?', 'What happens after the first step?', 'What happens last?'][position];
+  return mcQ({
+    text: question, vis: `<div class="sent">${steps.join(' ')}</div>`,
+    say: `${steps.join(' ')} ${question}`, quiet: 1, optCls: 'sm',
+    reveal: steps[position]
+  }, steps[position], steps.filter((_, index) => index !== position));
+}
+
+function genSentenceCheck() {
+  const sentence = gradeOneSentenceDeck();
+  const lowerStart = sentence[0].toLowerCase() + sentence.slice(1);
+  return mcQ({
+    text: 'Which sentence starts with a capital and ends with a full stop?',
+    say: 'Which sentence starts with a capital and ends with a full stop?', quiet: 1,
+    optCls: 'sm', reveal: sentence
+  }, sentence, [lowerStart, sentence.slice(0, -1)]);
+}
+
 // ---------- Arabic: Colours ----------
 const COL = { 'أحمر': '#e53935', 'أزرق': '#1e63d6', 'أخضر': '#2e9e44', 'أصفر': '#f7d21c', 'أسود': '#222', 'أبيض': '#ffffff', 'برتقالي': '#ff8c1a', 'بنفسجي': '#8e44ad', 'وردي': '#ff7fb0', 'بني': '#8b5a2b', 'رمادي': '#9e9e9e' };
 const COL_THINGS = [['الموزة', '🍌', 'أصفر'], ['الفراولة', '🍓', 'أحمر'], ['البروكلي', '🥦', 'أخضر'], ['الباذنجان', '🍆', 'بنفسجي'], ['الجزرة', '🥕', 'برتقالي'], ['الفيل', '🐘', 'رمادي'], ['البحر', '🌊', 'أزرق'], ['جوز الهند', '🥥', 'بني'], ['طائر الفلامنغو', '🦩', 'وردي'], ['البجعة', '🦢', 'أبيض'], ['العنكبوت', '🕷️', 'أسود']];
@@ -1539,6 +1618,12 @@ const PRACTICE = {
     en: ['Say <em>map</em>, <em>sun</em>, and <em>fish</em> one at a time without showing the words. Ask for the letter that makes the first sound.', 'Which starts like <em>map</em>: <em>moon</em> or <em>fish</em>? Say the sound you heard first.'],
     ar: ['انطق <bdi lang="en">map, sun, fish</bdi> كلمةً كلمةً من دون عرضها مكتوبة. اطلب من الطفل أن يقول الحرف الذي يمثّل الصوت الأول.', 'أيّ كلمة تبدأ بالصوت نفسه الذي تبدأ به كلمة <bdi lang="en">map</bdi>: <bdi lang="en">moon</bdi> أم <bdi lang="en">fish</bdi>؟ قل الصوت الذي سمعته أولًا.']
   },
+  enLittleStory: {
+    en: ['Draw someone finding a lost thing. Say one or two sentences about your picture, then write them on paper.',
+      'Who found it? Where was it? Read your sentences aloud and check the capitals and full stops.'],
+    ar: ['ارسم شخصًا يعثر على شيء ضائع. قل جملة أو جملتين عن الرسم، ثم اكتبهما على الورق.',
+      'من وجد الشيء؟ أين وجده؟ اقرأ جملك بصوت عالٍ وتحقّق من الحروف الكبيرة والنقاط.']
+  },
   tens: {
     en: ['Make 24 with two groups of ten marks and four loose marks. No pencil? Use small objects or say how many tens and ones you need.', 'Add one group of ten. Keep the loose ones the same. What number do you have now, and how do you know?'],
     ar: ['مثّل العدد ٢٤ بمجموعتين من عشر علامات وأربع علامات منفردة. يمكنك استخدام أشياء صغيرة أو قول عدد العشرات والآحاد.', 'أضف مجموعةً من عشرة واترك الآحاد كما هي. ما العدد الجديد؟ كيف عرفت؟']
@@ -1748,12 +1833,16 @@ function boss() {
 
 /* ===================== worlds & menus ===================== */
 const L4 = (ico, t, s, gen, tag) => ({ ico, t, s, nw: 1, tag, run: b => runQuiz({ title: `${ico} ${t}`, col: 'var(--lv4)', gen, back: b }) });
+const enPractice = (ico, t, s, gen, practice) => ({
+  ico, t, s, nw: 1,
+  run: back => runQuiz({ title: `${ico} ${t}`, col: 'var(--en)', gen, rounds: 6, practice, back })
+});
 const ARABIC_FIRST = {
   ico: '🐰', t: 'الحرف الأول', s: 'بأيّ حرف تبدأ؟',
   run: back => runQuiz({ title: '🐰 الحرف الأول', col: 'var(--ar)', gen: genArFirst, practice: PRACTICE.arFirst, back })
 };
 const WORLDS = {
-  en: { title: 'English Land', ico: '🔤', col: 'var(--en)', sub: 'Letters & Words', modes: [
+  en: { title: 'English Land', ico: '🔤', col: 'var(--en)', sub: 'Letters, Words & Stories', modes: [
     { ico: '✏️', t: 'Write BIG letters', s: 'A B C … Z', run: b => traceScreen({ title: '✏️ BIG letters', col: 'var(--en)', items: T_EN_UP, back: b }) },
     { ico: '✏️', t: 'Write small letters', s: 'a b c … z', run: b => traceScreen({ title: '✏️ small letters', col: 'var(--en)', items: T_EN_LOW, back: b }) },
     { ico: '📝', t: 'Write words', s: 'cat, dog, sun…', run: b => traceScreen({ title: '📝 Write words', col: 'var(--en)', items: T_EN_W, back: b }) },
@@ -1765,7 +1854,14 @@ const WORLDS = {
     { ico: '🎵', t: 'Rhyme Time', s: 'goat … boat … coat!', nw: 1, run: b => runQuiz({ title: '🎵 Rhyme Time', col: 'var(--en)', gen: genRhyme, back: b }) },
     { ico: '🔄', t: 'Opposites Party', s: 'big ↔ small', nw: 1, run: b => runQuiz({ title: '🔄 Opposites Party', col: 'var(--en)', gen: genOpp, back: b }) },
     { ico: '🎬', t: 'Action Words', s: 'swim, climb, juggle…', nw: 1, run: b => runQuiz({ title: '🎬 Action Words', col: 'var(--en)', gen: genVerb, back: b }) },
-    { ico: '🤪', t: 'Silly or Sensible?', s: 'Read the sentence!', nw: 1, tag: 1, run: b => runQuiz({ title: '🤪 Silly or Sensible?', col: 'var(--en)', gen: genSilly, back: b }) }
+    { ico: '🤪', t: 'Silly or Sensible?', s: 'Read the sentence!', nw: 1, tag: 1, run: b => runQuiz({ title: '🤪 Silly or Sensible?', col: 'var(--en)', gen: genSilly, back: b }) },
+    enPractice('👂', 'Middle Sound', 'Listen for the missing vowel', genMiddleSound),
+    enPractice('📖', 'Story Clues', 'Read and find a clue', genStoryClue),
+    enPractice('🌱', 'First, Next, Last', 'Read or listen to the steps', genFirstNextLast),
+    enPractice('🔎', 'Sentence Check', 'Capitals and full stops', genSentenceCheck, PRACTICE.enLittleStory),
+    { ico: '🖨️', t: 'Read, Say & Write', s: 'Grade 1 printable workbook (PDF, 7 pages)', run: () => {
+      window.open('printables/Grade1_English_Read_Say_Write.pdf', '_blank', 'noopener');
+    } }
   ] },
   ar: { title: 'عالم العربي', ico: '🌙', col: 'var(--ar)', sub: 'الحروف والكلمات', modes: [
     { ico: '✏️', t: 'اكتب الحروف', s: 'ا ب ت … ي', run: b => traceScreen({ title: '✏️ اكتب الحروف', col: 'var(--ar)', items: T_AR_L, back: b }) },
@@ -1844,7 +1940,7 @@ function home() {
   setTimeout(() => say(pick([`Welcome back, ${S.name}! 🎉`, 'Let\'s make our brains BIGGER! 🧠', 'Tap me for a joke! 🐵', 'Ready for a challenge? 💪'])), 400);
 }
 function surprise() {
-  const all = Object.entries(WORLDS).flatMap(([k, w]) => w.modes.filter(m => !['✏️', '📝', '⏱️'].includes(m.ico)).map(m => [k, m]));
+  const all = Object.entries(WORLDS).flatMap(([k, w]) => w.modes.filter(m => !['✏️', '📝', '⏱️', '🖨️'].includes(m.ico)).map(m => [k, m]));
   const [k, m] = pick(all); sfx.boing(); say(`🎲 Surprise! Let's play ${m.t}!`, true); play(k, m, home);
 }
 function worldMenu(k) {
