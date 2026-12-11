@@ -1,0 +1,118 @@
+#!/usr/bin/env node
+/* Quick safety check for the game. Runs before every `git push` (see README) and by hand:
+     node tools/check.js
+   Exits with code 1 and lists the problems if anything is wrong. Needs Node.js only. */
+'use strict';
+const fs = require('fs'), path = require('path'), vm = require('vm'), { execSync } = require('child_process');
+
+const ROOT = path.resolve(__dirname, '..');
+const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+const problems = [];
+const fail = msg => problems.push(msg);
+const ROUNDS_PER_GAME = 300;
+
+// ---------- 1. The game script loads ----------
+const html = read('index.html');
+const js = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]).join('\n');
+// A do-nothing stand-in for the browser, enough for the game to start without a screen.
+const stub = new Proxy(function () {}, {
+  get: (t, k) => k === Symbol.toPrimitive ? () => '' : k === 'length' ? 0 : stub,
+  apply: () => stub, construct: () => stub, set: () => true
+});
+const ctx = {
+  console, Math, JSON, Date, Set, Map, Object, Array, String, Number, Promise,
+  setTimeout: () => 0, clearTimeout() {}, setInterval: () => 0, clearInterval() {},
+  document: stub, navigator: {}, speechSynthesis: stub, Audio: function () { return stub; },
+  localStorage: { getItem: () => null, setItem() {} }, addEventListener() {}, scrollTo() {},
+  matchMedia: () => ({ matches: true }), requestAnimationFrame() {}, performance: { now: () => 0 },
+  innerWidth: 800, innerHeight: 600, location: { protocol: 'file:' }
+};
+ctx.self = ctx; ctx.window = ctx;
+vm.createContext(ctx);
+try {
+  vm.runInContext(js + '\n;globalThis.__worlds = WORLDS; runQuiz = cfg => { globalThis.__cfg = cfg; };', ctx);
+} catch (e) {
+  console.error('❌ The game script does not load: ' + e.message);
+  process.exit(1);
+}
+
+// ---------- 2. Every quiz game makes valid questions ----------
+const bad = s => s !== undefined && /undefined|NaN|\[object /.test(String(s));
+let games = 0, questions = 0;
+for (const [world, w] of Object.entries(ctx.__worlds)) {
+  for (const mode of w.modes) {
+    ctx.__cfg = null;
+    try { mode.run(() => {}); } catch (e) { /* tracing and other non-quiz screens */ }
+    const cfg = ctx.__cfg;
+    if (!cfg) continue;
+    const gen = cfg.makeGen ? cfg.makeGen() : cfg.gen, name = `${world} / ${mode.t}`;
+    games++;
+    for (let r = 0; r < ROUNDS_PER_GAME; r++) {
+      let q;
+      try { q = gen(r % (cfg.rounds || 10)); } catch (e) { fail(`${name}: crashes (${e.message})`); break; }
+      questions++;
+      if (bad(q.text) || bad(q.vis) || bad(q.say)) fail(`${name}: text shows undefined/NaN: ${q.text}`);
+      if (q.type === 'mc') {
+        if (!(q.answer >= 0 && q.answer < q.opts.length)) fail(`${name}: correct answer missing from the choices`);
+        if (q.opts.length < 2) fail(`${name}: fewer than 2 choices`);
+        if (new Set(q.opts.map(String)).size !== q.opts.length) fail(`${name}: repeated choice ${JSON.stringify(q.opts)}`);
+        if (q.opts.some(bad)) fail(`${name}: a choice shows undefined/NaN`);
+      } else if (q.type === 'num') {
+        // The number pad takes at most 2 digits.
+        if (!Number.isInteger(q.numAns) || q.numAns < 0 || q.numAns > 99) fail(`${name}: answer ${q.numAns} cannot be typed (0-99)`);
+      } else if (q.type === 'build') {
+        if (!Array.isArray(q.letters) || !q.letters.length) fail(`${name}: word to build is missing`);
+      } else fail(`${name}: unknown question type ${q.type}`);
+    }
+  }
+}
+if (games < 50) fail(`only ${games} quiz games found — has the menu changed?`);
+
+// ---------- 3. Rules for specific games ----------
+// Middle Sound: no wrong choice may spell another real word, and there must be at least 2 wrong choices.
+const cvcWords = vm.runInContext("CVC_WORDS", ctx);
+for (const [word] of vm.runInContext("MIDDLE_SOUNDS", ctx)) {
+  const wrong = ['a', 'e', 'i', 'o', 'u'].filter(v => v !== word[1] && !cvcWords.has(word[0] + v + word[2]));
+  if (wrong.length < 2) fail(`Middle Sound: "${word}" has only ${wrong.length} wrong choice(s)`);
+}
+// First, Next, Last: the steps must never be shown already in the right order.
+const steps = vm.runInContext('FIRST_NEXT_LAST', ctx);
+for (let r = 0; r < 300; r++) {
+  const q = vm.runInContext('genFirstNextLast', ctx)(r);
+  if (steps.some(s => q.vis.includes(s.join(' ')))) { fail('First, Next, Last: steps shown in the right order'); break; }
+}
+
+// ---------- 4. Offline files ----------
+const sw = read('sw.js');
+try { new vm.Script(sw); } catch (e) { fail('sw.js does not load: ' + e.message); }
+const version = (sw.match(/const VERSION = `\$\{CACHE_PREFIX\}(v\d+)`/) || [])[1];
+if (!version) fail('sw.js: VERSION not found');
+const swCtx = { self: {}, importScripts: f => vm.runInNewContext(read(f), swCtx), addEventListener() {}, caches: {}, location: {} };
+swCtx.self = swCtx;
+try {
+  vm.runInNewContext(sw + '\n;self.__files = FILES;', swCtx);
+  for (const f of swCtx.__files) {
+    const p = f === './' ? 'index.html' : f.replace(/^\.\//, '');
+    if (!fs.existsSync(path.join(ROOT, p))) fail(`sw.js lists ${f}, but the file is missing (the app would not install)`);
+  }
+} catch (e) { fail('sw.js file list could not be read: ' + e.message); }
+for (const [, f] of html.matchAll(/window\.open\('([^']+)'/g)) {
+  if (!fs.existsSync(path.join(ROOT, f))) fail(`index.html opens ${f}, but the file is missing`);
+}
+
+// ---------- 5. VERSION changed since the last push ----------
+// Installed copies only fetch a new game when VERSION changes.
+try {
+  const upstream = execSync('git rev-parse --abbrev-ref --symbolic-full-name @{u}', { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
+  const changed = execSync(`git diff --name-only ${upstream} -- . ":!tools" ":!README.md"`, { cwd: ROOT }).toString().trim();
+  const before = (execSync(`git show ${upstream}:sw.js`, { cwd: ROOT }).toString().match(/\$\{CACHE_PREFIX\}(v\d+)/) || [])[1];
+  if (changed && before === version) fail(`game files changed since ${upstream}, but VERSION in sw.js is still ${version}`);
+} catch (e) { /* no upstream yet: skip */ }
+
+// ---------- Result ----------
+if (problems.length) {
+  console.error(`❌ ${problems.length} problem(s):`);
+  [...new Set(problems)].forEach(p => console.error('  - ' + p));
+  process.exit(1);
+}
+console.log(`✅ OK: ${games} quiz games, ${questions} questions checked, offline files present, VERSION ${version}.`);

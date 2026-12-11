@@ -912,13 +912,18 @@ function genSilly(i) {
 
 // ---------- English: Read, Say & Write ----------
 // 5 words per vowel; together the first and last letters use every consonant except q.
+// The picture tells the child which word is meant, even with the sound off.
 const MIDDLE_SOUNDS = [
-  'map', 'bag', 'van', 'yak', 'jam',
-  'pen', 'hen', 'web', 'leg', 'wet',
-  'sit', 'pig', 'zip', 'kit', 'fig',
-  'pot', 'dog', 'fox', 'box', 'mop',
-  'cup', 'sun', 'jug', 'rug', 'bus'
+  ['map', '🗺️'], ['van', '🚐'], ['cat', '🐱'], ['rat', '🐀'], ['tap', '🚰'],
+  ['hen', '🐔'], ['web', '🕸️'], ['gem', '💎'], ['jet', '✈️'], ['yes', '👍'],
+  ['pig', '🐷'], ['kid', '🧒'], ['zip', '🤐'], ['lip', '👄'], ['sit', '🪑'],
+  ['dog', '🐶'], ['fox', '🦊'], ['box', '📦'], ['mop', '🧹'], ['hog', '🐗'],
+  ['sun', '☀️'], ['bus', '🚌'], ['tub', '🛁'], ['mug', '☕'], ['cub', '🐻']
 ];
+// Other real words that fit the same frame (m_p → mop). They are never offered as wrong answers.
+const CVC_WORDS = new Set(['mop', 'cot', 'cut', 'rot', 'rut', 'tip', 'top', 'log', 'lag', 'lug', 'jot', 'jut',
+  'peg', 'pug', 'zap', 'dog', 'dug', 'sat', 'set', 'fix', 'fax', 'cab', 'cob', 'pad', 'sin', 'son', 'tab',
+  'mag', 'sax', 'lap', 'lop', 'gum', 'dig', 'hag', 'hug', ...MIDDLE_SOUNDS.map(([w]) => w)]);
 const STORY_CLUES = [
   ['Zak puts on his coat and gloves. Snow is falling outside.',
     'What is the weather like?', 'Cold and snowy', ['Hot and sunny', 'Warm and dry'], 'Snow is falling, so Zak needs gloves.'],
@@ -964,12 +969,13 @@ const sequenceDeck = deck(FIRST_NEXT_LAST);
 const gradeOneSentenceDeck = deck(GRADE_ONE_SENTENCES);
 
 function genMiddleSound() {
-  const [first, vowel, last] = middleSoundDeck();
+  const [word, pic] = middleSoundDeck(), [first, vowel, last] = word;
+  const wrong = ['a', 'e', 'i', 'o', 'u'].filter(v => v !== vowel && !CVC_WORDS.has(first + v + last));
   return mcQ({
     text: 'Listen. Which letter goes in the middle?',
-    vis: `<span class="bigl">${first} _ ${last}</span>`, say: first + vowel + last,
-    reveal: `<span class="hl">${vowel}</span> goes in ${first + vowel + last}!`
-  }, vowel, fromOthers(vowel, ['a', 'e', 'i', 'o', 'u']));
+    vis: `<div class="vis-lg">${pic}</div><span class="bigl md">${first} _ ${last}</span>`, say: word,
+    reveal: `<span class="hl">${vowel}</span> goes in ${word}!`
+  }, vowel, fromOthers(vowel, wrong));
 }
 
 function genStoryClue() {
@@ -981,12 +987,15 @@ function genStoryClue() {
 }
 
 function genFirstNextLast(i) {
+  // The steps are shown mixed up, so the child has to think about the order.
   const steps = sequenceDeck(), position = i % steps.length;
+  let order; do order = shuffle(steps); while (order.every((step, k) => step === steps[k]));
+  const mixed = order.join(' ');
   const question = ['What happens first?', 'What happens after the first step?', 'What happens last?'][position];
   return mcQ({
-    text: question, vis: `<div class="sent">${steps.join(' ')}</div>`,
-    say: `${steps.join(' ')} ${question}`, quiet: 1, optCls: 'sm',
-    reveal: steps[position]
+    text: question, vis: `<div class="sent">${mixed}</div>`,
+    say: `${mixed} ${question}`, quiet: 1, optCls: 'sm',
+    reveal: steps.map((step, k) => `${k + 1}. ${step}`).join('<br>')
   }, steps[position], steps.filter((_, index) => index !== position));
 }
 

@@ -1,0 +1,6 @@
+#!/bin/sh
+# Runs tools/check.js before every push. Installed with: git config core.hooksPath tools/hooks
+node "$(git rev-parse --show-toplevel)/tools/check.js" || {
+  echo "Push stopped: fix the problems above (or run git push --no-verify only if you are sure)." >&2
+  exit 1
+}

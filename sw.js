@@ -1,7 +1,7 @@
 /* Offline support for Rami's Fun Learning Planet.
    Bump VERSION whenever index.html changes so devices pick up the update. */
 const CACHE_PREFIX = 'fun-planet-';
-const VERSION = `${CACHE_PREFIX}v14`;
+const VERSION = `${CACHE_PREFIX}v15`;
 importScripts('audio/ar/recordings.js'); // sets self.AR_AUDIO
 const FILES = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png', './fonts/comic-neue-400.woff2', './fonts/comic-neue-700.woff2',
   './printables/Grade1_English_Read_Say_Write.pdf',
@@ -15,14 +15,18 @@ self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith(CACHE_PREFIX) && k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
-// Pages: network first (get updates when online), fall back to cache offline.
+// The game page: network first (get updates when online), fall back to cache offline.
+// Only a successful game page is saved as index.html; other pages opened in a tab (the PDFs) are not.
 // Everything else: cache first.
+const isGamePage = url => url.pathname.endsWith('/') || url.pathname.endsWith('/index.html');
 self.addEventListener('fetch', e => {
-  const req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
-  if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then(r => { const copy = r.clone(); caches.open(VERSION).then(c => c.put('./index.html', copy)); return r; })
-      .catch(() => caches.match('./index.html')));
+  const req = e.request, url = new URL(req.url);
+  if (req.method !== 'GET' || url.origin !== location.origin) return;
+  if (req.mode === 'navigate' && isGamePage(url)) {
+    e.respondWith(fetch(req).then(r => {
+      if (r.ok) { const copy = r.clone(); caches.open(VERSION).then(c => c.put('./index.html', copy)); }
+      return r;
+    }).catch(() => caches.match('./index.html')));
     return;
   }
   e.respondWith(caches.match(req).then(hit => hit ? part(req, hit) : fetch(req).then(r => {
