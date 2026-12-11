@@ -34,7 +34,7 @@
   /* type */
   --font:'Comic Neue','Comic Sans MS','Chalkboard SE','Segoe UI',system-ui,sans-serif;
   --font-ar:'Segoe UI','Noto Naskh Arabic','Geeza Pro',Tahoma,Arial,sans-serif;
-  --t-xs:14px;--t-sm:16px;--t-md:18px;--t-lg:22px;--t-xl:28px;--t-2xl:36px;
+  --t-xs:0.875rem;--t-sm:1rem;--t-md:1.125rem;--t-lg:1.375rem;--t-xl:1.75rem;--t-2xl:2.25rem;
   /* space (4-pt grid) */
   --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;
   /* radius */
@@ -53,6 +53,7 @@ body{margin:0;font-family:var(--font);font-size:var(--t-md);line-height:1.4;colo
 button{font-family:inherit;color:inherit}
 h1,h2,p{margin:0}
 :focus-visible{outline:3px solid var(--info);outline-offset:2px}
+html{scroll-padding-top:80px;scroll-padding-bottom:96px} /* focused items stay clear of the sticky header and the mascot */
 /* Headings and questions get focus only so screen readers announce them; they are not controls. */
 [tabindex="-1"]:focus,[tabindex="-1"]:focus-visible{outline:none}
 .sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
@@ -72,13 +73,13 @@ header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:var(
 .hbtn{flex:none;display:grid;place-items:center;width:var(--icon-btn);height:var(--icon-btn);padding:0;border-radius:var(--r-sm);background:var(--surface);font-size:22px;line-height:1}
 .hbtn.quiet{background:transparent;border-color:transparent;box-shadow:none;opacity:.7}
 .brand{flex:1;min-width:0;font-weight:700;font-size:var(--t-lg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.starbox{flex:none;display:flex;align-items:center;height:var(--icon-btn);padding:0 var(--s3);border-radius:var(--r-pill);background:var(--gold-tint);border:2px solid var(--gold);color:var(--gold-ink);font-weight:700;font-size:var(--t-md);white-space:nowrap}
+.starbox{flex:none;display:flex;align-items:center;min-height:var(--icon-btn);padding:0 var(--s3);border-radius:var(--r-pill);background:var(--gold-tint);border:2px solid var(--gold);color:var(--gold-ink);font-weight:700;font-size:var(--t-md);white-space:nowrap}
 .starbox.bump{animation:pop var(--slow)}
 #installBtn{display:none}
 
 /* ---------- screen title bar ---------- */
 .topbar{display:flex;align-items:center;gap:var(--s3);margin-bottom:var(--s3)}
-.topbar h2{font-size:var(--t-lg);line-height:1.2;min-width:0;color:var(--c,var(--ink))}
+.topbar h1{margin:0;font-size:var(--t-lg);line-height:1.2;min-width:0;color:var(--c,var(--ink))}
 .topbar .hbtn{background:var(--sunken)}
 @supports (background:color-mix(in srgb,red,blue)){.topbar .hbtn{background:color-mix(in srgb,var(--c,#888) 14%,#fff);border-color:color-mix(in srgb,var(--c,#888) 30%,#fff);box-shadow:0 var(--key) 0 color-mix(in srgb,var(--c,#888) 38%,#fff)}}
 
@@ -92,7 +93,7 @@ details.card summary{cursor:pointer;font-size:var(--t-md);padding:var(--s1) 0}
 details.card[open] summary{margin-bottom:var(--s3)}
 
 /* ---------- buttons ---------- */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);min-height:var(--btn-h);padding:var(--s2) var(--s5);border-radius:var(--r-md);background:var(--surface);font-size:20px;font-weight:700;line-height:1.2;text-align:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);min-height:var(--btn-h);padding:var(--s2) var(--s5);border-radius:var(--r-md);background:var(--surface);font-size:1.25rem;font-weight:700;line-height:1.2;text-align:center}
 .btn-primary{background:var(--ok);border-color:var(--ok);box-shadow:0 var(--key) 0 var(--ok-edge);color:#fff}
 .btn-danger{color:var(--bad);border-color:var(--bad-edge);box-shadow:0 var(--key) 0 var(--bad-edge)}
 .actions{display:flex;flex-direction:column;gap:var(--s3);max-width:340px;margin:var(--s4) auto 0}
@@ -121,11 +122,11 @@ h1.title{font-size:var(--t-xl);line-height:1.15}
 .namebtn{border:none;background:none;padding:0;font:inherit;color:var(--brand);cursor:pointer;border-bottom:2px dashed currentColor}
 .section{font-size:var(--t-md);color:var(--ink-2);margin:var(--s5) 0 var(--s3)}
 .starter{margin-top:var(--s3)}
-.starter h2{font-size:20px}
+.starter h2{font-size:1.25rem}
 .starter p{font-size:var(--t-sm);color:var(--ink-2);margin-bottom:var(--s2)}
 .starter .btn{width:100%;margin-top:var(--s2);white-space:normal}
 .worlds{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--s3)}
-.world{--c:var(--lv4);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:136px;padding:var(--s4) var(--s2);border-radius:var(--r-lg);border-color:var(--c);background:var(--c);box-shadow:0 var(--key) 0 rgba(0,0,0,.25);color:#fff;font-size:20px;font-weight:700;line-height:1.2;text-align:center}
+.world{--c:var(--lv4);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:136px;padding:var(--s4) var(--s2);border-radius:var(--r-lg);border-color:var(--c);background:var(--c);box-shadow:0 var(--key) 0 rgba(0,0,0,.25);color:#fff;font-size:1.25rem;font-weight:700;line-height:1.2;text-align:center}
 @supports (background:color-mix(in srgb,red,blue)){.world{box-shadow:0 var(--key) 0 color-mix(in srgb,var(--c) 72%,#000)}}
 .world[data-k=en]{--c:var(--en)}.world[data-k=ar]{--c:var(--ar)}.world[data-k=math]{--c:var(--math)}.world[data-k=sci]{--c:var(--sci)}.world[data-k=lv4]{--c:var(--lv4)}
 .world .ico{font-size:48px;line-height:1.1}
@@ -148,7 +149,7 @@ h1.title{font-size:var(--t-xl);line-height:1.15}
 .mode small{font-size:var(--t-xs);color:var(--ink-2);line-height:1.3}
 .mode .chev{flex:none;color:var(--ink-2);font-size:24px;line-height:1;opacity:.6}
 .mode.ar .chev{transform:scaleX(-1)}
-.mode.ar .mode-t{font-size:20px}
+.mode.ar .mode-t{font-size:1.25rem}
 .mode .radio{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--edge);background:var(--surface)}
 .mode.on{border-color:var(--ok);background:var(--ok-tint);box-shadow:0 var(--key) 0 var(--ok)}
 .mode.on .radio{border-color:var(--ok);background:radial-gradient(var(--ok) 0 45%,#fff 50%)}
@@ -159,12 +160,12 @@ h1.title{font-size:var(--t-xl);line-height:1.15}
 .prog i.ok{background:var(--ok)}.prog i.no{background:var(--bad-edge)}.prog i.cur{background:var(--gold)}
 
 /* ---------- quiz: question ---------- */
-.qtext{font-size:26px;font-weight:700;text-align:center;line-height:1.35;margin:var(--s1) 0}
+.qtext{font-size:1.625rem;font-weight:700;text-align:center;line-height:1.35;margin:var(--s1) 0}
 .qtext.eqn{font-size:52px;letter-spacing:2px}
 .op{color:var(--brand)}
 .hl{color:var(--brand);font-size:1.3em}
 .qvis{font-size:56px;text-align:center;line-height:1.25;margin:var(--s1) 0}
-.erow{font-size:30px;display:inline-block;max-width:420px;vertical-align:middle;line-height:1.2}
+.erow{font-size:1.875rem;display:inline-block;max-width:420px;vertical-align:middle;line-height:1.2}
 .erow .gap{display:inline-block;width:12px}
 .gone{opacity:.22;filter:grayscale(1)}
 .small{font-size:var(--t-md);font-weight:700;color:#8a4b00}
@@ -182,11 +183,11 @@ h1.title{font-size:var(--t-xl);line-height:1.15}
 .opts.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 .opts{grid-template-columns:repeat(2,minmax(0,1fr))}
 .opt svg{max-width:100%;height:auto}
-.opt{position:relative;min-height:76px;padding:var(--s3) var(--s2);border-radius:var(--r-md);background:var(--surface);font-size:26px;font-weight:700;line-height:1.2}
+.opt{position:relative;min-height:76px;padding:var(--s3) var(--s2);border-radius:var(--r-md);background:var(--surface);font-size:1.625rem;font-weight:700;line-height:1.2}
 .opt.big{font-size:46px}
 .opt.ar{font-size:42px;font-family:var(--font-ar)}
-.opt.sm{font-size:20px;line-height:1.25}
-.opt.arw{font-size:30px;font-family:var(--font-ar);direction:rtl}
+.opt.sm{font-size:1.25rem;line-height:1.25}
+.opt.arw{font-size:1.875rem;font-family:var(--font-ar);direction:rtl}
 .opt.right{background:var(--ok-tint);border-color:var(--ok);box-shadow:0 var(--key) 0 var(--ok);animation:pop var(--slow)}
 .opt.wrong{background:var(--sunken);border-color:var(--bad-edge);box-shadow:none;transform:translateY(var(--key));color:var(--ink-2);animation:shake var(--slow)}
 .opt.right::after,.opt.wrong::after{position:absolute;top:-10px;inset-inline-end:-6px;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;color:#fff;font:700 15px/1 var(--font)}
@@ -195,7 +196,7 @@ h1.title{font-size:var(--t-xl);line-height:1.15}
 
 /* ---------- keypad ---------- */
 .pad{display:grid;grid-template-columns:repeat(5,1fr);gap:var(--s2);max-width:520px;margin:var(--s4) auto 0}
-.pad button{min-height:54px;padding:0;border-radius:var(--r-sm);border-color:var(--info-edge);box-shadow:0 var(--key) 0 var(--info-edge);background:var(--info-tint);color:var(--info-ink);font-size:28px;font-weight:700}
+.pad button{min-height:54px;padding:0;border-radius:var(--r-sm);border-color:var(--info-edge);box-shadow:0 var(--key) 0 var(--info-edge);background:var(--info-tint);color:var(--info-ink);font-size:1.75rem;font-weight:700}
 .pad .del{grid-column:span 2;background:var(--bad-tint);border-color:var(--bad-edge);box-shadow:0 var(--key) 0 var(--bad-edge);color:var(--bad)}
 .pad .ok{grid-column:span 3;background:var(--ok);border-color:var(--ok);box-shadow:0 var(--key) 0 var(--ok-edge);color:#fff;font-size:var(--t-lg)}
 .pad.pin{grid-template-columns:repeat(3,1fr);max-width:280px}
@@ -218,7 +219,7 @@ h1.title{font-size:var(--t-xl);line-height:1.15}
 .tile.used{visibility:hidden}
 .joined{font-size:56px;font-weight:700;text-align:center;color:var(--ok);min-height:10px}
 .bigl{font-size:150px;line-height:1.1;color:var(--info)}
-.sent{display:inline-block;max-width:760px;padding:var(--s3) var(--s5);border-radius:var(--r-md);background:var(--gold-tint);font-size:32px;font-weight:700;line-height:1.35}
+.sent{display:inline-block;max-width:760px;padding:var(--s3) var(--s5);border-radius:var(--r-md);background:var(--gold-tint);font-size:2rem;font-weight:700;line-height:1.35}
 .seq{font-size:46px;letter-spacing:4px;font-weight:700;line-height:1.3}
 .blob{display:inline-block;border-radius:50%;border:3px solid var(--ink);vertical-align:middle;box-shadow:inset -6px -6px 0 #0001}
 .pv{display:flex;gap:var(--s2);justify-content:center;align-items:flex-end;flex-wrap:wrap;margin:6px 0}
@@ -228,7 +229,7 @@ h1.title{font-size:var(--t-xl);line-height:1.15}
 .ones i{width:18px;height:18px;background:var(--gold);border-radius:4px;display:block;box-shadow:inset -2px -2px 0 #0002}
 
 /* ---------- tracing ---------- */
-.tracetop{display:flex;align-items:center;justify-content:center;gap:var(--s3);flex-wrap:wrap;font-size:24px;font-weight:700;text-align:center}
+.tracetop{display:flex;align-items:center;justify-content:center;gap:var(--s3);flex-wrap:wrap;font-size:1.5rem;font-weight:700;text-align:center}
 canvas#tc{display:block;width:auto;max-width:min(100%,860px);max-height:max(220px,calc(100dvh - 370px));margin:var(--s3) auto;background:#fffdf7;border-radius:var(--r-md);box-shadow:inset 0 0 0 3px var(--gold);touch-action:none;cursor:crosshair}
 .tbtns{display:flex;gap:var(--s2);justify-content:center;align-items:center;margin-top:var(--s2)}
 .tb{min-height:var(--tap);padding:0 var(--s4);border-radius:var(--r-sm);background:var(--surface);font-size:var(--t-md);font-weight:700}
@@ -239,9 +240,9 @@ canvas#tc{display:block;width:auto;max-width:min(100%,860px);max-height:max(220p
 .tbtns.sub{margin:0 0 var(--s3)}
 .tbtns.sub .tb{min-height:var(--icon-btn);font-size:var(--t-sm);background:var(--sunken)}
 .tbtns.sub .tb.on{background:var(--violet)}
-#tmsg{min-height:32px;margin-top:var(--s2);text-align:center;font-size:20px;font-weight:700}
+#tmsg{min-height:32px;margin-top:var(--s2);text-align:center;font-size:1.25rem;font-weight:700}
 .strip{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:var(--s3)}
-.strip button{min-width:44px;height:44px;padding:0 var(--s2);border:none;border-radius:var(--r-sm);background:var(--sunken);font-size:20px;font-weight:700;cursor:pointer}
+.strip button{min-width:44px;min-height:44px;padding:0 var(--s2);border:none;border-radius:var(--r-sm);background:var(--sunken);font-size:1.25rem;font-weight:700;cursor:pointer}
 .strip button.cur{background:var(--gold);color:var(--gold-ink)}
 .strip button.done{background:var(--ok-tint);color:var(--ok-edge)}
 
@@ -259,7 +260,7 @@ canvas#tc{display:block;width:auto;max-width:min(100%,860px);max-height:max(220p
 .group{display:inline-block;margin:3px;padding:2px var(--s2);border:3px solid #c4a3e8;border-radius:var(--r-pill);white-space:nowrap}
 .rows{font-size:34px;line-height:1.1}
 .note-d{display:inline-grid;place-items:center;min-width:86px;height:46px;margin:3px;border:3px solid var(--ink);border-radius:6px;font-weight:700;font-size:var(--t-lg);line-height:1}
-.note-d small{font-size:11px;font-weight:400}
+.note-d small{font-size:0.6875rem;font-weight:400}
 .note-250{background:#a8dcf7}.note-500{background:#f6c97d}.note-1000{background:#cdb0ef}.note-5000{background:#9fdcaa}
 .nothing{font-size:var(--t-lg)}
 
@@ -275,14 +276,14 @@ canvas#tc{display:block;width:auto;max-width:min(100%,860px);max-height:max(220p
 .arena-msg{grid-area:msg;min-height:26px;margin-top:var(--s1);font-size:var(--t-md);font-weight:700;text-align:center}
 
 /* ---------- speed race ---------- */
-.race{display:flex;justify-content:center;gap:var(--s2);flex-wrap:wrap;margin-bottom:var(--s3);font-size:20px;font-weight:700}
+.race{display:flex;justify-content:center;gap:var(--s2);flex-wrap:wrap;margin-bottom:var(--s3);font-size:1.25rem;font-weight:700}
 .race span{flex:1;max-width:160px;padding:var(--s2) var(--s3);border:1px solid var(--line);border-radius:var(--r-pill);background:var(--surface);text-align:center;white-space:nowrap}
 .countdown{font-size:140px;font-weight:700;line-height:1.2;color:var(--brand)}
 
 /* ---------- results / celebration ---------- */
 .trophy{font-size:96px;line-height:1.15;animation:dance .6s 3}
 .score{font-size:var(--t-2xl);font-weight:700;line-height:1.2}
-.score-stars{font-size:26px;letter-spacing:2px;margin:var(--s1) 0 var(--s3)}
+.score-stars{font-size:1.625rem;letter-spacing:2px;margin:var(--s1) 0 var(--s3)}
 .emoji-xl{font-size:80px;line-height:1.2}
 .record{color:var(--brand)}
 
@@ -342,18 +343,20 @@ canvas#tc{display:block;width:auto;max-width:min(100%,860px);max-height:max(220p
 @keyframes fade{from{opacity:0}}
 @keyframes rise{from{opacity:0;transform:translateY(16px) scale(.97)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+/* Calm mode (Parent Zone): the same, for children who find movement distracting. */
+.calm *,.calm *::before,.calm *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 
 /* ---------- responsive ---------- */
-@media (max-width:359px){:root{--icon-btn:40px}header{gap:6px}.opt{font-size:22px}}
+@media (max-width:359px){:root{--icon-btn:40px}header{gap:6px}.opt{font-size:1.375rem}}
 @media (max-width:519px){.brand{visibility:hidden}}
 @media (max-width:600px){
-  .sent{font-size:24px}.seq{font-size:34px}.opt.sm{font-size:17px}.opt.arw{font-size:24px}
-  .qtext{font-size:22px}.qtext.eqn{font-size:40px}.qvis{font-size:48px}.erow{font-size:26px}
-  .opt{font-size:22px}.opt.big{font-size:38px}.opt.ar{font-size:38px}
-  .slot,.lbox{width:54px;height:62px;font-size:34px}.tile{width:58px;height:58px;font-size:32px}
+  .sent{font-size:1.5rem}.seq{font-size:34px}.opt.sm{font-size:1.0625rem}.opt.arw{font-size:1.5rem}
+  .qtext{font-size:1.375rem}.qtext.eqn{font-size:40px}.qvis{font-size:48px}.erow{font-size:1.625rem}
+  .opt{font-size:1.375rem}.opt.big{font-size:38px}.opt.ar{font-size:38px}
+  .slot,.lbox{width:54px;height:62px;font-size:34px}.tile{width:58px;height:58px;font-size:2rem}
   #mascot{font-size:44px}#bubble{left:calc(max(var(--s3),env(safe-area-inset-left)) + 52px)}.bigl{font-size:120px}
 }
-@media (max-height:700px) and (max-width:600px){.qvis{font-size:38px;margin:0}.erow{font-size:22px}.pad{margin-top:var(--s3)}.pad button{min-height:48px}.hintb{margin:var(--s1) 0}.topbar{margin-bottom:var(--s2)}.opt{min-height:64px}}
+@media (max-height:700px) and (max-width:600px){.qvis{font-size:38px;margin:0}.erow{font-size:1.375rem}.pad{margin-top:var(--s3)}.pad button{min-height:48px}.hintb{margin:var(--s1) 0}.topbar{margin-bottom:var(--s2)}.opt{min-height:64px}}
 @media (min-width:640px){
   .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
   main{padding-top:var(--s5)}
@@ -379,12 +382,12 @@ canvas#tc{display:block;width:auto;max-width:min(100%,860px);max-height:max(220p
   #mascot{font-size:44px}#bubble{left:calc(56px + env(safe-area-inset-left))}
   .topbar{margin-bottom:var(--s2)}.prog{margin-bottom:var(--s2)}
   .card{padding:var(--s3) var(--s4)}
-  .qtext{font-size:22px}.qtext.eqn{font-size:38px}.qvis{font-size:40px;margin:0}.erow{font-size:24px}
+  .qtext{font-size:1.375rem}.qtext.eqn{font-size:38px}.qvis{font-size:40px;margin:0}.erow{font-size:1.5rem}
   .opts{margin-top:var(--s3)}.opts:has(> :nth-child(4):last-child){grid-template-columns:repeat(4,minmax(0,1fr))}
   .opt{min-height:60px}.pad button{min-height:46px}
   .card:has(> canvas#tc){display:grid;grid-template-columns:minmax(0,1fr) 220px;grid-template-rows:auto auto auto 1fr;column-gap:var(--s4);padding-top:var(--s2)}
   .card:has(> canvas#tc) > *{grid-column:1/-1}
-  .card:has(> canvas#tc) > .tracetop{grid-row:1;font-size:20px}
+  .card:has(> canvas#tc) > .tracetop{grid-row:1;font-size:1.25rem}
   .card:has(> canvas#tc) > canvas#tc{grid-column:1;grid-row:2/span 3;width:auto;max-width:100%;max-height:calc(100dvh - 160px);margin:var(--s1) auto 0}
   .card:has(> canvas#tc) > .tbtns.sub{grid-column:2;grid-row:2;margin:var(--s1) 0 0}
   .card:has(> canvas#tc) > .tbtns:not(.sub){grid-column:2;grid-row:3;margin:var(--s3) 0 0}
@@ -430,14 +433,18 @@ const DEFAULTS = () => ({ name: 'Rami', stars: 0, stickers: [], best: {}, sound:
 const S = Object.assign(DEFAULTS(), loadSave());
 const save = () => { try { localStorage.setItem(SAVE, JSON.stringify(S)); saveFailed = false; } catch (e) { saveFailed = true; } };
 let SCREEN = 0, BACK = () => home(), keyHandler = null, streak = 0;
+// Page title for the current screen, so screen readers and the app switcher say where you are.
+const APP_TITLE = 'Fun Planet';
+const screenTitle = h => { const t = h.textContent.replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu, '').replace(/\s+/g, ' ').trim(); return t ? `${t} – ${APP_TITLE}` : APP_TITLE; };
 function go() {
+  document.title = APP_TITLE;
   SCREEN++; keyHandler = null; hush(); window.scrollTo(0, 0); document.body.classList.remove('grown');
   // After the new screen is drawn, move focus to its heading so screen readers announce it
   // (unless a dialog opened or the screen already focused something, like a quiz question).
   requestAnimationFrame(() => {
-    const a = document.activeElement;
-    if ($('#modal') || (a && a !== document.body && a.isConnected && main.contains(a))) return;
-    const h = main.querySelector('h1, h2'); if (!h) return;
+    const a = document.activeElement, h = main.querySelector('h1, h2');
+    if (h && !document.title.includes(' · question ')) document.title = screenTitle(h);
+    if (!h || $('#modal') || (a && a !== document.body && a.isConnected && main.contains(a))) return;
     h.tabIndex = -1; h.focus({ preventScroll: true });
   });
 }
@@ -520,7 +527,7 @@ const FX_STEP_MS = 1000 / 60, FX_MAX_PARTICLES = 180;
 function sizeFx() { fx.width = innerWidth; fx.height = innerHeight; }
 addEventListener('resize', sizeFx); sizeFx();
 function burst(n = 60, emojis = null, x = innerWidth / 2, y = innerHeight / 2.5) {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (S.calm || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const started = performance.now();
   for (let i = 0; i < n; i++) {
     const a = Math.random() * Math.PI * 2, sp = 3 + Math.random() * 10;
@@ -593,7 +600,7 @@ addEventListener('storage', e => {
   const fresh = loadSave();
   Object.keys(S).forEach(k => delete S[k]);
   Object.assign(S, DEFAULTS(), fresh);
-  header();
+  header(); applyCalm();
 });
 function header() {
   $('#brand').innerHTML = `🪐 <span>${S.name}'s Fun Planet</span>`;
@@ -601,15 +608,19 @@ function header() {
   $('#sndBtn').textContent = S.sound ? '🔊' : '🔇';
 }
 function nameDialog(after) {
-  modal(`<h2>What is your name? 😊</h2><input class="field" id="nameIn" maxlength="14" autocomplete="off" autocapitalize="words" aria-label="Your name"><div class="actions row"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-primary" id="nameOk">Save</button></div>`);
+  modal(`<h2>What is your name? 😊</h2><input class="field" id="nameIn" maxlength="14" autocomplete="off" autocapitalize="words" aria-label="Your name" aria-describedby="nameErr"><p class="pin-err" id="nameErr" role="alert"></p><div class="actions row"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-primary" id="nameOk">Save</button></div>`);
   const inp = $('#nameIn'); inp.value = S.name; inp.focus(); inp.select();
-  const ok = () => { const n = inp.value.replace(/[<>&"]/g, '').trim(); closeModal(); if (n) { S.name = n.slice(0, 14); save(); header(); after && after(); } };
+  const ok = () => {
+    const n = inp.value.replace(/[<>&"]/g, '').trim();
+    if (!n) { $('#nameErr').textContent = 'Please type a name.'; inp.setAttribute('aria-invalid', 'true'); inp.focus(); return; }
+    closeModal(); S.name = n.slice(0, 14); save(); header(); after && after();
+  };
   $('#nameOk').onclick = ok; inp.onkeydown = e => { if (e.key === 'Enter') ok(); };
 }
 // Sticker goal: progress towards the next sticker (a link on Home, a plain panel in the book).
 function goal(link) {
   const have = S.stars % PER, left = PER - have, all = S.stickers.length >= STICKERS.length, tag = link ? 'button' : 'div';
-  return `<${tag} class="goal" ${link ? 'onclick="stickerBook()"' : ''}><span class="goal-ico">📒</span><span class="goal-body"><span>${all ? 'All stickers collected! 🏆' : `⭐ ${left} more star${left > 1 ? 's' : ''} to win a new sticker`}</span><span class="bar"><i style="width:${all ? 100 : have / PER * 100}%"></i></span></span><span class="goal-n">${S.stickers.length} / ${STICKERS.length}</span></${tag}>`;
+  return `<${tag} class="goal" ${link ? 'onclick="stickerBook()"' : ''}><span class="goal-ico" aria-hidden="true">📒</span><span class="goal-body"><span>${all ? 'All stickers collected! 🏆' : `⭐ ${left} more star${left > 1 ? 's' : ''} to win a new sticker`}</span><span class="bar"><i style="width:${all ? 100 : have / PER * 100}%"></i></span></span><span class="goal-n">${S.stickers.length} / ${STICKERS.length}</span></${tag}>`;
 }
 function addStars(n) {
   if (n <= 0) return;
@@ -1538,7 +1549,7 @@ function progressView() {
       <span class="bar acc" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${wq ? Math.round(wok / wq * 100) : 0}" aria-label="${w.title}: ${wq ? pct(wok, wq) + ' right first time' : 'not played yet'}">${wq ? `<i style="width:${wok / wq * 100}%"></i>` : ''}</span>${k === 'lv4' && wq ? subjectSplit(rs) : ''}</div>`;
   }).join('');
   const weak = rows.filter(r => r.ok / r.q < .7).sort((a, b) => a.ok / a.q - b.ok / b.q).slice(0, 3);
-  const practice = weak.length ? `<div class="modes">${weak.map((r, j) => `<button class="mode ${r.k === 'ar' ? 'ar' : ''}" data-w="${j}" style="--c:${WORLDS[r.k].col}"><span class="ico">${r.m.ico}</span><span class="mode-txt"><span class="mode-t">${r.m.t}</span><small dir="ltr">${pct(r.ok, r.q)} right · last time ${r.lastOk} of ${r.lastQ} · played ${r.n}×</small></span><span class="chev" aria-hidden="true">›</span></button>`).join('')}</div>`
+  const practice = weak.length ? `<div class="modes">${weak.map((r, j) => `<button class="mode ${r.k === 'ar' ? 'ar' : ''}" data-w="${j}" style="--c:${WORLDS[r.k].col}"><span class="ico" aria-hidden="true">${r.m.ico}</span><span class="mode-txt"><span class="mode-t">${r.m.t}</span><small dir="ltr">${pct(r.ok, r.q)} right · last time ${r.lastOk} of ${r.lastQ} · played ${r.n}×</small></span><span class="chev" aria-hidden="true">›</span></button>`).join('')}</div>`
     : '<p class="empty">🎉 Nothing below 70% — every game played so far is going well.</p>';
   pzWeak = weak;
   return tiles + `<div class="card"><h2>Right first time, by subject</h2><div class="meters">${bySubject}</div></div>
@@ -1549,9 +1560,12 @@ function settingsView() {
   return `<div class="card">
     <h2>🧒 Child's name</h2><div class="setting"><b>${S.name}</b><button class="btn" id="rename">✏️ Change</button></div>
     <h2>💡 How can ${S.name} get a hint?</h2>
-    <div class="modes" role="radiogroup">${HINT_MODES.map(([k, t, s]) => `<button class="mode ${hintMode() === k ? 'on' : ''}" data-k="${k}" role="radio" aria-checked="${hintMode() === k}"><span class="mode-txt"><span class="mode-t">${t}</span><small>${s}</small></span><span class="radio" aria-hidden="true"></span></button>`).join('')}</div>
+    <div class="modes" role="radiogroup" aria-label="How hints work">${HINT_MODES.map(([k, t, s]) => `<button class="mode ${hintMode() === k ? 'on' : ''}" data-k="${k}" role="radio" aria-checked="${hintMode() === k}"><span class="mode-txt"><span class="mode-t">${t}</span><small>${s}</small></span><span class="radio" aria-hidden="true"></span></button>`).join('')}</div>
     <h2>⏭️ After each answer</h2>
     <div class="modes" role="radiogroup" aria-label="After each answer">${[[false, '✋ Wait for Next ▶', 'Time to read the answer (recommended)'], [true, '⏩ Move on by itself', 'After 2–3 seconds']].map(([v, t, sub]) => `<button class="mode ${!!S.autoNext === v ? 'on' : ''}" data-auto="${v}" role="radio" aria-checked="${!!S.autoNext === v}"><span class="mode-txt"><span class="mode-t">${t}</span><small>${sub}</small></span><span class="radio" aria-hidden="true"></span></button>`).join('')}</div>
+    ${[['calm', '🧘 Calm mode', [[false, '✨ Lively', 'Bouncing, confetti and animations'], [true, '🧘 Calm', 'No moving pictures or confetti']]],
+       ['autoSay', '🔊 Read questions aloud', [[true, '🔊 Automatically', 'Each question is read out (recommended)'], [false, '👆 Only when 🔊 is tapped', 'Useful with a screen reader']]]]
+      .map(([key, title, choices]) => `<h2>${title}</h2><div class="modes" role="radiogroup" aria-label="${title.replace(/^\S+ /, '')}">${choices.map(([v, t, sub]) => { const on = key === 'autoSay' ? (S.autoSay !== false) === v : !!S[key] === v; return `<button class="mode ${on ? 'on' : ''}" data-set="${key}" data-v="${v}" role="radio" aria-checked="${on}"><span class="mode-txt"><span class="mode-t">${t}</span><small>${sub}</small></span><span class="radio" aria-hidden="true"></span></button>`; }).join('')}</div>`).join('')}
     <h2>🔑 Parent PIN</h2>
     <p>${S.pin ? 'A PIN is set 🔐. You need it to open this zone and to approve hints.' : 'No PIN yet. Until you set one, a grown-up maths question (like 14 × 7) is used instead.'}</p>
     <div class="actions start"><button class="btn btn-primary" id="setpin">${S.pin ? '🔁 Change PIN' : '🔑 Set a PIN'}</button>${S.pin ? '<button class="btn btn-danger" id="rmpin">🗑️ Remove PIN</button>' : ''}</div>
@@ -1571,6 +1585,7 @@ function parentPanel(focusTab) {
   main.querySelectorAll('.tab').forEach(b => b.onclick = () => show(b.dataset.tab, true));
   if (pzTab === 'settings') {
     main.querySelectorAll('.mode[data-k]').forEach(b => b.onclick = () => { S.hintMode = b.dataset.k; save(); sfx.pop(); parentPanel(); });
+    main.querySelectorAll('.mode[data-set]').forEach(b => b.onclick = () => { S[b.dataset.set] = b.dataset.v === 'true'; save(); applyCalm(); sfx.pop(); parentPanel(); });
     main.querySelectorAll('.mode[data-auto]').forEach(b => b.onclick = () => { S.autoNext = b.dataset.auto === 'true'; save(); sfx.pop(); parentPanel(); });
     $('#setpin').onclick = newPin;
     $('#rename').onclick = () => nameDialog(parentPanel);
@@ -1609,7 +1624,7 @@ function renderQuestion(q, el, done, opt = {}) {
     <div id="ansArea"></div><div id="reveal" class="reveal" aria-live="polite"></div><div id="nextArea" class="center"></div>`;
   // Screen readers start at the new question; keyboard users keep their place in the game.
   el.querySelector('.qtext').focus({ preventScroll: true });
-  if (q.say && !fast) { if (!q.quiet) later(() => speak(q.say, q.lang), 150); el.querySelector('#sayb').onclick = () => speak(q.say, q.lang); }
+  if (q.say && !fast) { if (!q.quiet && S.autoSay !== false) later(() => speak(q.say, q.lang), 150); el.querySelector('#sayb').onclick = () => speak(q.say, q.lang); }
   if (q.hint && !fast && hintMode() !== 'off') el.querySelector('#hintb').onclick = e => askHint(tries, () => {
     if (tok !== SCREEN) return; const hb = el.querySelector('#hintbox'); hb.innerHTML = q.hint; hb.hidden = false; const sc = hb.querySelector('.nline-scroll'); if (sc) sc.scrollLeft = sc.scrollWidth * +sc.dataset.at - sc.clientWidth / 2; e.target.remove(); sfx.pop(); S.hintsUsed = (S.hintsUsed || 0) + 1; save(); });
   const area = el.querySelector('#ansArea'), rev = el.querySelector('#reveal');
@@ -1705,7 +1720,7 @@ function renderQuestion(q, el, done, opt = {}) {
 
 /* ===================== quiz runner ===================== */
 // Arabic game titles are marked as Arabic for screen readers (the layout stays as it is).
-const topbar = (title, col) => `<div class="topbar" style="--c:${col}"><button class="hbtn" onclick="BACK()" aria-label="Back">⬅️</button><h2${/[\u0600-\u06FF]/.test(title) && !/class="[^"]*\bar\b/.test(title) ? ' lang="ar"' : ''}>${title}</h2></div>`;
+const topbar = (title, col) => `<div class="topbar" style="--c:${col}"><button class="hbtn" onclick="BACK()" aria-label="Back">⬅️</button><h1${/[\u0600-\u06FF]/.test(title) && !/class="[^"]*\bar\b/.test(title) ? ' lang="ar"' : ''}>${title}</h1></div>`;
 const qKey = q => [q.text, q.vis, q.say, q.numAns, (q.opts || [])[q.answer]].join('|');
 const PRACTICE = {
   arFirst: {
@@ -1743,6 +1758,7 @@ function runQuiz(cfg) {
   const gen = i => { let q, tries = 0; do { q = rawGen(i); } while (asked.has(qKey(q)) && ++tries < 25); asked.add(qKey(q)); return q; };
   function next() {
     if (i >= rounds) return results();
+    document.title = `${cfg.title.replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu, '').trim()} · question ${i + 1} of ${rounds} – ${APP_TITLE}`;
     main.innerHTML = `${topbar(cfg.title, cfg.col)}<div class="prog" role="img" aria-label="Question ${i + 1} of ${rounds}">${range(0, rounds - 1).map(k => `<i class="${res[k] === true ? 'ok' : res[k] === false ? 'no' : k === i ? 'cur' : ''}"></i>`).join('')}</div><div class="card" id="qc"></div>`;
     renderQuestion(gen(i), $('#qc'), ok => { res[i] = ok; if (ok) { score++; addStars(1); } i++; next(); });
   }
@@ -1814,7 +1830,7 @@ function traceScreen(cfg) {
     $('#tl').innerHTML = `<span class="${it.lang === 'ar' ? 'ar' : ''}">${it.label}</span>`;
     cv.setAttribute('aria-label', `Tracing area: draw ${$('#tl').textContent.trim()} with your finger`);
     msg.textContent = ''; $('#nxt').classList.remove('glow');
-    layout(); redraw(); strip(); speak(it.say, it.lang === 'ar' ? 'ar' : 'en');
+    layout(); redraw(); strip(); if (S.autoSay !== false) speak(it.say, it.lang === 'ar' ? 'ar' : 'en');
     if (ghost) { msg.textContent = '👀 Look carefully… it will vanish in 3 seconds!'; ghostT = setTimeout(() => { if (tok !== SCREEN) return; hidden = true; redraw(); msg.textContent = '👻 Poof! Now write it from memory!'; sfx.boing(); }, 3000); }
   }
   function strip() {
@@ -1958,7 +1974,7 @@ const WORLDS = {
     enPractice('📖', 'Story Clues', 'Read and find a clue', genStoryClue),
     enPractice('🌱', 'First, Next, Last', 'Read or listen to the steps', genFirstNextLast),
     enPractice('🔎', 'Sentence Check', 'Capitals and full stops', genSentenceCheck, PRACTICE.enLittleStory),
-    { ico: '🖨️', t: 'Read, Say & Write', s: 'Grade 1 printable workbook (PDF, 7 pages)', run: () => {
+    { ico: '🖨️', t: 'Read, Say & Write', s: 'Grade 1 printable workbook (PDF, 7 pages, opens in a new tab)', run: () => {
       window.open('printables/Grade1_English_Read_Say_Write.pdf', '_blank', 'noopener');
     } }
   ] },
@@ -2012,7 +2028,7 @@ WORLDS.lv4 = { title: 'Level 4', ico: '🚀', col: 'var(--lv4)', sub: 'Rocket Le
   L4('🧦', 'Odd, Even & Skip', 'Math • count by 2s 5s 10s', genOddEven),
   L4('🧊', 'Solid, Liquid, Gas', 'Science • matter', genMatter), L4('🦊', 'Food Chains', 'Science • who eats whom', genChain), L4('🐃', 'Animal Homes', 'Science • habitats + Iraqi Marshes', genHabitat),
   L4('❤️', 'Body Boss', 'Science • brain, heart, lungs…', genBody2), L4('🌍', 'Earth Hero', 'Science • light, forces, recycling', genEarthHero),
-  { ico: '🖨️', t: 'Printable book', s: 'Rocket Learner Level 4 (PDF, 43 pages)', run: () => { window.open('printables/Rocket_Learner_Level4.pdf', '_blank'); } }
+  { ico: '🖨️', t: 'Printable book', s: 'Rocket Learner Level 4 (PDF, 43 pages, opens in a new tab)', run: () => { window.open('printables/Rocket_Learner_Level4.pdf', '_blank'); } }
 ] };
 function home() {
   go(); BACK = home; header();
@@ -2026,13 +2042,13 @@ function home() {
   </section>
   <h2 class="section">Explore all games · <bdi lang="ar">استكشف كل الألعاب</bdi></h2>
   <div class="worlds">
-    ${Object.entries(WORLDS).map(([k, w]) => `<button class="world" data-k="${k}" onclick="worldMenu('${k}')"><span class="ico">${w.ico}</span><span class="wtxt ${k === 'ar' ? 'ar' : ''}">${w.title}<small>${w.sub}</small></span></button>`).join('')}
+    ${Object.entries(WORLDS).map(([k, w]) => `<button class="world" data-k="${k}" onclick="worldMenu('${k}')"><span class="ico" aria-hidden="true">${w.ico}</span><span class="wtxt ${k === 'ar' ? 'ar' : ''}">${w.title}<small>${w.sub}</small></span></button>`).join('')}
   </div>
   <h2 class="section">More fun</h2>
   <div class="extras">
-    <button class="extra" onclick="boss()"><span class="ico">👾</span><span>Monster Battle<small>Mixed challenge — beat the monster!</small></span></button>
-    <button class="extra" onclick="surprise()"><span class="ico">🎲</span><span>Surprise Me!<small>A random game — what will it be?</small></span></button>
-    <button class="extra" onclick="$('#mascot').click()"><span class="ico">😂</span><span>Tell me a joke!<small>Momo the monkey is funny</small></span></button>
+    <button class="extra" onclick="boss()"><span class="ico" aria-hidden="true">👾</span><span>Monster Battle<small>Mixed challenge — beat the monster!</small></span></button>
+    <button class="extra" onclick="surprise()"><span class="ico" aria-hidden="true">🎲</span><span>Surprise Me!<small>A random game — what will it be?</small></span></button>
+    <button class="extra" onclick="$('#mascot').click()"><span class="ico" aria-hidden="true">😂</span><span>Tell me a joke!<small>Momo the monkey is funny</small></span></button>
   </div>`;
   $('#nameBtn').onclick = () => nameDialog(home);
   $('#start-practice').onclick = () => { sfx.pop(); play('ar', ARABIC_FIRST, home); };
@@ -2044,7 +2060,7 @@ function surprise() {
 }
 function worldMenu(k) {
   go(); const w = WORLDS[k]; BACK = home; const back = () => worldMenu(k);
-  main.innerHTML = `${topbar(`${w.ico} <span class="${k === 'ar' ? 'ar' : ''}">${w.title}</span>`, w.col)}<div class="modes" style="--c:${w.col}">${w.modes.map((m, j) => `<button class="mode ${k === 'ar' ? 'ar' : ''}" data-j="${j}"><span class="ico">${m.ico}</span><span class="mode-txt"><span class="mode-t">${m.t}</span><small>${m.s}</small>${m.nw || m.tag ? `<span class="tags">${m.nw ? '<span class="tag nw">NEW</span>' : ''}${m.tag ? '<span class="tag">TRICKY</span>' : ''}</span>` : ''}</span><span class="chev" aria-hidden="true">›</span></button>`).join('')}</div>
+  main.innerHTML = `${topbar(`${w.ico} <span class="${k === 'ar' ? 'ar' : ''}">${w.title}</span>`, w.col)}<div class="modes" style="--c:${w.col}">${w.modes.map((m, j) => `<button class="mode ${k === 'ar' ? 'ar' : ''}" data-j="${j}"><span class="ico" aria-hidden="true">${m.ico}</span><span class="mode-txt"><span class="mode-t">${m.t}</span><small>${m.s}</small>${m.nw || m.tag ? `<span class="tags">${m.nw ? '<span class="tag nw">NEW</span>' : ''}${m.tag ? '<span class="tag">TRICKY</span>' : ''}</span>` : ''}</span><span class="chev" aria-hidden="true">›</span></button>`).join('')}</div>
   ${k === 'ar' && !hasArVoice() ? '<div class="note">🔊 To hear Arabic words, this device needs an Arabic voice. A grown-up can add one in the device\'s language or speech settings.<div lang="ar" dir="rtl">🔊 لسماع الكلمات العربية، يحتاج هذا الجهاز إلى صوت عربي. يمكن لأحد الكبار إضافته من إعدادات اللغة أو النطق في الجهاز.</div></div>' : ''}`;
   main.querySelectorAll('.mode').forEach(b => b.onclick = () => { sfx.pop(); play(k, w.modes[+b.dataset.j], back); });
   say(pick(['Pick a game! 🎮', 'Ooh, this is my favourite! 🤩', 'Let\'s gooo! 🚀']));
@@ -2055,7 +2071,8 @@ function stickerBook() {
   <div class="stickers">${STICKERS.map((s, k) => k < S.stickers.length ? `<div class="stk" data-s="${s}">${s}</div>` : '<div class="stk lock">🔒</div>').join('')}</div>`;
   main.querySelectorAll('.stk[data-s]').forEach(d => d.onclick = e => { sfx.boing(); burst(25, [d.dataset.s], e.clientX, e.clientY); });
 }
-header(); home();
+const applyCalm = () => document.body.classList.toggle('calm', !!S.calm);
+applyCalm(); header(); home();
 
 /* ===================== PWA: offline + install ===================== */
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {

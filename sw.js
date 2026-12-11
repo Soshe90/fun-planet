@@ -1,7 +1,7 @@
 /* Offline support for Rami's Fun Learning Planet.
    Bump VERSION whenever index.html changes so devices pick up the update. */
 const CACHE_PREFIX = 'fun-planet-';
-const VERSION = `${CACHE_PREFIX}v17`;
+const VERSION = `${CACHE_PREFIX}v18`;
 const NETWORK_WAIT_MS = 3000; // on a slow connection, use the saved game after this long
 importScripts('audio/ar/recordings.js'); // sets self.AR_AUDIO
 const FILES = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png', './fonts/comic-neue-400.woff2', './fonts/comic-neue-700.woff2',
