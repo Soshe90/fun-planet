@@ -82,6 +82,28 @@ for (let r = 0; r < 300; r++) {
   if (steps.some(s => q.vis.includes(s.join(' ')))) { fail('First, Next, Last: steps shown in the right order'); break; }
 }
 
+// ---------- 3b. Saved results stay linked to their game ----------
+// Results are saved under "world|id" (the title unless the game sets `id`). tools/game-ids.json lists the
+// ids that devices may already have results for. An id that disappears means a game was renamed or removed.
+// After an intended change, run:  node tools/check.js --accept-ids   (then commit tools/game-ids.json)
+const ID_FILE = path.join(ROOT, 'tools', 'game-ids.json');
+const modeId = vm.runInContext('modeId', ctx);
+const ids = Object.entries(ctx.__worlds).flatMap(([world, w]) => w.modes.map(m => `${world}|${modeId(m)}`));
+ids.filter((id, k) => ids.indexOf(id) !== k).forEach(id => fail(`two games share the results id "${id}"`));
+if (process.argv.includes('--accept-ids')) {
+  fs.writeFileSync(ID_FILE, JSON.stringify([...new Set(ids)].sort(), null, 1) + '\n');
+  console.log(`Saved ${new Set(ids).size} game ids to tools/game-ids.json — commit it.`);
+} else if (!fs.existsSync(ID_FILE)) {
+  fail('tools/game-ids.json is missing: run node tools/check.js --accept-ids');
+} else {
+  const known = JSON.parse(fs.readFileSync(ID_FILE, 'utf8'));
+  known.filter(id => !ids.includes(id)).forEach(id => fail(
+    `results id "${id}" no longer matches a game. If you renamed it, add  id: '${id.split('|').slice(1).join('|')}'  to the game ` +
+    `so its past results stay linked. If you removed it on purpose, run --accept-ids.`));
+  const added = ids.filter(id => !known.includes(id));
+  if (added.length) console.log(`ℹ️ New games not yet in tools/game-ids.json (run --accept-ids): ${added.join(', ')}`);
+}
+
 // ---------- 4. Offline files ----------
 const sw = read('sw.js');
 try { new vm.Script(sw); } catch (e) { fail('sw.js does not load: ' + e.message); }

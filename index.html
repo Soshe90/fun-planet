@@ -418,7 +418,8 @@ const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 const SAVE = 'ramiFunPlanet_v1';
 let saveFailed = false;
 const loadSave = () => { try { const d = JSON.parse(localStorage.getItem(SAVE) || '{}'); return d && typeof d === 'object' ? d : {}; } catch (e) { saveFailed = true; return {}; } };
-const S = Object.assign({ name: 'Rami', stars: 0, stickers: [], best: {}, sound: true }, loadSave());
+const DEFAULTS = () => ({ name: 'Rami', stars: 0, stickers: [], best: {}, sound: true });
+const S = Object.assign(DEFAULTS(), loadSave());
 const save = () => { try { localStorage.setItem(SAVE, JSON.stringify(S)); saveFailed = false; } catch (e) { saveFailed = true; } };
 let SCREEN = 0, BACK = () => home(), keyHandler = null, streak = 0;
 function go() { SCREEN++; keyHandler = null; hush(); window.scrollTo(0, 0); document.body.classList.remove('grown'); }
@@ -568,6 +569,14 @@ $('#mascot').onclick = () => { const j = pick(JOKES); say(j, true); speak(j.repl
 /* ===================== stars & stickers ===================== */
 const STICKERS = ['🦄', '🐉', '🦖', '🚀', '🦁', '🐼', '🐙', '🦋', '🏎️', '🧸', '🐬', '🦕', '🛸', '🐯', '🦜', '🌈', '🏆', '👑', '🎸', '🐳', '🦊', '🐧', '⚡', '🍕', '🤖', '🦒', '🐢', '🎈', '🌋', '🪐'];
 const PER = 10;
+// Another tab or window saved progress: take it over, so this tab doesn't overwrite it with older data.
+addEventListener('storage', e => {
+  if (e.key !== SAVE && e.key !== null) return;
+  const fresh = loadSave();
+  Object.keys(S).forEach(k => delete S[k]);
+  Object.assign(S, DEFAULTS(), fresh);
+  header();
+});
 function header() {
   $('#brand').innerHTML = `🪐 <span>${S.name}'s Fun Planet</span>`;
   $('#starbox').textContent = '⭐ ' + S.stars;
@@ -1455,7 +1464,10 @@ function newPin() {
 }
 /* Progress tracking: which game is running, and a tally per game saved with the rest of the progress. */
 let PLAYING = null, pzTab = 'progress', pzWeak = [];
-function play(k, m, back) { PLAYING = { k, t: m.t }; m.run(back); }
+// Results are saved under this id. It is the game's title unless the game sets `id`:
+// when renaming a game, keep its old title as `id` so past results stay linked (tools/check.js warns if you forget).
+const modeId = m => m.id || m.t;
+function play(k, m, back) { PLAYING = { k, t: modeId(m) }; m.run(back); }
 function recordRound(score, rounds) {
   if (!PLAYING) return;
   const all = S.stats || (S.stats = {}), id = PLAYING.k + '|' + PLAYING.t, st = all[id] || (all[id] = { n: 0, ok: 0, q: 0 });
@@ -1478,7 +1490,7 @@ function clearResults() {
 function progressView() {
   // One row per game that still exists and has at least one finished round.
   const rows = Object.entries(S.stats || {}).map(([id, st]) => {
-    const cut = id.indexOf('|'), k = id.slice(0, cut), t = id.slice(cut + 1), m = WORLDS[k] && WORLDS[k].modes.find(m => m.t === t);
+    const cut = id.indexOf('|'), k = id.slice(0, cut), t = id.slice(cut + 1), m = WORLDS[k] && WORLDS[k].modes.find(m => modeId(m) === t);
     return m && st.q > 0 ? { k, m, ...st } : null;
   }).filter(Boolean);
   const sum = f => rows.reduce((a, r) => a + f(r), 0), n = sum(r => r.n), ok = sum(r => r.ok), q = sum(r => r.q);
@@ -1524,6 +1536,7 @@ function parentPanel(focusTab) {
     ${saveFailed ? '<p class="notice" role="alert">⚠️ Progress can\'t be saved on this device right now — the browser\'s storage is blocked or full. Stars and results will be lost when the game closes. Leaving private browsing or freeing up space usually fixes this.</p>' : ''}
     <div class="tabs" role="tablist" aria-label="Parent Zone">${tabs.map(([k, t]) => `<button class="tab ${pzTab === k ? 'on' : ''}" role="tab" id="tab-${k}" aria-selected="${pzTab === k}" aria-controls="pz-panel" tabindex="${pzTab === k ? 0 : -1}" data-tab="${k}">${t}</button>`).join('')}</div>
     <div id="pz-panel" role="tabpanel" aria-labelledby="tab-${pzTab}">${pzTab === 'settings' ? settingsView() : progressView()}</div>
+    <p class="notice" id="storeNote" hidden></p>
     <p class="note">Everything is saved only on this device.${navigator.onLine === false ? ' 📴 You are offline — the game works without internet.' : ''}</p>`;
   const show = (k, focus) => { pzTab = k; parentPanel(focus); };
   main.querySelectorAll('.tab').forEach(b => b.onclick = () => show(b.dataset.tab, true));
@@ -1536,8 +1549,23 @@ function parentPanel(focusTab) {
   } else main.querySelectorAll('.mode[data-w]').forEach(b => b.onclick = () => { const r = pzWeak[+b.dataset.w]; sfx.pop(); play(r.k, r.m, parentPanel); });
   keyHandler = e => { if (document.activeElement && document.activeElement.classList.contains('tab') && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) show(pzTab === 'progress' ? 'settings' : 'progress', true); };
   if (focusTab === true) $('#tab-' + pzTab).focus({ preventScroll: true });
+  const tok = SCREEN;
+  protectStorage().then(kept => {
+    const note = $('#storeNote');
+    if (kept || isInstalled() || tok !== SCREEN || !note) return;
+    note.textContent = '💾 This browser may delete stars and results if the game is not opened for a while. Install the app to keep them safe: tap 📲 at the top, or on iPad/iPhone use Share → Add to Home Screen.';
+    note.hidden = false;
+  });
 }
 function parentZone() { parentCheck('Parent Zone', parentPanel); }
+// Ask the browser not to clear saved progress when space runs low or the game goes unused.
+// Asked from the Parent Zone, where a grown-up is present, because some browsers show a prompt.
+const isInstalled = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+function protectStorage() {
+  const st = navigator.storage;
+  if (!st || !st.persist || !st.persisted) return Promise.resolve(false);
+  return st.persisted().then(kept => kept || st.persist()).catch(() => false);
+}
 
 /* ===================== question renderer ===================== */
 function renderQuestion(q, el, done, opt = {}) {
