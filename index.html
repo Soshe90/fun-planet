@@ -911,14 +911,23 @@ function genSilly(i) {
 }
 
 // ---------- English: Read, Say & Write ----------
+// 5 words per vowel; together the first and last letters use every consonant except q.
 const MIDDLE_SOUNDS = [
-  'map', 'sit', 'pot', 'cup', 'pen', 'bag', 'hen', 'pig', 'dog', 'sun'
+  'map', 'bag', 'van', 'yak', 'jam',
+  'pen', 'hen', 'web', 'leg', 'wet',
+  'sit', 'pig', 'zip', 'kit', 'fig',
+  'pot', 'dog', 'fox', 'box', 'mop',
+  'cup', 'sun', 'jug', 'rug', 'bus'
 ];
 const STORY_CLUES = [
-  ['Rami has a red hat. A gust lifts it. The hat lands in a big box.',
-    'Where does the hat land?', 'In a box', ['In a bag', 'On a mat'], 'The hat lands in a big box.'],
-  ['Mina gets the hat and gives it to Rami. Rami puts it on and smiles.',
-    'How does Rami feel?', 'Happy', ['Angry', 'Tired'], 'His smile is a clue.'],
+  ['Zak puts on his coat and gloves. Snow is falling outside.',
+    'What is the weather like?', 'Cold and snowy', ['Hot and sunny', 'Warm and dry'], 'Snow is falling, so Zak needs gloves.'],
+  ['Yara hears a quack by the pond. She sees six yellow chicks swim by.',
+    'What animal does Yara hear?', 'A duck', ['A fox', 'A frog'], 'A quack is the sound a duck makes.'],
+  ['Max takes his puppy to the vet. The puppy has a sore paw.',
+    'Why does Max go to the vet?', 'His puppy is hurt.', ['He wants a kitten.', 'He is lost.'], 'The puppy has a sore paw.'],
+  ['Jack gets in the van. He waves to his gran from the window.',
+    'Who does Jack wave to?', 'His gran', ['His dog', 'His teacher'], 'Jack waves to his gran.'],
   ['Ali puts his boots by the door. Then he runs out in his socks.',
     'What did Ali leave by the door?', 'His boots', ['His coat', 'His socks'], 'Ali left his boots by the door.'],
   ['Nour opens her lunch bag. It is empty. She frowns.',
@@ -933,18 +942,20 @@ const STORY_CLUES = [
     'Where does Hana sit?', 'On a rug', ['On a bed', 'On a chair'], 'Hana sits on a rug to read.']
 ];
 const FIRST_NEXT_LAST = [
-  ['Mina gets a box.', 'She puts a cup in it.', 'She shuts the box.'],
-  ['Fill a pot with soil.', 'Put a bean in the soil.', 'Cover the bean.'],
+  ['Crack an egg into a bowl.', 'Mix it with a fork.', 'Cook it in a pan.'],
+  ['Get your toothbrush.', 'Squeeze on some toothpaste.', 'Brush your teeth.'],
+  ['Put on your coat.', 'Zip it up.', 'Go out and play.'],
   ['Get a piece of paper.', 'Draw a kite.', 'Colour the kite.'],
   ['Find two socks.', 'Put on your socks.', 'Put on your shoes.'],
   ['Wet your hands.', 'Rub them with soap.', 'Rinse off the soap.'],
-  ['Get a cup.', 'Fill it with water.', 'Take a sip.'],
+  ['Get a cup.', 'Pour in some juice.', 'Take a sip.'],
   ['Open your bag.', 'Put your lunch inside.', 'Zip up your bag.'],
-  ['Pick a book.', 'Open the book.', 'Read the first page.']
+  ['Pick your favourite book.', 'Open the book.', 'Read the first page.']
 ];
 const GRADE_ONE_SENTENCES = [
-  'The hat is red.', 'Mina has a cup.', 'The pot is big.', 'A cat is on the mat.',
-  'Rami can run.', 'The bag is full.', 'I see a blue kite.', 'We can plant a bean.'
+  'The fox is quick.', 'Jack has a yellow van.', 'Zara can zip up her coat.', 'I see a web on the wall.',
+  'Max had six eggs.', 'The duck swims in the pond.', 'The kitten naps on a rug.', 'Rami can hop and jump.',
+  'Look at the big blue kite.', 'We can plant a bean.'
 ];
 
 const middleSoundDeck = deck(MIDDLE_SOUNDS);
