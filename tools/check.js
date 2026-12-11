@@ -25,7 +25,8 @@ const ctx = {
   document: stub, navigator: {}, speechSynthesis: stub, Audio: function () { return stub; },
   localStorage: { getItem: () => null, setItem() {} }, addEventListener() {}, scrollTo() {},
   matchMedia: () => ({ matches: true }), requestAnimationFrame() {}, performance: { now: () => 0 },
-  innerWidth: 800, innerHeight: 600, location: { protocol: 'file:' }
+  innerWidth: 800, innerHeight: 600, location: { protocol: 'file:' },
+  MutationObserver: function () { return { observe() {}, disconnect() {} }; }
 };
 ctx.self = ctx; ctx.window = ctx;
 vm.createContext(ctx);

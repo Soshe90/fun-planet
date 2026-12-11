@@ -53,6 +53,10 @@ body{margin:0;font-family:var(--font);font-size:var(--t-md);line-height:1.4;colo
 button{font-family:inherit;color:inherit}
 h1,h2,p{margin:0}
 :focus-visible{outline:3px solid var(--info);outline-offset:2px}
+/* Headings and questions get focus only so screen readers announce them; they are not controls. */
+[tabindex="-1"]:focus,[tabindex="-1"]:focus-visible{outline:none}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.pin-err{min-height:1.4em;margin:var(--s1) 0;color:var(--bad);font-weight:700}
 .ar{font-family:var(--font-ar);direction:rtl}
 .center{text-align:center}
 .lead{font-size:var(--t-md)}
@@ -125,7 +129,7 @@ h1.title{font-size:var(--t-xl);line-height:1.15}
 @supports (background:color-mix(in srgb,red,blue)){.world{box-shadow:0 var(--key) 0 color-mix(in srgb,var(--c) 72%,#000)}}
 .world[data-k=en]{--c:var(--en)}.world[data-k=ar]{--c:var(--ar)}.world[data-k=math]{--c:var(--math)}.world[data-k=sci]{--c:var(--sci)}.world[data-k=lv4]{--c:var(--lv4)}
 .world .ico{font-size:48px;line-height:1.1}
-.world small{font-size:var(--t-xs);font-weight:400;opacity:.95}
+.world small{font-size:var(--t-xs);font-weight:400}
 .world:last-child:nth-child(odd){grid-column:1/-1;flex-direction:row;gap:var(--s3);min-height:88px;text-align:start}
 .world:last-child:nth-child(odd) .ico{font-size:40px}
 .world .wtxt{display:flex;flex-direction:column;gap:2px}
@@ -404,7 +408,7 @@ canvas#tc{display:block;width:auto;max-width:min(100%,860px);max-height:max(220p
 <main id="main"></main>
 <div id="mascot" role="button" tabindex="0" title="Tap me for a joke!" aria-label="Tell me a joke">🐵</div>
 <div id="bubble" role="status"></div>
-<canvas id="fx"></canvas>
+<canvas id="fx" aria-hidden="true"></canvas>
 
 <script src="audio/ar/recordings.js"></script>
 <script>
@@ -418,11 +422,25 @@ const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 const SAVE = 'ramiFunPlanet_v1';
 let saveFailed = false;
 const loadSave = () => { try { const d = JSON.parse(localStorage.getItem(SAVE) || '{}'); return d && typeof d === 'object' ? d : {}; } catch (e) { saveFailed = true; return {}; } };
+// Anything styled as Arabic (.ar / .arw) is also marked lang="ar" dir="rtl", so screen readers use an Arabic voice.
+const markArabic = root => root.querySelectorAll && root.querySelectorAll('.ar:not([lang]), .arw:not([lang])').forEach(e => { e.lang = 'ar'; e.dir = 'rtl'; });
+new MutationObserver(list => list.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType !== 1) return; if (n.matches('.ar:not([lang]), .arw:not([lang])')) { n.lang = 'ar'; n.dir = 'rtl'; } markArabic(n); })))
+  .observe(document.body, { childList: true, subtree: true });
 const DEFAULTS = () => ({ name: 'Rami', stars: 0, stickers: [], best: {}, sound: true });
 const S = Object.assign(DEFAULTS(), loadSave());
 const save = () => { try { localStorage.setItem(SAVE, JSON.stringify(S)); saveFailed = false; } catch (e) { saveFailed = true; } };
 let SCREEN = 0, BACK = () => home(), keyHandler = null, streak = 0;
-function go() { SCREEN++; keyHandler = null; hush(); window.scrollTo(0, 0); document.body.classList.remove('grown'); }
+function go() {
+  SCREEN++; keyHandler = null; hush(); window.scrollTo(0, 0); document.body.classList.remove('grown');
+  // After the new screen is drawn, move focus to its heading so screen readers announce it
+  // (unless a dialog opened or the screen already focused something, like a quiz question).
+  requestAnimationFrame(() => {
+    const a = document.activeElement;
+    if ($('#modal') || (a && a !== document.body && a.isConnected && main.contains(a))) return;
+    const h = main.querySelector('h1, h2'); if (!h) return;
+    h.tabIndex = -1; h.focus({ preventScroll: true });
+  });
+}
 addEventListener('keydown', e => {
   const m = $('#modal');
   if (!m) return keyHandler && keyHandler(e);
@@ -605,7 +623,7 @@ function addStars(n) {
     modal(`<div class="trophy">${newOne}</div><h2>NEW STICKER! 🎉</h2><p class="lead">You collected ${S.stars} stars!<br>Look in your 📒 Sticker Book.</p><button class="btn btn-primary" onclick="closeModal()">YAY! 🙌</button>`);
   }, 900);
 }
-function modal(html) { closeModal(); const m = document.createElement('div'); m.className = 'modal'; m.id = 'modal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.innerHTML = `<div class="card">${html}</div>`; m.onclick = e => { if (e.target === m) closeModal(); }; modalReturn = modalReturn || document.activeElement; document.body.appendChild(m); const f = m.querySelector('input,button'); f && f.focus({ preventScroll: true }); }
+function modal(html) { closeModal(); const m = document.createElement('div'); m.className = 'modal'; m.id = 'modal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.innerHTML = `<div class="card">${html}</div>`; const mt = m.querySelector('h2'); if (mt) { mt.id = 'modal-title'; m.setAttribute('aria-labelledby', 'modal-title'); } m.onclick = e => { if (e.target === m) closeModal(); }; modalReturn = modalReturn || document.activeElement; document.body.appendChild(m); const f = m.querySelector('input,button'); f && f.focus({ preventScroll: true }); }
 let modalReturn = null;
 function closeModal() { const m = $('#modal'); if (!m) return; m.remove(); const r = modalReturn; modalReturn = null; if (r && r.isConnected && !$('#modal')) r.focus({ preventScroll: true }); }
 function onCorrectStreak() {
@@ -1075,7 +1093,7 @@ const SHAPES = {
   heart: '<path d="M50 90 C8 62 2 30 26 17 C40 10 50 22 50 30 C50 22 60 10 74 17 C98 30 92 62 50 90Z"/>'
 };
 const SIDES = { triangle: 3, square: 4, rectangle: 4, pentagon: 5, hexagon: 6 };
-const shapeSVG = (n, px = 80, c = rnd(5)) => `<svg viewBox="0 0 100 100" width="${px}" height="${px}" class="gfx"><g class="shp shp-${c}" stroke-width="3" stroke-linejoin="round">${SHAPES[n]}</g></svg>`;
+const shapeSVG = (n, px = 80, c = rnd(5)) => `<svg viewBox="0 0 100 100" width="${px}" height="${px}" class="gfx" aria-hidden="true"><g class="shp shp-${c}" stroke-width="3" stroke-linejoin="round">${SHAPES[n]}</g></svg>`;
 const REAL = [['🍩', 'doughnut', 'circle'], ['🪙', 'coin', 'circle'], ['🎲', 'dice', 'square'], ['🚪', 'door', 'rectangle'], ['📱', 'phone', 'rectangle'], ['🍕', 'pizza slice', 'triangle'], ['⛺', 'tent', 'triangle'], ['🏈', 'rugby ball', 'oval'], ['🐝', 'honeycomb hole', 'hexagon'], ['🪁', 'kite', 'diamond'], ['💌', 'love letter sticker', 'heart']];
 const shapeDeck = deck(Object.keys(SHAPES)), sideDeck = deck(Object.keys(SIDES)), realDeck = deck(REAL);
 function genShape(i) {
@@ -1088,7 +1106,7 @@ function genShape(i) {
 
 // ---------- Math: Clock Time ----------
 function clockSVG(h, m, px = 210) {
-  let s = `<svg viewBox="0 0 220 220" width="${px}" height="${px}" class="gfx"><circle cx="110" cy="110" r="102" class="face" stroke-width="9"/>`;
+  let s = `<svg viewBox="0 0 220 220" width="${px}" height="${px}" class="gfx" role="img" aria-label="Clock face"><circle cx="110" cy="110" r="102" class="face" stroke-width="9"/>`;
   for (let k = 1; k <= 12; k++) { const a = k * Math.PI / 6; s += `<text x="${(110 + 78 * Math.sin(a)).toFixed(1)}" y="${(118 - 78 * Math.cos(a)).toFixed(1)}" font-size="22" font-weight="900" text-anchor="middle" class="tx">${k}</text>`; }
   const ha = ((h % 12) + m / 60) * Math.PI / 6, ma = m * Math.PI / 30;
   s += `<line x1="110" y1="110" x2="${(110 + 74 * Math.sin(ma)).toFixed(1)}" y2="${(110 - 74 * Math.cos(ma)).toFixed(1)}" class="ln" stroke-width="6" stroke-linecap="round"/>`;
@@ -1328,11 +1346,11 @@ function genTimes(i) {
   return { type: 'num', tricky: 1, text: `⭐ ${g} × ${k} = [?]`, vis: `<div class="rows">${Array(g).fill(e.repeat(k)).join('<br>')}</div>`, numAns: g * k, say: `${g} times ${k}`, hint: `<div class="small">${g} rows of ${k}: ${Array(g).fill(k).join(' + ')}</div>` };
 }
 function fracSVG(n, k, px = 120, bar = false) {
-  if (bar) return `<svg viewBox="0 0 100 60" width="${px}" height="${px * .6}" class="gfx">${range(0, n - 1).map(j => `<rect x="${3 + j * 94 / n}" y="3" width="${94 / n}" height="54" class="part ${j < k ? 'on' : ''}" stroke-width="3"/>`).join('')}</svg>`;
+  if (bar) return `<svg viewBox="0 0 100 60" width="${px}" height="${px * .6}" class="gfx" role="img" aria-label="Bar cut into parts">${range(0, n - 1).map(j => `<rect x="${3 + j * 94 / n}" y="3" width="${94 / n}" height="54" class="part ${j < k ? 'on' : ''}" stroke-width="3"/>`).join('')}</svg>`;
   let s = '';
   for (let j = 0; j < n; j++) { const a0 = j * 2 * Math.PI / n - Math.PI / 2, a1 = (j + 1) * 2 * Math.PI / n - Math.PI / 2;
     s += `<path d="M50 50 L${(50 + 44 * Math.cos(a0)).toFixed(1)} ${(50 + 44 * Math.sin(a0)).toFixed(1)} A44 44 0 0 1 ${(50 + 44 * Math.cos(a1)).toFixed(1)} ${(50 + 44 * Math.sin(a1)).toFixed(1)}Z" class="part ${j < k ? 'on' : ''}" stroke-width="3"/>`; }
-  return `<svg viewBox="0 0 100 100" width="${px}" height="${px}" class="gfx">${s}</svg>`;
+  return `<svg viewBox="0 0 100 100" width="${px}" height="${px}" class="gfx" role="img" aria-label="Circle cut into parts">${s}</svg>`;
 }
 const FNAME = { '2,1': '½', '4,1': '¼', '3,1': '⅓', '4,3': '¾', '3,2': '⅔', '4,2': '½' };
 const FRACS = Object.keys(FNAME).flatMap(nk => [[...nk.split(',').map(Number), false], [...nk.split(',').map(Number), true]]);
@@ -1418,20 +1436,21 @@ const hintLabel = () => ({ parent: '💡 Hint 🔒 ask a grown-up', wrong: '💡
 function parentCheck(title, onOk, useMath = !S.pin) {
   const a = 12 + rnd(8), b = 6 + rnd(4), need = useMath ? String(a * b).length : 4; let val = '';
   modal(`<h2>🔒 ${title}</h2><p class="lead">${useMath ? `Grown-ups only: what is <b>${a} × ${b}</b>?` : 'Grown-up: type your 4-digit PIN'}</p>
-    <div id="pinv" class="pin-dots"></div>
+    <div id="pinv" class="pin-dots" aria-hidden="true"></div><p class="sr-only" id="pinCount" aria-live="polite"></p>
+    <p class="pin-err" id="pinErr" role="alert"></p>
     <div class="pad pin">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button data-d="${d}">${d}</button>`).join('')}<button data-d="x" class="del" aria-label="Cancel">✖</button><button data-d="0">0</button><button data-d="del" class="del" aria-label="Delete">⌫</button></div>
     ${!useMath ? '<p><button class="hintb" id="forgot">Forgot PIN?</button></p>' : ''}`);
-  const show = () => { $('#pinv').textContent = '●'.repeat(val.length) + '○'.repeat(need - val.length); };
+  const show = () => { $('#pinv').textContent = '●'.repeat(val.length) + '○'.repeat(need - val.length); $('#pinCount').textContent = val.length ? `${val.length} of ${need} digits` : ''; };
   show();
   $('#modal').querySelectorAll('.pad button').forEach(btn => btn.onclick = () => {
     const d = btn.dataset.d;
     if (d === 'x') return closeModal();
     if (d === 'del') { val = val.slice(0, -1); return show(); }
     if (val.length >= need) return;
-    val += d; sfx.tick(); show();
+    val += d; sfx.tick(); $('#pinErr').textContent = ''; show();
     if (val.length === need) setTimeout(() => {
       if (useMath ? +val === a * b : val === S.pin) { closeModal(); sfx.good(); onOk(); }
-      else { sfx.bad(); val = ''; show(); const p = $('#pinv'); p.style.animation = 'none'; void p.offsetWidth; p.style.animation = 'shake .4s'; }
+      else { sfx.bad(); val = ''; show(); $('#pinErr').textContent = useMath ? 'Not quite. Try again.' : 'That PIN is not right. Try again.'; const p = $('#pinv'); p.style.animation = 'none'; void p.offsetWidth; p.style.animation = 'shake .4s'; }
     }, 200);
   });
   const f = $('#forgot'); if (f) f.onclick = () => parentCheck(title, onOk, true);
@@ -1444,23 +1463,31 @@ function askHint(tries, show) {
   say('Ask a grown-up to unlock the hint! 👨‍👩‍👦'); parentCheck(`Hint for ${S.name}?`, show);
 }
 function newPin() {
+  // Drawn once and updated in place, so keyboard focus stays on the key just pressed
+  // and screen readers hear each step.
   let first = null, val = '';
-  const draw = msg => {
-    modal(`<h2>🔑 ${msg}</h2><div id="pinv" class="pin-dots">${'●'.repeat(val.length) + '○'.repeat(4 - val.length)}</div>
-      <div class="pad pin">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button data-d="${d}">${d}</button>`).join('')}<button data-d="x" class="del" aria-label="Cancel">✖</button><button data-d="0">0</button><button data-d="del" class="del" aria-label="Delete">⌫</button></div>
-      <p class="note">Don't use the child's birthday — they might guess it! 😉</p>`);
-    $('#modal').querySelectorAll('.pad button').forEach(btn => btn.onclick = () => {
-      const d = btn.dataset.d;
-      if (d === 'x') return closeModal();
-      if (d === 'del') { val = val.slice(0, -1); return draw(msg); }
-      val += d; sfx.tick();
-      if (val.length < 4) return draw(msg);
-      if (first === null) { first = val; val = ''; return draw('Type the same PIN again'); }
-      if (val === first) { S.pin = val; save(); closeModal(); sfx.win(); say('PIN saved! 🔐'); parentPanel(); }
-      else { first = null; val = ''; sfx.bad(); draw('Not the same — start again'); }
-    });
+  modal(`<h2>🔑 <span id="pinTitle">Choose a 4-digit PIN</span></h2><div id="pinv" class="pin-dots" aria-hidden="true"></div><p class="sr-only" id="pinCount" aria-live="polite"></p>
+    <p class="pin-err" id="pinErr" role="alert"></p>
+    <div class="pad pin">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button data-d="${d}">${d}</button>`).join('')}<button data-d="x" class="del" aria-label="Cancel">✖</button><button data-d="0">0</button><button data-d="del" class="del" aria-label="Delete">⌫</button></div>
+    <p class="note">Don't use the child's birthday — they might guess it! 😉</p>`);
+  const show = (step, err = '') => {
+    if (step) $('#pinTitle').textContent = step;
+    $('#pinv').textContent = '●'.repeat(val.length) + '○'.repeat(4 - val.length);
+    $('#pinCount').textContent = step && !val ? step : val.length ? `${val.length} of 4 digits` : '';
+    $('#pinErr').textContent = err;
   };
-  draw('Choose a 4-digit PIN');
+  show();
+  $('#modal').querySelectorAll('.pad button').forEach(btn => btn.onclick = () => {
+    const d = btn.dataset.d;
+    if (d === 'x') return closeModal();
+    if (d === 'del') { val = val.slice(0, -1); return show(); }
+    if (val.length >= 4) return;
+    val += d; sfx.tick();
+    if (val.length < 4) return show();
+    if (first === null) { first = val; val = ''; return show('Type the same PIN again'); }
+    if (val === first) { S.pin = val; save(); closeModal(); sfx.win(); say('PIN saved! 🔐'); parentPanel(); }
+    else { first = null; val = ''; sfx.bad(); show('Choose a 4-digit PIN', 'The two PINs were not the same. Start again.'); }
+  });
 }
 /* Progress tracking: which game is running, and a tally per game saved with the rest of the progress. */
 let PLAYING = null, pzTab = 'progress', pzWeak = [];
@@ -1523,6 +1550,8 @@ function settingsView() {
     <h2>🧒 Child's name</h2><div class="setting"><b>${S.name}</b><button class="btn" id="rename">✏️ Change</button></div>
     <h2>💡 How can ${S.name} get a hint?</h2>
     <div class="modes" role="radiogroup">${HINT_MODES.map(([k, t, s]) => `<button class="mode ${hintMode() === k ? 'on' : ''}" data-k="${k}" role="radio" aria-checked="${hintMode() === k}"><span class="mode-txt"><span class="mode-t">${t}</span><small>${s}</small></span><span class="radio" aria-hidden="true"></span></button>`).join('')}</div>
+    <h2>⏭️ After each answer</h2>
+    <div class="modes" role="radiogroup" aria-label="After each answer">${[[false, '✋ Wait for Next ▶', 'Time to read the answer (recommended)'], [true, '⏩ Move on by itself', 'After 2–3 seconds']].map(([v, t, sub]) => `<button class="mode ${!!S.autoNext === v ? 'on' : ''}" data-auto="${v}" role="radio" aria-checked="${!!S.autoNext === v}"><span class="mode-txt"><span class="mode-t">${t}</span><small>${sub}</small></span><span class="radio" aria-hidden="true"></span></button>`).join('')}</div>
     <h2>🔑 Parent PIN</h2>
     <p>${S.pin ? 'A PIN is set 🔐. You need it to open this zone and to approve hints.' : 'No PIN yet. Until you set one, a grown-up maths question (like 14 × 7) is used instead.'}</p>
     <div class="actions start"><button class="btn btn-primary" id="setpin">${S.pin ? '🔁 Change PIN' : '🔑 Set a PIN'}</button>${S.pin ? '<button class="btn btn-danger" id="rmpin">🗑️ Remove PIN</button>' : ''}</div>
@@ -1542,6 +1571,7 @@ function parentPanel(focusTab) {
   main.querySelectorAll('.tab').forEach(b => b.onclick = () => show(b.dataset.tab, true));
   if (pzTab === 'settings') {
     main.querySelectorAll('.mode[data-k]').forEach(b => b.onclick = () => { S.hintMode = b.dataset.k; save(); sfx.pop(); parentPanel(); });
+    main.querySelectorAll('.mode[data-auto]').forEach(b => b.onclick = () => { S.autoNext = b.dataset.auto === 'true'; save(); sfx.pop(); parentPanel(); });
     $('#setpin').onclick = newPin;
     $('#rename').onclick = () => nameDialog(parentPanel);
     const rm = $('#rmpin'); if (rm) rm.onclick = () => { S.pin = null; save(); sfx.pop(); parentPanel(); };
@@ -1573,33 +1603,52 @@ function renderQuestion(q, el, done, opt = {}) {
   let tries = 0, locked = false;
   const later = (fn, ms) => setTimeout(() => { if (tok === SCREEN) fn(); }, ms);
   el.innerHTML = `${q.tricky && !fast ? '<div class="tricky">🧠 TRICKY ONE!</div>' : ''}
-    <div class="qtext ${q.cls || ''} ${isAr ? 'ar' : ''}">${q.text.replace('[?]', '<span class="ansbox" id="ab">?</span>')} ${q.say && !fast ? '<button class="sayb" id="sayb" aria-label="Listen again">🔊</button>' : ''}</div>
-    <div class="qvis">${q.vis || ''}</div>
+    <div class="qtext ${q.cls || ''} ${isAr ? 'ar' : ''}" tabindex="-1">${q.text.replace('[?]', '<span class="ansbox" id="ab" aria-live="polite" aria-atomic="true">?</span>')} ${q.say && !fast ? '<button class="sayb" id="sayb" aria-label="Listen again">🔊</button>' : ''}</div>
+    <div class="qvis"${isAr ? ' lang="ar" dir="rtl"' : ''}>${q.vis || ''}</div>
     ${q.hint && !fast && hintMode() !== 'off' ? `<div class="center"><button class="hintb" id="hintb">${hintLabel()}</button></div><div id="hintbox" hidden></div>` : ''}
-    <div id="ansArea"></div><div id="reveal" class="reveal"></div>`;
+    <div id="ansArea"></div><div id="reveal" class="reveal" aria-live="polite"></div><div id="nextArea" class="center"></div>`;
+  // Screen readers start at the new question; keyboard users keep their place in the game.
+  el.querySelector('.qtext').focus({ preventScroll: true });
   if (q.say && !fast) { if (!q.quiet) later(() => speak(q.say, q.lang), 150); el.querySelector('#sayb').onclick = () => speak(q.say, q.lang); }
   if (q.hint && !fast && hintMode() !== 'off') el.querySelector('#hintb').onclick = e => askHint(tries, () => {
     if (tok !== SCREEN) return; const hb = el.querySelector('#hintbox'); hb.innerHTML = q.hint; hb.hidden = false; const sc = hb.querySelector('.nline-scroll'); if (sc) sc.scrollLeft = sc.scrollWidth * +sc.dataset.at - sc.clientWidth / 2; e.target.remove(); sfx.pop(); S.hintsUsed = (S.hintsUsed || 0) + 1; save(); });
   const area = el.querySelector('#ansArea'), rev = el.querySelector('#reveal');
-  function showReveal() { let h = q.reveal || ''; if (q.fact && !fast) h += `<div><span class="fact">💡 Did you know? ${q.fact}</span></div>`; rev.innerHTML = h; }
+  // The answer in words, for screen readers (the screen already shows it by colour and ✓).
+  const answerText = () => { const t = document.createElement('div'); t.innerHTML = q.type === 'mc' ? q.opts[q.answer] : q.type === 'num' ? String(q.numAns) : q.letters.join(''); return t.textContent.trim(); };
+  function showReveal(gotIt) {
+    let h = '';
+    if (!gotIt) { const a = answerText(); if (a) h += `<span class="sr-only">The answer is: <span${isAr ? ' lang="ar"' : ''}>${a}</span>.</span>`; }
+    h += q.reveal || ''; if (q.fact && !fast) h += `<div><span class="fact">💡 Did you know? ${q.fact}</span></div>`; rev.innerHTML = h;
+  }
+  // After the answer: wait for Next (so there is time to read), unless the grown-up chose "move on by itself".
+  function finish(ok, ms) {
+    if (fast || S.autoNext) return later(() => done(ok), ms);
+    const nextArea = el.querySelector('#nextArea'); let moved = false;
+    nextArea.innerHTML = '<button class="btn btn-primary" id="nextQ">Next ▶</button>';
+    const advance = () => { if (moved || tok !== SCREEN) return; moved = true; sfx.pop(); done(ok); };
+    nextArea.querySelector('#nextQ').onclick = advance;
+    keyHandler = e => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight') { e.preventDefault(); advance(); } };
+    later(() => { const b = nextArea.querySelector('#nextQ'); if (b) b.scrollIntoView({ block: 'nearest' }); }, 50);
+  }
   function correct() {
     locked = true; keyHandler = null; sfx.good();
-    if (!fast) { burst(30, ['⭐', '🌟', '✨']); say(pick(GOOD)); showReveal(); }
+    if (!fast) { burst(30, ['⭐', '🌟', '✨']); say(pick(GOOD)); showReveal(true); }
     if (tries === 0) onCorrectStreak();
     opt.react && opt.react(true);
-    later(() => done(tries === 0), fast ? 300 : q.fact ? 3000 : 1600);
+    finish(tries === 0, fast ? 300 : q.fact ? 3000 : 1600);
   }
   function wrong(showAns) {
     tries++; streak = 0; sfx.bad();
     if (tries >= maxTries) {
-      locked = true; keyHandler = null; showAns(); if (!fast) showReveal();
+      locked = true; keyHandler = null; showAns(); if (!fast) showReveal(false);
       if (!fast) say('No worries! Now you know it! 😉');
       opt.react && opt.react(false);
-      later(() => done(false), fast ? 900 : 2600);
+      finish(false, fast ? 900 : 2600);
     } else if (!fast) say(pick(BAD));
   }
   if (q.type === 'mc') {
     area.innerHTML = `<div class="opts ${q.opts.length === 3 ? 'three' : ''}">${q.opts.map((o, k) => `<button class="opt ${q.optCls || ''}" data-k="${k}">${o}</button>`).join('')}</div>`;
+    area.querySelectorAll('.opt').forEach((b, k) => { if (!b.textContent.trim()) b.setAttribute('aria-label', `Picture ${k + 1}`); });
     area.querySelectorAll('.opt').forEach(b => b.onclick = () => {
       if (locked || b.disabled) return;
       if (+b.dataset.k === q.answer) { b.classList.add('right'); correct(); }
@@ -1655,7 +1704,8 @@ function renderQuestion(q, el, done, opt = {}) {
 }
 
 /* ===================== quiz runner ===================== */
-const topbar = (title, col) => `<div class="topbar" style="--c:${col}"><button class="hbtn" onclick="BACK()" aria-label="Back">⬅️</button><h2>${title}</h2></div>`;
+// Arabic game titles are marked as Arabic for screen readers (the layout stays as it is).
+const topbar = (title, col) => `<div class="topbar" style="--c:${col}"><button class="hbtn" onclick="BACK()" aria-label="Back">⬅️</button><h2${/[\u0600-\u06FF]/.test(title) && !/class="[^"]*\bar\b/.test(title) ? ' lang="ar"' : ''}>${title}</h2></div>`;
 const qKey = q => [q.text, q.vis, q.say, q.numAns, (q.opts || [])[q.answer]].join('|');
 const PRACTICE = {
   arFirst: {
@@ -1762,6 +1812,7 @@ function traceScreen(cfg) {
     idx = (k + items.length) % items.length; strokes = []; passed = false; hidden = false; clearTimeout(ghostT);
     const it = item();
     $('#tl').innerHTML = `<span class="${it.lang === 'ar' ? 'ar' : ''}">${it.label}</span>`;
+    cv.setAttribute('aria-label', `Tracing area: draw ${$('#tl').textContent.trim()} with your finger`);
     msg.textContent = ''; $('#nxt').classList.remove('glow');
     layout(); redraw(); strip(); speak(it.say, it.lang === 'ar' ? 'ar' : 'en');
     if (ghost) { msg.textContent = '👀 Look carefully… it will vanish in 3 seconds!'; ghostT = setTimeout(() => { if (tok !== SCREEN) return; hidden = true; redraw(); msg.textContent = '👻 Poof! Now write it from memory!'; sfx.boing(); }, 3000); }
