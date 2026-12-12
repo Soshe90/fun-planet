@@ -424,14 +424,62 @@ const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { cons
 const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 const SAVE = 'ramiFunPlanet_v1';
 let saveFailed = false;
-const loadSave = () => { try { const d = JSON.parse(localStorage.getItem(SAVE) || '{}'); return d && typeof d === 'object' ? d : {}; } catch (e) { saveFailed = true; return {}; } };
+let saveRecovered = false, recoveryBlocked = false;
+const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+const isCount = value => Number.isSafeInteger(value) && value >= 0;
+function loadSave() {
+  let raw;
+  try { raw = localStorage.getItem(SAVE); } catch (e) { saveFailed = true; return {}; }
+  if (!raw) return {};
+  let data, damaged = false;
+  try { data = JSON.parse(raw); } catch (e) { damaged = true; }
+  if (!isRecord(data)) { data = {}; damaged = true; }
+  const valid = {
+    name: value => typeof value === 'string' && value.trim().length > 0,
+    stars: isCount,
+    stickers: value => Array.isArray(value) && value.every(item => typeof item === 'string'),
+    best: value => isRecord(value) && Object.values(value).every(isCount),
+    hintsUsed: isCount,
+    hintMode: value => ['parent', 'wrong', 'stars', 'free', 'off'].includes(value),
+    sound: value => typeof value === 'boolean',
+    autoSay: value => typeof value === 'boolean',
+    autoNext: value => typeof value === 'boolean',
+    calm: value => typeof value === 'boolean',
+    pin: value => value === null || (typeof value === 'string' && /^\d{4}$/.test(value)),
+    stats: isRecord
+  };
+  for (const [field, check] of Object.entries(valid)) {
+    if (Object.hasOwn(data, field) && !check(data[field])) { delete data[field]; damaged = true; }
+  }
+  if (data.name) {
+    const name = data.name.replace(/[<>&"]/g, '').trim().slice(0, 14);
+    if (name !== data.name) { data.name = name || 'Rami'; damaged = true; }
+  }
+  for (const [id, result] of Object.entries(data.stats || {})) {
+    if (!isRecord(result) || !['n', 'ok', 'q'].every(field => isCount(result[field])) ||
+        result.ok > result.q || ['last', 'lastOk', 'lastQ'].some(field =>
+          Object.hasOwn(result, field) && !isCount(result[field]))) {
+      delete data.stats[id]; damaged = true;
+    }
+  }
+  if (damaged) {
+    // Preserve the exact original before any subsequent save can replace it.
+    saveRecovered = true;
+    try { localStorage.setItem(SAVE + '_recovery_' + Date.now(), raw); }
+    catch (e) { recoveryBlocked = true; saveFailed = true; }
+  }
+  return data;
+}
 // Anything styled as Arabic (.ar / .arw) is also marked lang="ar" dir="rtl", so screen readers use an Arabic voice.
 const markArabic = root => root.querySelectorAll && root.querySelectorAll('.ar:not([lang]), .arw:not([lang])').forEach(e => { e.lang = 'ar'; e.dir = 'rtl'; });
 new MutationObserver(list => list.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType !== 1) return; if (n.matches('.ar:not([lang]), .arw:not([lang])')) { n.lang = 'ar'; n.dir = 'rtl'; } markArabic(n); })))
   .observe(document.body, { childList: true, subtree: true });
 const DEFAULTS = () => ({ name: 'Rami', stars: 0, stickers: [], best: {}, sound: true });
 const S = Object.assign(DEFAULTS(), loadSave());
-const save = () => { try { localStorage.setItem(SAVE, JSON.stringify(S)); saveFailed = false; } catch (e) { saveFailed = true; } };
+const save = () => {
+  if (recoveryBlocked) { saveFailed = true; return; }
+  try { localStorage.setItem(SAVE, JSON.stringify(S)); saveFailed = false; } catch (e) { saveFailed = true; }
+};
 let SCREEN = 0, BACK = () => home(), keyHandler = null, streak = 0;
 // Page title for the current screen, so screen readers and the app switcher say where you are.
 const APP_TITLE = 'Fun Planet';
@@ -1576,6 +1624,8 @@ function parentPanel(focusTab) {
   go(); BACK = home; PLAYING = null; document.body.classList.add('grown');
   const tabs = [['progress', '📊 Progress'], ['settings', '⚙️ Settings']];
   main.innerHTML = `${topbar('🔒 Parent Zone', 'var(--lv4)')}
+    <p class="notice">Results belong to this browser profile. Changing the name keeps the same results.<span lang="ar" dir="rtl"> هذه النتائج تخصّ ملف الاستخدام في هذا المتصفح. تغيير الاسم يُبقي النتائج نفسها.</span></p>
+    ${saveRecovered ? `<p class="notice" role="alert">${recoveryBlocked ? 'Some saved progress could not be read. Saving is paused to preserve the original. Free up browser storage and reopen the game.' : 'Some saved progress could not be read. The original was kept as a recovery copy in this browser. Valid results were kept.'}</p>` : ''}
     ${saveFailed ? '<p class="notice" role="alert">⚠️ Progress can\'t be saved on this device right now — the browser\'s storage is blocked or full. Stars and results will be lost when the game closes. Leaving private browsing or freeing up space usually fixes this.</p>' : ''}
     <div class="tabs" role="tablist" aria-label="Parent Zone">${tabs.map(([k, t]) => `<button class="tab ${pzTab === k ? 'on' : ''}" role="tab" id="tab-${k}" aria-selected="${pzTab === k}" aria-controls="pz-panel" tabindex="${pzTab === k ? 0 : -1}" data-tab="${k}">${t}</button>`).join('')}</div>
     <div id="pz-panel" role="tabpanel" aria-labelledby="tab-${pzTab}">${pzTab === 'settings' ? settingsView() : progressView()}</div>
@@ -1598,7 +1648,7 @@ function parentPanel(focusTab) {
   protectStorage().then(kept => {
     const note = $('#storeNote');
     if (kept || isInstalled() || tok !== SCREEN || !note) return;
-    note.textContent = '💾 This browser may delete stars and results if the game is not opened for a while. Install the app to keep them safe: tap 📲 at the top, or on iPad/iPhone use Share → Add to Home Screen.';
+    note.textContent = '💾 This browser may delete saved progress. Installing the app can help retain it, but clearing browser data can still remove it. Install with 📲 or, on iPad/iPhone, Share → Add to Home Screen.';
     note.hidden = false;
   });
 }
@@ -1744,11 +1794,11 @@ const PRACTICE = {
 };
 function practiceCard(task) {
   if (!task) return '';
-  return `<details class="card" id="practice-card">
-    <summary><strong>Try it away from the screen</strong> · <bdi lang="ar">جرّب بعيدًا عن الشاشة</bdi></summary>
+  return `<section class="card" id="practice-card" aria-labelledby="practice-title">
+    <h2 id="practice-title">Try it away from the screen · <bdi lang="ar">جرّب بعيدًا عن الشاشة</bdi></h2>
     <p><strong>Try:</strong> ${task.en[0]}</p><p><strong>Tell:</strong> ${task.en[1]}</p>
     <div lang="ar" dir="rtl"><p><strong>جرّب:</strong> ${task.ar[0]}</p><p><strong>اشرح:</strong> ${task.ar[1]}</p></div>
-  </details>`;
+  </section>`;
 }
 function runQuiz(cfg) {
   go(); BACK = cfg.back || home;
@@ -1766,7 +1816,7 @@ function runQuiz(cfg) {
     keyHandler = null; recordRound(score, rounds);
     const p = score / rounds, tr = p === 1 ? '🏆' : p >= .7 ? '🥇' : p >= .4 ? '🥈' : '🥉';
     const msg = p === 1 ? `PERFECT, ${S.name}! You are a SUPERSTAR! 🤩` : p >= .7 ? 'Amazing work! Your brain is on fire! 🔥' : p >= .4 ? 'Good job! Practice makes you stronger! 💪' : 'Nice try! Every try makes your brain grow! 🌱';
-    main.innerHTML = `${topbar(cfg.title, cfg.col)}<div class="card center"><div class="trophy">${tr}</div><div class="score">${score} / ${rounds}</div><div class="score-stars" aria-hidden="true">${Array(score).fill('⭐').join(' ') || '🌱'}</div><h2>${msg}</h2><div class="actions"><button class="btn btn-primary" id="again">🔁 Play again</button><button class="btn" onclick="BACK()">🗺️ Back</button></div></div>${practiceCard(cfg.practice)}`;
+    main.innerHTML = `${topbar(cfg.title, cfg.col)}<div class="card center"><div class="trophy">${tr}</div><div class="score">${score} / ${rounds}</div><div class="score-stars" aria-hidden="true">${Array(score).fill('⭐').join(' ') || '🌱'}</div><h2>${msg}</h2></div>${practiceCard(cfg.practice)}<div class="actions"><button class="btn btn-primary" id="again">🔁 Play again</button><button class="btn" onclick="BACK()">🗺️ Back</button></div>`;
     $('#again').onclick = () => runQuiz(cfg);
     sfx.win(); burst(p >= .7 ? 120 : 50, p >= .7 ? ['🎉', '⭐', '🏆', '🍌'] : null); say(msg, true); speak(msg.replace(/[^\w\s,!']/g, ''));
   }
@@ -2028,7 +2078,7 @@ WORLDS.lv4 = { title: 'Level 4', ico: '🚀', col: 'var(--lv4)', sub: 'Rocket Le
   L4('🧦', 'Odd, Even & Skip', 'Math • count by 2s 5s 10s', genOddEven),
   L4('🧊', 'Solid, Liquid, Gas', 'Science • matter', genMatter), L4('🦊', 'Food Chains', 'Science • who eats whom', genChain), L4('🐃', 'Animal Homes', 'Science • habitats + Iraqi Marshes', genHabitat),
   L4('❤️', 'Body Boss', 'Science • brain, heart, lungs…', genBody2), L4('🌍', 'Earth Hero', 'Science • light, forces, recycling', genEarthHero),
-  { ico: '🖨️', t: 'Printable book', s: 'Rocket Learner Level 4 (PDF, 43 pages, opens in a new tab)', run: () => { window.open('printables/Rocket_Learner_Level4.pdf', '_blank'); } }
+    { ico: '🖨️', t: 'Printable book', s: 'Rocket Learner Level 4 (PDF, 43 pages). Open online once before using offline.', run: () => { window.open('printables/Rocket_Learner_Level4.pdf', '_blank', 'noopener'); } }
 ] };
 function home() {
   go(); BACK = home; header();

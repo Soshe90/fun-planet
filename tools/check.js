@@ -9,7 +9,13 @@ const ROOT = path.resolve(__dirname, '..');
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const problems = [];
 const fail = msg => problems.push(msg);
-const ROUNDS_PER_GAME = 300;
+const QUESTIONS_PER_GAME = 300;
+// Each exception is an explicit non-quiz screen. A broken quiz must never silently disappear.
+const NON_QUIZ_MODES = new Set([
+  'en|Write BIG letters', 'en|Write small letters', 'en|Write words', 'en|Read, Say & Write',
+  'ar|اكتب الحروف', 'ar|اكتب الكلمات', 'math|Write Numbers', 'math|Speed Race',
+  'lv4|Printable book'
+]);
 
 // ---------- 1. The game script loads ----------
 const html = read('index.html');
@@ -43,12 +49,14 @@ let games = 0, questions = 0;
 for (const [world, w] of Object.entries(ctx.__worlds)) {
   for (const mode of w.modes) {
     ctx.__cfg = null;
-    try { mode.run(() => {}); } catch (e) { /* tracing and other non-quiz screens */ }
+    const id = world + '|' + vm.runInContext('modeId', ctx)(mode);
+    if (NON_QUIZ_MODES.has(id)) continue;
+    try { mode.run(() => {}); } catch (e) { fail(id + ': launch failed (' + e.message + ')'); continue; }
     const cfg = ctx.__cfg;
-    if (!cfg) continue;
+    if (!cfg) { fail(id + ': did not start a quiz; register an intended non-quiz mode explicitly'); continue; }
     const gen = cfg.makeGen ? cfg.makeGen() : cfg.gen, name = `${world} / ${mode.t}`;
     games++;
-    for (let r = 0; r < ROUNDS_PER_GAME; r++) {
+    for (let r = 0; r < QUESTIONS_PER_GAME; r++) {
       let q;
       try { q = gen(r % (cfg.rounds || 10)); } catch (e) { fail(`${name}: crashes (${e.message})`); break; }
       questions++;
@@ -133,6 +141,36 @@ try {
 } catch (e) { /* no upstream yet: skip */ }
 
 // ---------- Result ----------
+// Saved data must remain usable across old versions and malformed browser storage.
+function savedFixture(raw, blockWrites = false) {
+  const writes = [];
+  const storage = {
+    getItem: () => raw,
+    setItem: (key, value) => { if (blockWrites) throw Error('Storage full'); writes.push([key, value]); }
+  };
+  const fixture = { ...ctx, localStorage: storage };
+  vm.createContext(fixture);
+  vm.runInContext(js + '\n;globalThis.saved = S; save();', fixture);
+  return { saved: fixture.saved, writes };
+}
+const legacy = JSON.stringify({ name: 'Lina', stars: 12, stickers: ['🐱'], best: { speed: 4 },
+  stats: { 'en|Middle Sound': { n: 1, ok: 4, q: 6 } } });
+const oldSave = savedFixture(legacy);
+if (oldSave.saved.stars !== 12 || oldSave.saved.stats['en|Middle Sound'].q !== 6 ||
+    oldSave.writes.some(([key]) => key.includes('_recovery_'))) fail('valid legacy progress was changed');
+for (const raw of ['{broken', '[]', JSON.stringify({ stars: 5, stickers: null, best: 3,
+  stats: { broken: null, good: { n: 1, ok: 2, q: 3 } } })]) {
+  const recovered = savedFixture(raw);
+  if (!Array.isArray(recovered.saved.stickers) || !recovered.saved.best ||
+      !recovered.writes.some(([key, value]) => key.includes('_recovery_') && value === raw)) {
+    fail('damaged progress was not safely recovered');
+  }
+  if (raw.includes('"stars"') && (recovered.saved.stars !== 5 || recovered.saved.stats.good.q !== 3)) {
+    fail('valid fields were lost during recovery');
+  }
+}
+if (savedFixture('{broken', true).writes.length) fail('recovery overwrote an unprotected original');
+
 if (problems.length) {
   console.error(`❌ ${problems.length} problem(s):`);
   [...new Set(problems)].forEach(p => console.error('  - ' + p));
