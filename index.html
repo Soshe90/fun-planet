@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#fbf6ec">
 <meta name="description" content="English, Arabic, Math and Science games for Grade 1">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="exam-math.css">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -414,6 +415,8 @@ canvas#tc{display:block;width:auto;max-width:min(100%,860px);max-height:max(220p
 <canvas id="fx" aria-hidden="true"></canvas>
 
 <script src="audio/ar/recordings.js"></script>
+<script src="exam-math.js"></script>
+<script src="mock-exam.js"></script>
 <script>
 /* ===================== helpers & state ===================== */
 const $ = s => document.querySelector(s);
@@ -446,7 +449,8 @@ function loadSave() {
     autoNext: value => typeof value === 'boolean',
     calm: value => typeof value === 'boolean',
     pin: value => value === null || (typeof value === 'string' && /^\d{4}$/.test(value)),
-    stats: isRecord
+    stats: isRecord,
+    mockExam: isMockExamRecord
   };
   for (const [field, check] of Object.entries(valid)) {
     if (Object.hasOwn(data, field) && !check(data[field])) { delete data[field]; damaged = true; }
@@ -1568,10 +1572,10 @@ function subjectSplit(rs) {
   for (const r of rs) { const sub = r.m.s.split(' • ')[0], e = g[sub] || (g[sub] = { ok: 0, q: 0 }); e.ok += r.ok; e.q += r.q; }
   return `<small class="meter-sub">${Object.entries(g).map(([sub, e]) => `<bdi>${sub}</bdi> ${pct(e.ok, e.q)}`).join(' · ')}</small>`;
 }
-const hasResults = () => !!S.stats && Object.keys(S.stats).length > 0;
+const hasResults = () => !!S.mockExam || (!!S.stats && Object.keys(S.stats).length > 0);
 function clearResults() {
   modal(`<h2>Clear all quiz results?</h2><p>The Progress tab will start again from zero. Stars, stickers, the PIN and settings stay as they are.</p><div class="actions row"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-danger" id="clearOk">Clear</button></div>`);
-  $('#clearOk').onclick = () => { delete S.stats; save(); closeModal(); sfx.pop(); parentPanel(); };
+  $('#clearOk').onclick = () => { delete S.stats; delete S.mockExam; save(); closeModal(); sfx.pop(); parentPanel(); };
 }
 function progressView() {
   // One row per game that still exists and has at least one finished round.
@@ -1590,7 +1594,7 @@ function progressView() {
     ${stat('Hints used', S.hintsUsed || 0)}
     ${stat('Speed Race record', S.best.speed || '–', S.best.speed ? 'right in 60 seconds' : 'Not raced yet')}
   </dl>`;
-  if (!rows.length) return tiles + `<div class="card"><p class="empty">📊 No finished quiz rounds yet.<br>When ${S.name} completes a game, results by subject will appear here.${S.stars ? '<br>Rounds played before this update were not recorded.' : ''}</p></div>`;
+  if (!rows.length) return tiles + mockParentProgress() + `<div class="card"><p class="empty">📊 No finished practice rounds yet.<br>When ${S.name} completes a game, results by subject will appear here.${S.stars ? '<br>Rounds played before this update were not recorded.' : ''}</p></div>`;
   const bySubject = Object.entries(WORLDS).map(([k, w]) => {
     const rs = rows.filter(r => r.k === k), wn = rs.reduce((a, r) => a + r.n, 0), wok = rs.reduce((a, r) => a + r.ok, 0), wq = rs.reduce((a, r) => a + r.q, 0), name = `<bdi class="${k === 'ar' ? 'ar' : ''}">${w.title}</bdi>`;
     return `<div class="meter-row"><span class="meter-l">${w.ico} ${name}${wq ? `<small>${countOf(wn, 'round')}</small>` : ''}</span>${wq ? `<span class="meter-v">${pct(wok, wq)}</span>` : '<span class="meter-v none">Not played yet</span>'}
@@ -1600,7 +1604,7 @@ function progressView() {
   const practice = weak.length ? `<div class="modes">${weak.map((r, j) => `<button class="mode ${r.k === 'ar' ? 'ar' : ''}" data-w="${j}" style="--c:${WORLDS[r.k].col}"><span class="ico" aria-hidden="true">${r.m.ico}</span><span class="mode-txt"><span class="mode-t">${r.m.t}</span><small dir="ltr">${pct(r.ok, r.q)} right · last time ${r.lastOk} of ${r.lastQ} · played ${r.n}×</small></span><span class="chev" aria-hidden="true">›</span></button>`).join('')}</div>`
     : '<p class="empty">🎉 Nothing below 70% — every game played so far is going well.</p>';
   pzWeak = weak;
-  return tiles + `<div class="card"><h2>Right first time, by subject</h2><div class="meters">${bySubject}</div></div>
+  return tiles + mockParentProgress() + `<div class="card"><h2>Right first time, by subject</h2><div class="meters">${bySubject}</div></div>
     <div class="card"><h2>Practise next</h2><p class="note start">Games where fewer than 7 in 10 answers were right first time. Tap one to play it together.</p>${practice}</div>
     <p class="note">Counts finished quiz games only — tracing, Speed Race and Monster Battle are not included.</p>`;
 }
@@ -1679,7 +1683,7 @@ function renderQuestion(q, el, done, opt = {}) {
     if (tok !== SCREEN) return; const hb = el.querySelector('#hintbox'); hb.innerHTML = q.hint; hb.hidden = false; const sc = hb.querySelector('.nline-scroll'); if (sc) sc.scrollLeft = sc.scrollWidth * +sc.dataset.at - sc.clientWidth / 2; e.target.remove(); sfx.pop(); S.hintsUsed = (S.hintsUsed || 0) + 1; save(); });
   const area = el.querySelector('#ansArea'), rev = el.querySelector('#reveal');
   // The answer in words, for screen readers (the screen already shows it by colour and ✓).
-  const answerText = () => { const t = document.createElement('div'); t.innerHTML = q.type === 'mc' ? q.opts[q.answer] : q.type === 'num' ? String(q.numAns) : q.letters.join(''); return t.textContent.trim(); };
+  const answerText = () => { const t = document.createElement('div'); t.innerHTML = q.type === 'mc' ? q.opts[q.answer] : q.type === 'num' ? String(q.numAns) : q.type === 'exam' ? q.expected.join(', ') : q.letters.join(''); return t.textContent.trim(); };
   function showReveal(gotIt) {
     let h = '';
     if (!gotIt) { const a = answerText(); if (a) h += `<span class="sr-only">The answer is: <span${isAr ? ' lang="ar"' : ''}>${a}</span>.</span>`; }
@@ -1711,7 +1715,12 @@ function renderQuestion(q, el, done, opt = {}) {
       finish(false, fast ? 900 : 2600);
     } else if (!fast) say(pick(BAD));
   }
-  if (q.type === 'mc') {
+  if (q.type === 'exam') {
+    renderExamAnswer(q, area, correct, wrong, () => locked || tok !== SCREEN);
+    keyHandler = event => {
+      if (event.key === 'Enter' && !locked) { event.preventDefault(); area.querySelector('#exam-check').click(); }
+    };
+  } else if (q.type === 'mc') {
     area.innerHTML = `<div class="opts ${q.opts.length === 3 ? 'three' : ''}">${q.opts.map((o, k) => `<button class="opt ${q.optCls || ''}" data-k="${k}">${o}</button>`).join('')}</div>`;
     area.querySelectorAll('.opt').forEach((b, k) => { if (!b.textContent.trim()) b.setAttribute('aria-label', `Picture ${k + 1}`); });
     area.querySelectorAll('.opt').forEach(b => b.onclick = () => {
@@ -1771,7 +1780,7 @@ function renderQuestion(q, el, done, opt = {}) {
 /* ===================== quiz runner ===================== */
 // Arabic game titles are marked as Arabic for screen readers (the layout stays as it is).
 const topbar = (title, col) => `<div class="topbar" style="--c:${col}"><button class="hbtn" onclick="BACK()" aria-label="Back">⬅️</button><h1${/[\u0600-\u06FF]/.test(title) && !/class="[^"]*\bar\b/.test(title) ? ' lang="ar"' : ''}>${title}</h1></div>`;
-const qKey = q => [q.text, q.vis, q.say, q.numAns, (q.opts || [])[q.answer]].join('|');
+const qKey = q => [q.text, q.vis, q.say, q.numAns, (q.opts || [])[q.answer], q.html, JSON.stringify(q.expected || [])].join('|');
 const PRACTICE = {
   arFirst: {
     en: ['Say <bdi lang="ar">قَلَم، سَمَك، بَاب</bdi> one at a time without showing the words. Ask for the first letter.', 'Which starts like <bdi lang="ar">قَلَم</bdi>: <bdi lang="ar">قَمَر</bdi> or <bdi lang="ar">بَاب</bdi>? How did you know?'],
@@ -2080,10 +2089,17 @@ WORLDS.lv4 = { title: 'Level 4', ico: '🚀', col: 'var(--lv4)', sub: 'Rocket Le
   L4('❤️', 'Body Boss', 'Science • brain, heart, lungs…', genBody2), L4('🌍', 'Earth Hero', 'Science • light, forces, recycling', genEarthHero),
     { ico: '🖨️', t: 'Printable book', s: 'Rocket Learner Level 4 (PDF, 43 pages). Open online once before using offline.', run: () => { window.open('printables/Rocket_Learner_Level4.pdf', '_blank', 'noopener'); } }
 ] };
+WORLDS.exam = { title: 'Math Exam Practice', ico: '🧮', col: 'var(--math)',
+  sub: 'Practice from all 10 reference pages', modes: examMathModes() };
 function home() {
   go(); BACK = home; header();
   main.innerHTML = `<div class="hero"><h1 class="title">Hi <button class="namebtn" id="nameBtn" title="Change name">${S.name}</button>! 👋</h1><p class="lede">What shall we play today?</p></div>
   ${goal(true)}
+  <section class="card starter" aria-labelledby="exam-title">
+    <h2 id="exam-title">Math Exam Practice · <bdi lang="ar">مراجعة الرياضيات</bdi></h2>
+    <p>Numbers, bonds, addition, subtraction and doubles. New questions each time.</p>
+    <button class="btn btn-primary" id="start-exam" onclick="worldMenu('exam')">🧮 Practise for the exam</button>
+  </section>
   <section class="card starter" aria-labelledby="starter-title">
     <h2 id="starter-title">Try one activity · <bdi lang="ar">جرّب نشاطًا</bdi></h2>
     <p>Play a round, then try a speaking activity together. No printer needed.</p>
@@ -2110,9 +2126,12 @@ function surprise() {
 }
 function worldMenu(k) {
   go(); const w = WORLDS[k]; BACK = home; const back = () => worldMenu(k);
-  main.innerHTML = `${topbar(`${w.ico} <span class="${k === 'ar' ? 'ar' : ''}">${w.title}</span>`, w.col)}<div class="modes" style="--c:${w.col}">${w.modes.map((m, j) => `<button class="mode ${k === 'ar' ? 'ar' : ''}" data-j="${j}"><span class="ico" aria-hidden="true">${m.ico}</span><span class="mode-txt"><span class="mode-t">${m.t}</span><small>${m.s}</small>${m.nw || m.tag ? `<span class="tags">${m.nw ? '<span class="tag nw">NEW</span>' : ''}${m.tag ? '<span class="tag">TRICKY</span>' : ''}</span>` : ''}</span><span class="chev" aria-hidden="true">›</span></button>`).join('')}</div>
+  main.innerHTML = `${topbar(`${w.ico} <span class="${k === 'ar' ? 'ar' : ''}">${w.title}</span>`, w.col)}
+    ${k === 'exam' ? '<div class="actions start"><button class="btn btn-primary" id="mock-menu">📝 Mock Exam</button></div><h2 class="section">Practise by topic</h2>' : ''}
+    <div class="modes" style="--c:${w.col}">${w.modes.map((m, j) => `<button class="mode ${k === 'ar' ? 'ar' : ''}" data-j="${j}"><span class="ico" aria-hidden="true">${m.ico}</span><span class="mode-txt"><span class="mode-t">${m.t}</span><small>${m.s}</small>${m.nw || m.tag ? `<span class="tags">${m.nw ? '<span class="tag nw">NEW</span>' : ''}${m.tag ? '<span class="tag">TRICKY</span>' : ''}</span>` : ''}</span><span class="chev" aria-hidden="true">›</span></button>`).join('')}</div>
   ${k === 'ar' && !hasArVoice() ? '<div class="note">🔊 To hear Arabic words, this device needs an Arabic voice. A grown-up can add one in the device\'s language or speech settings.<div lang="ar" dir="rtl">🔊 لسماع الكلمات العربية، يحتاج هذا الجهاز إلى صوت عربي. يمكن لأحد الكبار إضافته من إعدادات اللغة أو النطق في الجهاز.</div></div>' : ''}`;
   main.querySelectorAll('.mode').forEach(b => b.onclick = () => { sfx.pop(); play(k, w.modes[+b.dataset.j], back); });
+  if (k === 'exam') $('#mock-menu').onclick = showMockExamMenu;
   say(pick(['Pick a game! 🎮', 'Ooh, this is my favourite! 🤩', 'Let\'s gooo! 🚀']));
 }
 function stickerBook() {

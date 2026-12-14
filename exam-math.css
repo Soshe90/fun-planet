@@ -1,0 +1,46 @@
+/* Exam practice uses the existing Fun Planet colours, typography and buttons. */
+.exam-equation{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;font-size:var(--t-xl);font-weight:700;margin:12px 0}
+#exam-message:empty{display:none}
+.exam-input{width:64px;min-height:48px;border:2px solid var(--info);border-radius:var(--r-sm);background:var(--surface);color:var(--ink);font:700 22px var(--font);text-align:center;padding:4px}
+.exam-input:disabled{opacity:1;color:var(--ink);background:var(--ok-tint)}
+.exam-scroll{max-width:100%;overflow-x:auto;margin:12px 0;border:1px solid var(--line);border-radius:var(--r-sm)}
+.exam-square{display:grid;grid-template-columns:repeat(10,54px);width:max-content;gap:2px;padding:6px;background:var(--sunken)}
+.exam-square>span{display:grid;place-items:center;min-height:48px;background:var(--surface);font-size:20px;border-radius:6px}
+.exam-square .exam-input{width:54px;font-size:20px}
+.exam-field-row{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin:16px 0}
+.exam-field-row .btn{padding:8px 14px;min-width:48px}
+.exam-slot{width:54px;min-height:54px;border:2px solid var(--ok);border-radius:50%;background:var(--ok-tint);font:700 20px var(--font);color:var(--ink);cursor:pointer}
+.exam-dot-card{display:grid;grid-template-columns:repeat(2,44px);grid-template-rows:repeat(5,44px);gap:4px;padding:8px;border:2px solid var(--edge);border-radius:var(--r-md);background:var(--surface)}
+.exam-dot{display:block;width:44px;height:44px;border:2px solid var(--edge);border-radius:50%;background:transparent}
+button.exam-dot{cursor:pointer}
+.exam-dot.filled{background:var(--violet);border-color:var(--violet)}
+.exam-hanger{display:flex;justify-content:center;gap:4px;max-width:330px;margin:24px auto 16px;border-top:5px solid var(--ink);padding-top:6px}
+.exam-hanger i{display:block;width:22px;height:54px;border:2px solid var(--ink);border-radius:6px}
+.exam-hanger .first{background:var(--violet)}.exam-hanger .second{background:var(--ok)}
+.exam-cube-pair{display:flex;align-items:center;justify-content:center;gap:18px;margin:16px 0;font-size:24px}
+.exam-cubes{display:flex;align-items:flex-end;justify-content:center;gap:5px;min-width:34px}
+.exam-cube-stick{display:flex;flex-direction:column-reverse}
+.exam-cube-stick i{width:18px;height:18px;border:1px solid var(--ink);display:block}
+.exam-table{border-collapse:collapse;margin:auto;font-size:20px;min-width:365px}
+.exam-table td,.exam-table th{border:1px solid var(--edge);padding:4px;text-align:center}
+.exam-table th{background:var(--info-tint)}
+.exam-table .exam-input{width:52px}
+.exam-table .unused{background:var(--sunken)}
+.exam-objects{max-width:280px;margin:12px auto;font-size:34px;color:var(--violet);line-height:1.5}
+.exam-beads{display:flex;flex-direction:column;align-items:center;gap:5px;margin:12px}
+.exam-beads>div{display:flex;gap:3px}
+.exam-beads i{width:15px;height:15px;border:1px solid var(--ink);border-radius:50%;background:var(--info)}
+.exam-beads>div:nth-child(even) i{background:var(--gold)}
+.mock-progress,.mock-review{margin-top:var(--s3)}
+.mock-timer{display:flex;align-items:center;gap:var(--s2);min-height:48px;margin:var(--s2) 0}
+.mock-timer input{width:22px;height:22px;accent-color:var(--math)}
+.mock-actions{flex-wrap:wrap;max-width:none}
+.mock-actions .btn{flex:0 1 auto}
+.mock-question-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:var(--s2)}
+.mock-question-list .btn{min-width:0;padding:var(--s1)}
+.mock-filled,[data-mock-choice][aria-pressed="true"]{border-color:var(--info);background:var(--info-tint)}
+.mock-topic-list{list-style:none;margin:var(--s3) 0;padding:0}
+.mock-topic-list li{display:flex;justify-content:space-between;gap:var(--s2);padding:var(--s1) 0;border-bottom:1px solid var(--line)}
+.mock-topic-list strong{white-space:nowrap}
+.mock-review p{margin-top:var(--s2)}
+@media(max-width:400px){.exam-equation{font-size:24px}.exam-input{width:56px}.exam-cube-pair{gap:12px}}

@@ -8,11 +8,12 @@ const http = require('node:http');
 const os = require('node:os');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
+const { pathToFileURL } = require('node:url');
 
 const root = path.resolve(__dirname, '..');
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'fun-planet-check-'));
 const chromePath = process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
-const mime = { '.html': 'text/html', '.js': 'application/javascript', '.webmanifest': 'application/manifest+json',
+const mime = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.webmanifest': 'application/manifest+json',
   '.pdf': 'application/pdf', '.woff2': 'font/woff2', '.png': 'image/png' };
 const server = http.createServer((req, res) => {
   const pathname = new URL(req.url, 'http://localhost').pathname;
@@ -74,7 +75,7 @@ async function main() {
   await ready();
   await call('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
   await evaluate(`(() => {
-    S.sound = false; S.calm = true; S.autoNext = false; save();
+    S.sound = false; S.calm = true; S.autoNext = false; S.stickers = [...STICKERS]; applyCalm(); save();
     const original = renderQuestion;
     renderQuestion = (question, ...args) => { window.testQuestion = question; return original(question, ...args); };
     const check = (value, message) => { if (!value) throw Error(message); };
@@ -106,16 +107,175 @@ async function main() {
     return true;
   })()`);
   console.log('PASS: three pilot menu routes, answers, Next, scores, visible family tasks, replay and progress.');
+  const examCount = await evaluate('WORLDS.exam.modes.length');
+  const screenshotDir = process.env.EXAM_SCREENSHOT_DIR;
+  if (screenshotDir) fs.mkdirSync(screenshotDir, { recursive: true });
+  for (let mode = 0; mode < examCount; mode++) {
+    await evaluate(`(() => {
+      streak = 0;
+      home();
+      document.querySelector('#start-exam').click();
+      document.querySelector('.mode[data-j="${mode}"]').click();
+      if (!document.querySelector('#qc')) throw Error('Exam route did not open');
+      if (innerWidth !== 390) throw Error('Phone viewport expanded');
+      if (document.querySelector('.exam-square') && getComputedStyle(document.querySelector('.exam-square')).display !== 'grid') throw Error('Exam stylesheet failed to load');
+    })()`);
+    if (screenshotDir) {
+      const shot = await call('Page.captureScreenshot', { captureBeyondViewport: true });
+      fs.writeFileSync(path.join(screenshotDir, 'exam-' + mode + '.png'), Buffer.from(shot.data, 'base64'));
+    }
+    await evaluate(`(() => {
+      const check = (value, message) => { if (!value) throw Error(message); };
+      let rounds = 0;
+      while (document.querySelector('#qc')) {
+        const q = window.testQuestion;
+        check(++rounds < 15, 'Exam round did not end');
+        if (q.type === 'mc') document.querySelector('#ansArea [data-k="' + q.answer + '"]').click();
+        else if (q.type === 'num') {
+          for (const digit of String(q.numAns)) document.querySelector('[data-d="' + digit + '"]').click();
+          document.querySelector('[data-d="ok"]').click();
+        } else {
+          // Empty input must stay on the current question and give feedback.
+          if (q.kind !== 'dots') {
+            document.querySelector('#exam-check').click();
+            check(!document.querySelector('#nextQ'), 'Empty exam answer accepted');
+          }
+          if (q.kind === 'order' || q.kind === 'cards') {
+            document.querySelector('[data-number="' + q.expected[0] + '"]').click();
+            document.querySelector('[data-slot="0"]').click();
+            check(!document.querySelector('[data-number="' + q.expected[0] + '"]').disabled, 'Cannot undo a number choice');
+            for (const number of q.expected) document.querySelector('[data-number="' + number + '"]').click();
+          } else if (q.kind === 'dots') {
+            document.querySelector('[data-dot="1"]').click();
+            document.querySelector('[data-dot="1"]').click();
+            for (let dot = 1; dot <= q.expected[0]; dot++) document.querySelector('[data-dot="' + dot + '"]').click();
+            document.querySelector('[data-exam-field="0"]').value = q.expected[1];
+          } else {
+            q.expected.forEach((answer, i) => { document.querySelector('[data-exam-field="' + i + '"]').value = answer; });
+          }
+          document.querySelector('#exam-check').click();
+        }
+        check(document.querySelector('#nextQ'), 'Exam correct answer rejected');
+        check(document.documentElement.scrollWidth <= innerWidth, 'Exam overflows phone viewport');
+        document.querySelector('#nextQ').click();
+      }
+      check(document.querySelector('.score').textContent === rounds + ' / ' + rounds, 'Exam result is wrong');
+      document.querySelector('#again').click();
+      check(document.querySelector('#qc'), 'Exam replay failed'); BACK();
+    })()`);
+  }
+  // A zero is a real answer. Two wrong submissions reveal the correct answer and unlock Next.
+  await evaluate(`(() => {
+    const q = examDotBond(0); q.known = 10; q.expected = [0, 0];
+    go(); main.innerHTML = '<div class="card" id="qc"></div>';
+    renderQuestion(q, document.querySelector('#qc'), () => {});
+    document.querySelector('[data-exam-field="0"]').value = '0';
+    document.querySelector('#exam-check').click();
+    if (!document.querySelector('#nextQ')) throw Error('Zero dots were rejected');
+    go(); main.innerHTML = '<div class="card" id="qc"></div>';
+    renderQuestion(examPegs(), document.querySelector('#qc'), () => {});
+    document.querySelectorAll('[data-exam-field]').forEach(input => { input.value = '1'; });
+    document.querySelector('#exam-check').click();
+    if (document.querySelector('#nextQ')) throw Error('Wrong answer advanced too soon');
+    document.querySelector('#exam-check').click();
+    if (!document.querySelector('#nextQ') || !document.querySelector('#exam-check').disabled) throw Error('Wrong-answer recovery failed');
+    home();
+  })()`);
+  console.log('PASS: all 12 exam modes, all response types, replay, zero answers, mistakes and phone layout.');
+  await evaluate(`(() => {
+    const check = (value, message) => { if (!value) throw Error(message); };
+    document.querySelector('#start-exam').click();
+    document.querySelector('#mock-menu').click();
+    check(!document.querySelector('#mock-timed').checked, 'Timer should be off by default');
+    for (const size of [30, 50]) {
+      document.querySelector('[data-mock-length="' + size + '"]').click();
+      check(document.querySelector('h1').textContent === 'Question 1 of ' + size, 'Mock exam length is wrong');
+      document.querySelector('#mock-review').click();
+      check(document.querySelectorAll('[data-mock-edit]').length === size, 'Review omitted questions');
+      BACK();
+    }
+    document.querySelector('#mock-timed').click();
+    let paper;
+    const generate = makeMockPaper;
+    makeMockPaper = (...args) => { paper = generate(...args); return paper; };
+    document.querySelector('[data-mock-length="15"]').click();
+    check(paper.length === 15 && document.querySelector('#mock-clock'), 'Quick exam/timer did not open');
+    const write = (q, wrong = false) => {
+      if (q.type === 'mc') document.querySelector('[data-mock-choice="' + (wrong ? 1 - q.answer : q.answer) + '"]').click();
+      else if (q.type === 'num') document.querySelector('[data-exam-field="0"]').value = wrong ? q.numAns + 1 : q.numAns;
+      else if (q.kind === 'order') {
+        const values = wrong ? q.expected.slice().reverse() : q.expected;
+        values.forEach(n => document.querySelector('[data-number="' + n + '"]').click());
+      } else if (q.kind === 'dots') {
+        for (let i = 1; i <= q.expected[0]; i++) document.querySelector('[data-dot="' + i + '"]').click();
+        document.querySelector('[data-exam-field="0"]').value = wrong ? q.expected[1] + 1 : q.expected[1];
+      } else q.expected.forEach((n, i) => { document.querySelector('[data-exam-field="' + i + '"]').value = wrong ? n + 1 : n; });
+    };
+    for (const [index, { question }] of paper.entries()) {
+      if (index !== 1) write(question, index === 0 || index === 2);
+      check(!document.querySelector('#reveal, #exam-check, #hintb, .right, .wrong'), 'Answer or hint leaked');
+      check(document.documentElement.scrollWidth <= innerWidth, 'Mock exam overflows phone viewport');
+      document.querySelector('#mock-next').click();
+    }
+    check(document.querySelector('[data-mock-edit="0"]').textContent.includes('✓'), 'Written answer not recorded');
+    check(document.querySelector('[data-mock-edit="1"]').getAttribute('aria-label').endsWith('unanswered'), 'Skipped answer not editable');
+    document.querySelector('[data-mock-edit="0"]').click();
+    const first = paper[0].question;
+    const previousField = document.querySelector('[data-exam-field]');
+    const previousSelection = document.querySelector('[aria-pressed="true"]');
+    const previousSlot = document.querySelector('[data-slot="0"]');
+    check((previousField && previousField.value !== '') || previousSelection ||
+      (previousSlot && previousSlot.textContent !== '?'), 'Saved response disappeared while reviewing');
+    if (first.kind === 'order') document.querySelectorAll('[data-slot]').forEach(() => document.querySelector('[data-slot="0"]').click());
+    if (first.kind === 'dots') document.querySelectorAll('[data-dot].filled').forEach(button => button.click());
+    write(first);
+    document.querySelector('#mock-review').click();
+    document.querySelector('#mock-submit').click();
+    check(S.mockExam.misses.length === 2 && S.mockExam.misses.some(m => !m.submitted), 'Mock grading or skipped answer incorrect');
+    check(document.querySelector('.mock-review') && document.querySelector('#mock-retry'), 'No explanations or retry');
+    check(S.mockExam.elapsed !== null && isMockExamRecord(S.mockExam), 'Mock result is not saveable');
+    const missed = S.mockExam.misses[0], prior = paper[missed.number - 1].question;
+    document.querySelector('#mock-retry').click();
+    check(window.testQuestion.sourcePage === prior.sourcePage, 'Retry changed the topic');
+    check(qKey(window.testQuestion) !== qKey(prior), 'Retry reused original question');
+    parentPanel();
+    check(document.querySelector('.mock-progress')?.textContent.includes('13 / 15'), 'Parent Zone shows wrong result');
+    home();
+  })()`);
+  console.log('PASS: mock exam hides marking, keeps edits, grades skipped answers, explains mistakes and retries with new numbers.');
+  if (screenshotDir) {
+    await evaluate('showMockExamMenu()');
+    const menu = await call('Page.captureScreenshot', { captureBeyondViewport: true });
+    fs.writeFileSync(path.join(screenshotDir, 'mock-menu.png'), Buffer.from(menu.data, 'base64'));
+    await evaluate('showMockResults(S.mockExam)');
+    const results = await call('Page.captureScreenshot', { captureBeyondViewport: true });
+    fs.writeFileSync(path.join(screenshotDir, 'mock-results.png'), Buffer.from(results.data, 'base64'));
+    await evaluate('home()');
+  }
+  await call('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
+  await evaluate("worldMenu('exam'); document.querySelector('.mode[data-j=\"0\"]').click()");
+  assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true);
+  if (screenshotDir) {
+    const shot = await call('Page.captureScreenshot', { captureBeyondViewport: true });
+    fs.writeFileSync(path.join(screenshotDir, 'exam-desktop.png'), Buffer.from(shot.data, 'base64'));
+  }
+  await evaluate('home()');
   await evaluate('navigator.serviceWorker.ready.then(() => true)');
   await call('Page.reload');
   await ready();
-  assert.equal(await evaluate('Object.keys(S.stats).length'), 3);
+  assert.equal(await evaluate('Object.keys(S.stats).length'), 3 + examCount);
+  assert.equal(await evaluate('S.mockExam.size'), 15);
   assert.equal(await evaluate('!!navigator.serviceWorker.controller'), true);
   await call('Network.enable');
   await call('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });
   await call('Page.reload');
   await ready();
-  assert.equal(await evaluate('Object.keys(S.stats).length'), 3);
+  assert.equal(await evaluate('Object.keys(S.stats).length'), 3 + examCount);
+  assert.equal(await evaluate("typeof examNumberSquare === 'function' && !!document.querySelector('#start-exam')"), true);
+  assert.equal(await evaluate("fetch('exam-math.css').then(r => r.ok)"), true);
+  assert.equal(await evaluate("S.mockExam.size === 15 && typeof startMockExam === 'function'"), true);
+  await evaluate(`document.querySelector('#start-exam').click(); document.querySelector('#mock-menu').click(); document.querySelector('[data-mock-length="15"]').click()`);
+  assert.equal(await evaluate("document.querySelector('h1').textContent"), 'Question 1 of 15');
   assert.equal(await evaluate("fetch('printables/Grade1_English_Read_Say_Write.pdf').then(r => r.ok)"), true);
   console.log('PASS: saved progress survives reload; game and Grade 1 PDF reopen offline.');
   await call('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
@@ -125,6 +285,14 @@ async function main() {
   assert.equal(await evaluate("S.name === 'Lina' && S.stars === 5 && Array.isArray(S.stickers)"), true);
   assert.equal(await evaluate("Object.keys(localStorage).some(key => key.startsWith(SAVE + '_recovery_'))"), true);
   console.log('PASS: malformed save recovers while preserving valid fields and the original data.');
+  await call('Page.navigate', { url: pathToFileURL(path.join(root, 'index.html')).href });
+  await ready();
+  await evaluate("document.querySelector('#start-exam').click(); document.querySelector('.mode[data-j=\"0\"]').click()");
+  assert.equal(await evaluate("getComputedStyle(document.querySelector('.exam-square')).display"), 'grid');
+  await evaluate("document.querySelector('[data-exam-field=\"6\"]').focus()");
+  await call('Input.insertText', { text: '101' });
+  assert.equal(await evaluate("document.querySelector('[data-exam-field=\"6\"]').value"), '101');
+  console.log('PASS: double-click/file entry point loads exam scripts and styles, and accepts three-digit chart answers.');
 }
 main().catch(error => { console.error(error); process.exitCode = 1; }).finally(async () => {
   if (socket) socket.close();

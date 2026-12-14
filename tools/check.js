@@ -19,7 +19,7 @@ const NON_QUIZ_MODES = new Set([
 
 // ---------- 1. The game script loads ----------
 const html = read('index.html');
-const js = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]).join('\n');
+const js = [read('exam-math.js'), read('mock-exam.js'), ...[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1])].join('\n');
 // A do-nothing stand-in for the browser, enough for the game to start without a screen.
 const stub = new Proxy(function () {}, {
   get: (t, k) => k === Symbol.toPrimitive ? () => '' : k === 'length' ? 0 : stub,
@@ -71,11 +71,78 @@ for (const [world, w] of Object.entries(ctx.__worlds)) {
         if (!Number.isInteger(q.numAns) || q.numAns < 0 || q.numAns > 99) fail(`${name}: answer ${q.numAns} cannot be typed (0-99)`);
       } else if (q.type === 'build') {
         if (!Array.isArray(q.letters) || !q.letters.length) fail(`${name}: word to build is missing`);
+      } else if (q.type === 'exam') {
+        if (!Array.isArray(q.expected) || !q.expected.length ||
+            !vm.runInContext('examIsCorrect', ctx)(q, q.expected)) fail(`${name}: invalid worked answer`);
       } else fail(`${name}: unknown question type ${q.type}`);
     }
   }
 }
 if (games < 50) fail(`only ${games} quiz games found — has the menu changed?`);
+
+// Exam answers are checked independently against arithmetic and the reference's ranges.
+for (const [title, , generate] of vm.runInContext('EXAM_MATH_MODES', ctx)) {
+  for (let i = 0; i < 100; i++) {
+    const q = generate(i), f = q.facts || {}, answers = q.type === 'num' ? [q.numAns] :
+      q.type === 'mc' ? [q.opts[q.answer]] : q.expected;
+    const same = expected => JSON.stringify([...answers]) === JSON.stringify(expected);
+    if (title === 'Number Square to 110' && (!same([...f.hidden]) ||
+        !Array.from({ length: 10 }, (_, k) => k + 101).every(n => answers.includes(n)))) fail('Exam number square misses the 101–110 extension');
+    if (title === 'Compare Two Numbers' && (!same([String(Math.max(f.a, f.b))]) ||
+        Math.min(f.a, f.b) < 10 || Math.max(f.a, f.b) > 99)) fail('Exam comparison answer or range');
+    if (title === 'Order the Caterpillar' && (!same([...f.numbers].sort((a, b) => a - b)) ||
+        new Set(f.numbers).size !== f.numbers.length)) fail('Exam ordering answer');
+    if (['Peg Bonds to 10', 'Cube Bonds to 20'].includes(title) &&
+        (!same([f.first, f.second]) || f.first + f.second !== f.total)) fail('Exam visual bond answer');
+    if (title === 'Dot Cards to 10' && !same([10 - f.known, 10 - f.known])) fail('Exam dot-card answer or equation');
+    if (title === 'Addition Facts to 10' && (f.a + f.b !== f.total || f.total > 10 ||
+        !same([f.blank === 0 ? f.total - f.b : f.blank === 1 ? f.total - f.a : f.a + f.b]))) fail('Exam addition answer');
+    if (title === 'Addition Table') {
+      const sums = [];
+      for (const row of f.rows) for (const column of f.columns) if (row + column <= 10) sums.push(row + column);
+      if (!same(sums) || sums.length !== 15) fail('Exam table answers');
+    }
+    if (title === 'Missing Bonds to 20' && (f.a + f.b !== 20 ||
+        !same([f.blankFirst ? 20 - f.b : 20 - f.a]))) fail('Exam bond-to-20 answer');
+    if (title === 'Subtraction Bonds' && (f.whole > 10 || f.whole - f.take !== f.left ||
+        !same([f.blank === 0 ? f.take + f.left : f.blank === 1 ? f.whole - f.left : f.whole - f.take]))) fail('Exam subtraction answer');
+    if (title === 'Double the Cubes' && (f.number < 5 || f.number > 15 || !same([2 * f.number]))) fail('Exam doubles answer');
+  }
+}
+const acceptsExam = vm.runInContext('examIsCorrect', ctx), thinkExam = vm.runInContext('examThink', ctx);
+if (!acceptsExam(thinkExam(2), [1, 11]) || acceptsExam(thinkExam(2), [20, 29])) fail('Nine-between challenge accepts a wrong gap');
+if (!acceptsExam(thinkExam(4), [2, 3, 5]) || acceptsExam(thinkExam(4), [2, 2, 6])) fail('Three cards must be distinct and total ten');
+if (acceptsExam(thinkExam(3), [3, 7, 4, 6, 2, 8, 5, 5])) fail('New pairs challenge accepts already-used pairs');
+if (!acceptsExam(thinkExam(8), [10, 5]) || acceptsExam(thinkExam(8), [8, 2])) fail('Create a subtraction must have answer five');
+const higherQuestion = thinkExam(0);
+if (!acceptsExam(higherQuestion, [99]) || acceptsExam(higherQuestion, [higherQuestion.facts.n])) fail('Higher-number challenge validation');
+
+// Every paper covers all ten pages, and a new paper avoids the last paper's questions.
+const makePaper = vm.runInContext('makeMockPaper', ctx);
+const gradePaper = vm.runInContext('gradeMockPaper', ctx);
+const validateMock = vm.runInContext('isMockExamRecord', ctx);
+for (const length of [15, 30, 50]) {
+  const paper = makePaper(length), keys = new Set(paper.map(item => item.key));
+  const retake = makePaper(length, [...keys]);
+  const pages = new Set(paper.map(item => item.question.sourcePage));
+  if (paper.length !== length || pages.size !== 10 || keys.size !== length ||
+      retake.some(item => keys.has(item.key))) fail('Mock exam coverage or repetition at length ' + length);
+  const drafts = paper.map(({ question: q }) => {
+    const draft = { fields: [], chosen: [], dots: [], choice: q.answer };
+    if (q.type === 'num') draft.fields = [String(q.numAns)];
+    else if (q.kind === 'dots') {
+      draft.dots = Array.from({ length: q.expected[0] }, (_, i) => i + 1);
+      draft.fields = [String(q.expected[1])];
+    } else if (q.kind === 'order') draft.chosen = q.expected;
+    else if (q.type === 'exam') draft.fields = q.expected.map(String);
+    return draft;
+  });
+  drafts[1] = null;
+  const results = gradePaper(paper, drafts, 23);
+  if (!validateMock(JSON.parse(JSON.stringify(results))) ||
+      results.misses.length !== 1 || results.misses[0].number !== 2 ||
+      results.topics.reduce((sum, item) => sum + item.correct, 0) !== length - 1) fail('Mock exam scoring or saved result');
+}
 
 // ---------- 3. Rules for specific games ----------
 // Middle Sound: no wrong choice may spell another real word, and there must be at least 2 wrong choices.
