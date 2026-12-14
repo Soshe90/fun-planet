@@ -2,6 +2,7 @@
 'use strict';
 
 const MOCK_LENGTHS = [[15, 'Quick Exam'], [30, 'Standard Exam'], [50, 'Full Exam']];
+const PRACTICE_LENGTHS = [10, 20, 40];
 const MOCK_TOPICS = [
   ['Missing numbers', 'Number Square to 110', i => examNumberSquare(i, true)],
   ['Comparing numbers', 'Compare Two Numbers', examCompare],
@@ -12,32 +13,48 @@ const MOCK_TOPICS = [
   ['Cube bonds to 20', 'Cube Bonds to 20', () => examCubeBond(rnd(6))],
   ['Missing bonds to 20', 'Missing Bonds to 20', examTwenty],
   ['Subtraction bonds', 'Subtraction Bonds', i => examSubtract([2, 7, 0, 6, 8][i % 5])],
-  ['Doubling', 'Double the Cubes', examDouble]
+  ['Doubling', 'Double the Cubes', examDouble],
+  ['Before, after and between', 'Number Train', () => genNear(0)],
+  ['Tens and ones', 'Tens & Ones', i => genTens(i % 8)],
+  ['Patterns', 'Pattern Party', i => genPattern(i % 2 ? 6 : 0)],
+  ['Telling the time', 'Clock Time', () => genClock(4)],
+  ['Word problems', 'Story Problems', () => genStory(0)]
 ];
+const WORKBOOK_TOPICS = MOCK_TOPICS.slice(0, 10).map((_, i) => i);
+const ALL_MATH_TOPICS = MOCK_TOPICS.map((_, i) => i);
 
-function mockQuestion(topic, variant, used) {
+function mockQuestion(topic, variant, used, previous, lastKey) {
   const generate = MOCK_TOPICS[topic][2];
-  let question, key;
-  for (let attempt = 0; attempt < 200; attempt++) {
-    question = generate(variant);
-    key = JSON.stringify([topic, question.text, question.expected, question.numAns, question.opts?.slice().sort(),
-      question.facts?.row, question.facts?.column]);
-    if (!used.has(key)) break;
+  let best, bestRank = -1;
+  for (let attempt = 0; attempt < 100; attempt++) {
+    const question = generate(variant);
+    const identity = [topic, question.text, question.expected, question.numAns, question.opts?.slice().sort(),
+      question.facts?.row, question.facts?.column];
+    if (topic === 12) identity.push(question.vis);
+    const key = JSON.stringify(topic === 13 ? [topic, question.opts[question.answer]] : identity);
+    // Keep the paper varied first, then prefer examples absent from the previous paper.
+    const rank = key === lastKey ? 0 : 1 + (used.has(key) ? 0 : 2) + (previous.has(key) ? 0 : 1);
+    if (rank > bestRank) { best = { question, topic, variant, key }; bestRank = rank; }
+    if (rank === 4) break;
   }
-  used.add(key);
-  return { question, topic, variant, key };
+  used.add(best.key);
+  return best;
 }
 
-function makeMockPaper(length, previousKeys = []) {
-  // Keep a core question from every topic even in the quick paper.
-  const topics = MOCK_TOPICS.map((_, i) => i), counts = topics.map(() => 0);
-  // Include both chart and equation formats, and give extra space to bonds and subtraction in the quick paper.
-  const priority = [0, 5, 7, 8];
-  const order = [...topics, ...priority, ...shuffle(topics.filter(topic => !priority.includes(topic)))];
+function makeMockPaper(length, previousKeys = [], topics = WORKBOOK_TOPICS) {
+  if (!topics.length) throw new Error('Choose at least one maths topic');
+  const counts = MOCK_TOPICS.map(() => 0);
+  const priority = [0, 5, 7, 8].filter(topic => topics.includes(topic));
+  const first = length < topics.length ? shuffle(topics) : topics;
+  const order = [...first, ...priority, ...shuffle(topics.filter(topic => !priority.includes(topic)))];
   while (order.length < length) order.push(...shuffle(topics));
-  const used = new Set(previousKeys);
+  const previous = new Set(previousKeys), used = new Set(), lastByTopic = new Map();
   const variants = [rnd(2), rnd(4), rnd(2), 0, rnd(2), rnd(2), 0, rnd(2), 0, 0];
-  return shuffle(order.slice(0, length).map(topic => mockQuestion(topic, variants[topic] + counts[topic]++, used)));
+  return shuffle(order.slice(0, length)).map(topic => {
+    const entry = mockQuestion(topic, (variants[topic] || 0) + counts[topic]++, used, previous, lastByTopic.get(topic));
+    lastByTopic.set(topic, entry.key);
+    return entry;
+  });
 }
 
 function mockAnswerStatus(q, draft) {
@@ -57,6 +74,7 @@ function mockAnswerText(q, answers) {
   if (q.kind === 'dots') return `${answers[0]} dots and ${answers[1]} in the equation`;
   return (q.type === 'mc' ? [q.opts[answers[0]]] : answers).join(', ');
 }
+const mockPlainText = value => value.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 function gradeMockPaper(paper, drafts, elapsed = null) {
   const topics = MOCK_TOPICS.map(() => ({ correct: 0, total: 0 })), misses = [];
   paper.forEach(({ question, topic, variant, key }, index) => {
@@ -65,12 +83,14 @@ function gradeMockPaper(paper, drafts, elapsed = null) {
     topics[topic].total++;
     if (right) { topics[topic].correct++; return; }
     const expected = question.type === 'exam' ? question.expected : [question.numAns ?? question.answer];
-    let prompt = question.text.replace('[?]', '□');
+    let prompt = mockPlainText(question.text.replace('[?]', '□'));
     if (question.kind === 'order') prompt += ' ' + question.numbers.join(', ');
     if (question.type === 'mc') prompt += ' ' + question.opts.join(' or ') + '?';
     if (question.kind === 'dots') prompt += ` The given card has ${question.known} dots.`;
+    if (topic === 12 && question.vis) prompt += ' ' + mockPlainText(question.vis);
+    const explanation = mockPlainText(question.reveal || question.fact || '');
     misses.push({ topic, variant, key, number: index + 1, prompt, submitted: complete ? mockAnswerText(question, answers) : '',
-      solution: mockAnswerText(question, expected), explanation: question.reveal || '' });
+      solution: mockAnswerText(question, expected), explanation });
   });
   return { size: paper.length, topics, misses, elapsed, keys: paper.map(entry => entry.key) };
 }
@@ -78,12 +98,12 @@ function gradeMockPaper(paper, drafts, elapsed = null) {
 function isMockExamRecord(value) {
   return isRecord(value) && MOCK_LENGTHS.some(([size]) => size === value.size) &&
     (value.elapsed === null || isCount(value.elapsed)) &&
-    Array.isArray(value.topics) && value.topics.length === MOCK_TOPICS.length &&
+    Array.isArray(value.topics) && [WORKBOOK_TOPICS.length, MOCK_TOPICS.length].includes(value.topics.length) &&
     value.topics.every(topic => isRecord(topic) && isCount(topic.total) && isCount(topic.correct) && topic.correct <= topic.total) &&
     value.topics.reduce((sum, topic) => sum + topic.total, 0) === value.size &&
     Array.isArray(value.keys) && value.keys.length === value.size && value.keys.every(key => typeof key === 'string') &&
     Array.isArray(value.misses) && value.misses.length === value.topics.reduce((sum, topic) => sum + topic.total - topic.correct, 0) &&
-    value.misses.every(miss => isRecord(miss) && isCount(miss.topic) && miss.topic < MOCK_TOPICS.length &&
+    value.misses.every(miss => isRecord(miss) && isCount(miss.topic) && miss.topic < value.topics.length &&
       isCount(miss.variant) && isCount(miss.number) && miss.number >= 1 && miss.number <= value.size &&
       ['key', 'prompt', 'submitted', 'solution', 'explanation'].every(field => typeof miss[field] === 'string'));
 }
@@ -112,7 +132,8 @@ function mockMistakeReview(result) {
 }
 function mockParentProgress() {
   const practised = MOCK_TOPICS.filter(([, mode], index) =>
-    S.stats?.['exam|' + mode]?.n > 0 || (index === 5 && S.stats?.['exam|Addition Table']?.n > 0)).length;
+    S.stats?.[(index < WORKBOOK_TOPICS.length ? 'exam|' : 'math|') + mode]?.n > 0 ||
+    (index === 5 && S.stats?.['exam|Addition Table']?.n > 0)).length;
   if (!practised && !S.mockExam) return '';
   return `<section class="card mock-progress"><h2>Math exam progress</h2>
     <p>Practice completed in ${practised} of ${MOCK_TOPICS.length} topics.</p>
@@ -121,23 +142,94 @@ function mockParentProgress() {
       '<p>Complete a mock exam to see a score for each topic.</p>'}</section>`;
 }
 
-function showMockExamMenu() {
+let mathTopicSet = 'workbook', customMathTopics = [...WORKBOOK_TOPICS];
+function showMathRoundMenu(practice) {
   go(); BACK = () => worldMenu('exam');
-  main.innerHTML = `${topbar('🧮 Mock Exam', 'var(--math)')}<section class="card mock-progress">
-    <p>Choose a length, then review your answers before submitting. You’ll see your score and explanations after you finish.</p>
-    <label class="mock-timer"><input type="checkbox" id="mock-timed"> Show an elapsed timer</label>
-    <div class="modes">${MOCK_LENGTHS.map(([length, name]) =>
-      `<button class="mode" data-mock-length="${length}"><span class="mode-txt"><span class="mode-t">${name}</span><small>${length} questions</small></span></button>`).join('')}</div>
-    ${S.mockExam ? '<div class="actions"><button class="btn" id="mock-last">Last exam results</button></div>' : ''}
+  const title = practice ? '🧮 Mixed Practice' : '🧮 Mock Exam';
+  const lengths = practice ? PRACTICE_LENGTHS.map(size => [size, 'Practise ' + size + ' questions']) : MOCK_LENGTHS;
+  main.innerHTML = `${topbar(title, 'var(--math)')}<section class="card mock-progress">
+    <p>${practice ? 'Choose topics for a fresh round. Check each answer as you go.' :
+      'Choose topics and a length. Review your answers before submitting to see your score and explanations.'}</p>
+    <label class="mock-mix-label" for="mock-topic-set">Topics</label>
+    <select id="mock-topic-set" class="field">
+      <option value="workbook">School workbook (10 topics)</option>
+      <option value="all">All maths (15 topics)</option>
+      <option value="custom">Choose topics</option>
+    </select>
+    <fieldset id="mock-custom-topics" class="mock-custom-topics" hidden>
+      <legend>Choose one or more topics</legend>
+      <div class="mock-topic-controls"><button class="btn" id="mock-select-all">Select all</button>
+      <button class="btn" id="mock-select-none">Clear selection</button></div>
+      <div class="mock-topic-choices">${MOCK_TOPICS.map(([name], i) => `<label>
+        <input type="checkbox" value="${i}"${customMathTopics.includes(i) ? ' checked' : ''}> ${name}</label>`).join('')}</div>
+      <p id="mock-selection-count" role="status"></p>
+    </fieldset>
+    ${practice ? '' : '<label class="mock-timer"><input type="checkbox" id="mock-timed"> Show an elapsed timer</label>'}
+    <div class="modes">${lengths.map(([length, name]) =>
+      `<button class="mode" data-mock-length="${length}"><span class="mode-txt"><span class="mode-t">${name}</span>${practice ? '' : `<small>${length} questions</small>`}</span></button>`).join('')}</div>
+    ${!practice && S.mockExam ? '<div class="actions"><button class="btn" id="mock-last">Last exam results</button></div>' : ''}
   </section>`;
-  main.querySelectorAll('[data-mock-length]').forEach(button => button.onclick = () => {
-    startMockExam(+button.dataset.mockLength, $('#mock-timed').checked);
+  const picker = $('#mock-topic-set'), fieldset = $('#mock-custom-topics');
+  const checks = [...fieldset.querySelectorAll('input')], buttons = [...main.querySelectorAll('[data-mock-length]')];
+  const selected = () => mathTopicSet === 'custom' ? customMathTopics : mathTopicSet === 'all' ? ALL_MATH_TOPICS : WORKBOOK_TOPICS;
+  function update() {
+    mathTopicSet = picker.value;
+    customMathTopics = checks.filter(input => input.checked).map(input => +input.value);
+    fieldset.hidden = mathTopicSet !== 'custom';
+    $('#mock-selection-count').textContent = customMathTopics.length ?
+      `${customMathTopics.length} of ${MOCK_TOPICS.length} topics selected` : 'Choose at least one topic to start.';
+    buttons.forEach(button => { button.disabled = selected().length === 0; });
+  }
+  picker.value = mathTopicSet;
+  picker.onchange = update;
+  checks.forEach(input => { input.onchange = update; });
+  function setAll(checked) {
+    checks.forEach(input => { input.checked = checked; });
+    update();
+  }
+  $('#mock-select-all').onclick = () => setAll(true);
+  $('#mock-select-none').onclick = () => setAll(false);
+  update();
+  buttons.forEach(button => button.onclick = () => {
+    const length = +button.dataset.mockLength;
+    const topics = selected().slice();
+    if (practice) startMixedPractice(length, topics);
+    else startMockExam(length, $('#mock-timed').checked, topics);
   });
-  if (S.mockExam) $('#mock-last').onclick = () => showMockResults(S.mockExam);
+  if (!practice && S.mockExam) $('#mock-last').onclick = () => showMockResults(S.mockExam);
 }
 
-function startMockExam(length, timed) {
-  const paper = makeMockPaper(length, S.mockExam?.keys), drafts = [];
+function showMockExamMenu() { showMathRoundMenu(false); }
+function showMixedPracticeMenu() { showMathRoundMenu(true); }
+
+let lastPracticeKeys = [];
+function startMixedPractice(length, topics) {
+  let paper;
+  runQuiz({
+    title: '🧮 Mixed Practice', col: 'var(--math)', back: showMixedPracticeMenu, rounds: length,
+    makeGen: () => {
+      paper = makeMockPaper(length, lastPracticeKeys, topics);
+      lastPracticeKeys = paper.map(entry => entry.key);
+      return index => paper[index].question;
+    },
+    onResults: answers => {
+      const counts = new Map();
+      paper.forEach(({ topic }, index) => {
+        const totals = counts.get(topic) || { score: 0, rounds: 0 };
+        totals.rounds++;
+        if (answers[index]) totals.score++;
+        counts.set(topic, totals);
+      });
+      for (const [topic, { score, rounds }] of counts) {
+        const game = { k: topic < WORKBOOK_TOPICS.length ? 'exam' : 'math', t: MOCK_TOPICS[topic][1] };
+        recordRound(score, rounds, game);
+      }
+    }
+  });
+}
+
+function startMockExam(length, timed, topics) {
+  const paper = makeMockPaper(length, S.mockExam?.keys, topics), drafts = [];
   const started = Date.now();
   const elapsed = () => Math.max(0, Math.floor((Date.now() - started) / 1000));
   let timer;
@@ -195,14 +287,24 @@ function showMockResults(result) {
   go(); BACK = showMockExamMenu;
   main.innerHTML = `${topbar('Mock Exam Results', 'var(--math)')}<section class="card mock-progress">${mockExamSummary(result)}
     <div class="actions">${result.misses.length ? '<button class="btn btn-primary" id="mock-retry">Retry Mistakes</button>' : ''}
+    <button class="btn" id="mock-practise-topics">Practise these topics</button>
     <button class="btn" id="mock-new">Start a new exam</button></div></section>${mockMistakeReview(result)}`;
+  $('#mock-practise-topics').onclick = () => {
+    mathTopicSet = 'custom';
+    customMathTopics = result.topics.flatMap(({ total }, index) => total ? [index] : []);
+    showMixedPracticeMenu();
+  };
   $('#mock-new').onclick = showMockExamMenu;
   if (result.misses.length) $('#mock-retry').onclick = () => {
     PLAYING = null;
     runQuiz({ title: '🧮 Retry Mistakes', col: 'var(--math)', back: () => showMockResults(result), rounds: result.misses.length,
       makeGen: () => {
-        const used = new Set(result.keys);
-        const fresh = result.misses.map(({ topic, variant }) => mockQuestion(topic, variant, used).question);
+        const used = new Set(), previous = new Set(result.keys), lastByTopic = new Map();
+        const fresh = result.misses.map(({ topic, variant }) => {
+          const entry = mockQuestion(topic, variant, used, previous, lastByTopic.get(topic));
+          lastByTopic.set(topic, entry.key);
+          return entry.question;
+        });
         return index => fresh[index];
       }
     });

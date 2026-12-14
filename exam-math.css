@@ -34,6 +34,15 @@ button.exam-dot{cursor:pointer}
 .mock-progress,.mock-review{margin-top:var(--s3)}
 .mock-timer{display:flex;align-items:center;gap:var(--s2);min-height:48px;margin:var(--s2) 0}
 .mock-timer input{width:22px;height:22px;accent-color:var(--math)}
+.mock-mix-label{display:block;margin-top:var(--s3);font-weight:700}
+#mock-topic-set{margin-bottom:var(--s3);width:100%}
+.mock-custom-topics{min-width:0;margin:0 0 var(--s3);padding:var(--s2);border:1px solid var(--line);border-radius:var(--r-sm)}
+.mock-topic-controls,.mock-topic-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:var(--s2);margin-bottom:var(--s2)}
+.mock-topic-controls .btn{padding:var(--s1)}
+.mock-topic-choices label{display:flex;align-items:center;gap:var(--s2);min-height:44px}
+.mock-topic-choices input{width:21px;height:21px;flex:none;accent-color:var(--math)}
+#mock-selection-count{margin:0}
+[data-mock-length]:disabled{opacity:.6;cursor:default;box-shadow:none}
 .mock-actions{flex-wrap:wrap;max-width:none}
 .mock-actions .btn{flex:0 1 auto}
 .mock-question-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:var(--s2)}

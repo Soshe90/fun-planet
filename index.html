@@ -1558,9 +1558,9 @@ let PLAYING = null, pzTab = 'progress', pzWeak = [];
 // when renaming a game, keep its old title as `id` so past results stay linked (tools/check.js warns if you forget).
 const modeId = m => m.id || m.t;
 function play(k, m, back) { PLAYING = { k, t: modeId(m) }; m.run(back); }
-function recordRound(score, rounds) {
-  if (!PLAYING) return;
-  const all = S.stats || (S.stats = {}), id = PLAYING.k + '|' + PLAYING.t, st = all[id] || (all[id] = { n: 0, ok: 0, q: 0 });
+function recordRound(score, rounds, game = PLAYING) {
+  if (!game) return;
+  const all = S.stats || (S.stats = {}), id = game.k + '|' + game.t, st = all[id] || (all[id] = { n: 0, ok: 0, q: 0 });
   st.n++; st.ok += score; st.q += rounds; st.lastOk = score; st.lastQ = rounds; st.last = Date.now(); save();
 }
 const pct = (ok, q) => Math.round(ok / q * 100) + '%';
@@ -1822,7 +1822,9 @@ function runQuiz(cfg) {
     renderQuestion(gen(i), $('#qc'), ok => { res[i] = ok; if (ok) { score++; addStars(1); } i++; next(); });
   }
   function results() {
-    keyHandler = null; recordRound(score, rounds);
+    keyHandler = null;
+    if (cfg.onResults) cfg.onResults(res);
+    else recordRound(score, rounds);
     const p = score / rounds, tr = p === 1 ? '🏆' : p >= .7 ? '🥇' : p >= .4 ? '🥈' : '🥉';
     const msg = p === 1 ? `PERFECT, ${S.name}! You are a SUPERSTAR! 🤩` : p >= .7 ? 'Amazing work! Your brain is on fire! 🔥' : p >= .4 ? 'Good job! Practice makes you stronger! 💪' : 'Nice try! Every try makes your brain grow! 🌱';
     main.innerHTML = `${topbar(cfg.title, cfg.col)}<div class="card center"><div class="trophy">${tr}</div><div class="score">${score} / ${rounds}</div><div class="score-stars" aria-hidden="true">${Array(score).fill('⭐').join(' ') || '🌱'}</div><h2>${msg}</h2></div>${practiceCard(cfg.practice)}<div class="actions"><button class="btn btn-primary" id="again">🔁 Play again</button><button class="btn" onclick="BACK()">🗺️ Back</button></div>`;
@@ -2127,11 +2129,14 @@ function surprise() {
 function worldMenu(k) {
   go(); const w = WORLDS[k]; BACK = home; const back = () => worldMenu(k);
   main.innerHTML = `${topbar(`${w.ico} <span class="${k === 'ar' ? 'ar' : ''}">${w.title}</span>`, w.col)}
-    ${k === 'exam' ? '<div class="actions start"><button class="btn btn-primary" id="mock-menu">📝 Mock Exam</button></div><h2 class="section">Practise by topic</h2>' : ''}
+    ${k === 'exam' ? '<div class="actions row mock-actions"><button class="btn btn-primary" id="mixed-practice-menu">🧮 Mixed Practice</button><button class="btn" id="mock-menu">📝 Mock Exam</button></div><h2 class="section">Practise by topic</h2>' : ''}
     <div class="modes" style="--c:${w.col}">${w.modes.map((m, j) => `<button class="mode ${k === 'ar' ? 'ar' : ''}" data-j="${j}"><span class="ico" aria-hidden="true">${m.ico}</span><span class="mode-txt"><span class="mode-t">${m.t}</span><small>${m.s}</small>${m.nw || m.tag ? `<span class="tags">${m.nw ? '<span class="tag nw">NEW</span>' : ''}${m.tag ? '<span class="tag">TRICKY</span>' : ''}</span>` : ''}</span><span class="chev" aria-hidden="true">›</span></button>`).join('')}</div>
   ${k === 'ar' && !hasArVoice() ? '<div class="note">🔊 To hear Arabic words, this device needs an Arabic voice. A grown-up can add one in the device\'s language or speech settings.<div lang="ar" dir="rtl">🔊 لسماع الكلمات العربية، يحتاج هذا الجهاز إلى صوت عربي. يمكن لأحد الكبار إضافته من إعدادات اللغة أو النطق في الجهاز.</div></div>' : ''}`;
   main.querySelectorAll('.mode').forEach(b => b.onclick = () => { sfx.pop(); play(k, w.modes[+b.dataset.j], back); });
-  if (k === 'exam') $('#mock-menu').onclick = showMockExamMenu;
+  if (k === 'exam') {
+    $('#mock-menu').onclick = showMockExamMenu;
+    $('#mixed-practice-menu').onclick = showMixedPracticeMenu;
+  }
   say(pick(['Pick a game! 🎮', 'Ooh, this is my favourite! 🤩', 'Let\'s gooo! 🚀']));
 }
 function stickerBook() {

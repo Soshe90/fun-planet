@@ -209,7 +209,9 @@ async function main() {
       } else if (q.kind === 'dots') {
         for (let i = 1; i <= q.expected[0]; i++) document.querySelector('[data-dot="' + i + '"]').click();
         document.querySelector('[data-exam-field="0"]').value = wrong ? q.expected[1] + 1 : q.expected[1];
-      } else q.expected.forEach((n, i) => { document.querySelector('[data-exam-field="' + i + '"]').value = wrong ? n + 1 : n; });
+      } else q.expected.forEach((n, i) => {
+        document.querySelector('[data-exam-field="' + i + '"]').value = wrong ? (n === q.max ? n - 1 : n + 1) : n;
+      });
     };
     for (const [index, { question }] of paper.entries()) {
       if (index !== 1) write(question, index === 0 || index === 2);
@@ -243,6 +245,53 @@ async function main() {
     home();
   })()`);
   console.log('PASS: mock exam hides marking, keeps edits, grades skipped answers, explains mistakes and retries with new numbers.');
+  await evaluate(`(() => {
+    const check = (value, message) => { if (!value) throw Error(message); };
+    let paper;
+    const generate = makeMockPaper;
+    makeMockPaper = (...args) => { paper = generate(...args); return paper; };
+    const choose = value => {
+      const picker = document.querySelector('#mock-topic-set');
+      picker.value = value;
+      picker.dispatchEvent(new Event('change'));
+    };
+    showMockExamMenu();
+    choose('all');
+    document.querySelector('[data-mock-length="15"]').click();
+    check(new Set(paper.map(entry => entry.topic)).size === 15, 'All maths exam omitted topics');
+    BACK();
+    showMockResults(S.mockExam);
+    document.querySelector('#mock-practise-topics').click();
+    check(document.querySelector('#mock-topic-set').value === 'custom' &&
+      document.querySelectorAll('#mock-custom-topics input:checked').length === 10, 'Practice did not inherit exam topics');
+    document.querySelector('#mock-select-none').click();
+    check(document.querySelector('[data-mock-length="10"]').disabled, 'An empty topic set can start');
+    document.querySelector('#mock-custom-topics input[value="10"]').click();
+    document.querySelector('#mock-custom-topics input[value="13"]').click();
+    check(document.documentElement.scrollWidth <= innerWidth, 'Topic picker overflows the phone view');
+    document.querySelector('[data-mock-length="10"]').click();
+    check(paper.length === 10 && new Set(paper.map(entry => entry.topic)).size === 2 &&
+      paper.every(entry => [10, 13].includes(entry.topic)), 'Mixed practice used unselected topics');
+    for (const entry of paper) {
+      const q = entry.question;
+      check(window.testQuestion === q, 'Different question rendered');
+      if (q.type === 'mc') document.querySelector('#ansArea [data-k="' + q.answer + '"]').click();
+      else {
+        for (const digit of String(q.numAns)) document.querySelector('[data-d="' + digit + '"]').click();
+        document.querySelector('[data-d="ok"]').click();
+      }
+      check(document.querySelector('#nextQ'), 'Practice did not give immediate feedback');
+      document.querySelector('#nextQ').click();
+    }
+    check(document.querySelector('.score').textContent === '10 / 10', 'Practice score is wrong');
+    check(S.stats['math|Number Train'].lastQ === 5 && S.stats['math|Clock Time'].lastQ === 5, 'Practice did not save per topic');
+    const used = new Set(paper.map(entry => entry.key));
+    document.querySelector('#again').click();
+    check(paper.every(entry => !used.has(entry.key)), 'Practice replay reused its last round');
+    makeMockPaper = generate;
+    home();
+  })()`);
+  console.log('PASS: all-maths exams, custom topic selection, practice from results, instant feedback and fresh practice replays.');
   if (screenshotDir) {
     await evaluate('showMockExamMenu()');
     const menu = await call('Page.captureScreenshot', { captureBeyondViewport: true });
@@ -263,14 +312,14 @@ async function main() {
   await evaluate('navigator.serviceWorker.ready.then(() => true)');
   await call('Page.reload');
   await ready();
-  assert.equal(await evaluate('Object.keys(S.stats).length'), 3 + examCount);
+  assert.equal(await evaluate('Object.keys(S.stats).length'), 5 + examCount);
   assert.equal(await evaluate('S.mockExam.size'), 15);
   assert.equal(await evaluate('!!navigator.serviceWorker.controller'), true);
   await call('Network.enable');
   await call('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });
   await call('Page.reload');
   await ready();
-  assert.equal(await evaluate('Object.keys(S.stats).length'), 3 + examCount);
+  assert.equal(await evaluate('Object.keys(S.stats).length'), 5 + examCount);
   assert.equal(await evaluate("typeof examNumberSquare === 'function' && !!document.querySelector('#start-exam')"), true);
   assert.equal(await evaluate("fetch('exam-math.css').then(r => r.ok)"), true);
   assert.equal(await evaluate("S.mockExam.size === 15 && typeof startMockExam === 'function'"), true);

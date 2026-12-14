@@ -256,7 +256,7 @@ function examAnswerEditor(q, area, isLocked, draft = {}) {
     updateCount();
   } else if (q.type === 'mc') {
     area.innerHTML = '<div class="opts">' + q.opts.map((value, index) =>
-      `<button class="opt" data-mock-choice="${index}" aria-pressed="${draft.choice === index}">${value}</button>`).join('') + '</div>';
+      `<button class="opt ${q.optCls || ''}" data-mock-choice="${index}" aria-pressed="${draft.choice === index}">${value}</button>`).join('') + '</div>';
     area.querySelectorAll('[data-mock-choice]').forEach(button => {
       button.onclick = () => {
         if (isLocked()) return;

@@ -144,6 +144,23 @@ for (const length of [15, 30, 50]) {
       results.topics.reduce((sum, item) => sum + item.correct, 0) !== length - 1) fail('Mock exam scoring or saved result');
 }
 
+const allMathTopics = vm.runInContext('ALL_MATH_TOPICS', ctx);
+const expandedPaper = makePaper(15, [], allMathTopics);
+if (new Set(expandedPaper.map(item => item.topic)).size !== 15 ||
+    !expandedPaper.filter(item => item.topic >= 10).every(({ question }) =>
+      question.type === 'mc' ? Number.isInteger(question.answer) && question.answer < question.opts.length :
+      question.type === 'num' && Number.isInteger(question.numAns) && question.numAns >= 0 && question.numAns < 100)) {
+  fail('Expanded mock exam does not cover all topics with valid responses');
+}
+if (!validateMock(JSON.parse(JSON.stringify(gradePaper(expandedPaper, []))))) fail('Expanded exam results cannot be reloaded');
+const workbookPaper = makePaper(15);
+const olderResult = gradePaper(workbookPaper, []);
+olderResult.topics = olderResult.topics.slice(0, 10);
+if (!validateMock(olderResult)) fail('Existing ten-topic exam records are no longer accepted');
+const narrowPaper = makePaper(50, [], [9]);
+if (narrowPaper.length !== 50 || narrowPaper.some((item, index) =>
+  item.topic !== 9 || item.key === narrowPaper[index - 1]?.key)) fail('Single-topic long exam repeats consecutive questions');
+
 // ---------- 3. Rules for specific games ----------
 // Middle Sound: no wrong choice may spell another real word, and there must be at least 2 wrong choices.
 const cvcWords = vm.runInContext("CVC_WORDS", ctx);
