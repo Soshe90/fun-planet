@@ -13,13 +13,13 @@ const QUESTIONS_PER_GAME = 300;
 // Each exception is an explicit non-quiz screen. A broken quiz must never silently disappear.
 const NON_QUIZ_MODES = new Set([
   'en|Write BIG letters', 'en|Write small letters', 'en|Write words', 'en|Read, Say & Write',
-  'ar|اكتب الحروف', 'ar|اكتب الكلمات', 'math|Write Numbers', 'math|Speed Race',
+  'ar|اكتب الحروف', 'ar|اكتب الكلمات', 'isl|اكتب كلمات إسلامية', 'math|Write Numbers', 'math|Speed Race',
   'lv4|Printable book'
 ]);
 
 // ---------- 1. The game script loads ----------
 const html = read('index.html');
-const js = [read('exam-math.js'), read('mock-exam.js'), ...[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1])].join('\n');
+const js = [read('exam-math.js'), read('mock-exam.js'), read('islamic.js'), ...[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1])].join('\n');
 // A do-nothing stand-in for the browser, enough for the game to start without a screen.
 const stub = new Proxy(function () {}, {
   get: (t, k) => k === Symbol.toPrimitive ? () => '' : k === 'length' ? 0 : stub,

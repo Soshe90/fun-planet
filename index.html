@@ -24,7 +24,7 @@
   /* colour: neutrals */
   --ink:#1f2340;--ink-2:#5a607a;--line:#e6e0d2;--canvas:#fbf6ec;--surface:#fff;--sunken:#f3efe5;--edge:#d8d2c3;
   /* colour: subjects (all pass 4.5:1 under white text) */
-  --en:#cf3068;--ar:#1a8450;--math:#2f6fe0;--sci:#bf540a;--lv4:#7446e8;
+  --en:#cf3068;--ar:#1a8450;--math:#2f6fe0;--sci:#bf540a;--lv4:#7446e8;--isl:#0b7285;
   /* colour: roles */
   --brand:#cf3068;
   --info:#2f6fe0;--info-tint:#eaf1ff;--info-edge:#bcd0f5;--info-ink:#1f4fae;
@@ -129,7 +129,7 @@ h1.title{font-size:var(--t-xl);line-height:1.15}
 .worlds{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--s3)}
 .world{--c:var(--lv4);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:136px;padding:var(--s4) var(--s2);border-radius:var(--r-lg);border-color:var(--c);background:var(--c);box-shadow:0 var(--key) 0 rgba(0,0,0,.25);color:#fff;font-size:1.25rem;font-weight:700;line-height:1.2;text-align:center}
 @supports (background:color-mix(in srgb,red,blue)){.world{box-shadow:0 var(--key) 0 color-mix(in srgb,var(--c) 72%,#000)}}
-.world[data-k=en]{--c:var(--en)}.world[data-k=ar]{--c:var(--ar)}.world[data-k=math]{--c:var(--math)}.world[data-k=sci]{--c:var(--sci)}.world[data-k=lv4]{--c:var(--lv4)}
+.world[data-k=en]{--c:var(--en)}.world[data-k=ar]{--c:var(--ar)}.world[data-k=math]{--c:var(--math)}.world[data-k=sci]{--c:var(--sci)}.world[data-k=lv4]{--c:var(--lv4)}.world[data-k=isl]{--c:var(--isl)}
 .world .ico{font-size:48px;line-height:1.1}
 .world small{font-size:var(--t-xs);font-weight:400}
 .world:last-child:nth-child(odd){grid-column:1/-1;flex-direction:row;gap:var(--s3);min-height:88px;text-align:start}
@@ -370,7 +370,7 @@ canvas#tc{display:block;width:auto;max-width:min(100%,860px);max-height:max(220p
   .starter .btn{width:auto}
 }
 @media (min-width:820px){
-  .worlds{grid-template-columns:repeat(5,1fr)}
+  .worlds{grid-template-columns:repeat(4,1fr)}
   .world:last-child:nth-child(odd){grid-column:auto;flex-direction:column;min-height:136px;text-align:center}
   .world:last-child:nth-child(odd) .wtxt{align-items:center}
   .modes{grid-template-columns:repeat(3,1fr)}
@@ -397,6 +397,15 @@ canvas#tc{display:block;width:auto;max-width:min(100%,860px);max-height:max(220p
   .card:has(> canvas#tc) .tbtns.sub .tb{padding:0 var(--s3)}
   .hero{margin-top:0}
 }
+/* ---------- Islamic Education: ayat and whole-word tiles ---------- */
+.ayah-text{display:inline-block;font-family:var(--font-ar);font-size:1.75rem;line-height:1.9;font-weight:700}
+.reveal .ayah-text{font-size:1.5rem}
+.opt.ayah{font-size:1.5rem;line-height:1.8;font-family:var(--font-ar);direction:rtl;min-height:64px}
+.opts.opts:has(> .ayah){grid-template-columns:1fr}
+.words .slot,.words .tile{width:auto;min-width:76px;height:auto;min-height:60px;padding:4px 14px;font-size:1.5rem;line-height:1.7;font-family:var(--font-ar)}
+.joined.words{font-size:1.75rem;line-height:1.8}
+.isl-list{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s2);font-size:1.125rem;font-family:var(--font-ar)}
+.isl-list>span{padding:4px 12px;border-radius:var(--r-pill);background:var(--sunken)}
 </style>
 </head>
 <body>
@@ -417,6 +426,7 @@ canvas#tc{display:block;width:auto;max-width:min(100%,860px);max-height:max(220p
 <script src="audio/ar/recordings.js"></script>
 <script src="exam-math.js"></script>
 <script src="mock-exam.js"></script>
+<script src="islamic.js"></script>
 <script>
 /* ===================== helpers & state ===================== */
 const $ = s => document.querySelector(s);
@@ -1596,12 +1606,12 @@ function progressView() {
   </dl>`;
   if (!rows.length) return tiles + mockParentProgress() + `<div class="card"><p class="empty">📊 No finished practice rounds yet.<br>When ${S.name} completes a game, results by subject will appear here.${S.stars ? '<br>Rounds played before this update were not recorded.' : ''}</p></div>`;
   const bySubject = Object.entries(WORLDS).map(([k, w]) => {
-    const rs = rows.filter(r => r.k === k), wn = rs.reduce((a, r) => a + r.n, 0), wok = rs.reduce((a, r) => a + r.ok, 0), wq = rs.reduce((a, r) => a + r.q, 0), name = `<bdi class="${k === 'ar' ? 'ar' : ''}">${w.title}</bdi>`;
+    const rs = rows.filter(r => r.k === k), wn = rs.reduce((a, r) => a + r.n, 0), wok = rs.reduce((a, r) => a + r.ok, 0), wq = rs.reduce((a, r) => a + r.q, 0), name = `<bdi class="${arCls(k)}">${w.title}</bdi>`;
     return `<div class="meter-row"><span class="meter-l">${w.ico} ${name}${wq ? `<small>${countOf(wn, 'round')}</small>` : ''}</span>${wq ? `<span class="meter-v">${pct(wok, wq)}</span>` : '<span class="meter-v none">Not played yet</span>'}
       <span class="bar acc" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${wq ? Math.round(wok / wq * 100) : 0}" aria-label="${w.title}: ${wq ? pct(wok, wq) + ' right first time' : 'not played yet'}">${wq ? `<i style="width:${wok / wq * 100}%"></i>` : ''}</span>${k === 'lv4' && wq ? subjectSplit(rs) : ''}</div>`;
   }).join('');
   const weak = rows.filter(r => r.ok / r.q < .7).sort((a, b) => a.ok / a.q - b.ok / b.q).slice(0, 3);
-  const practice = weak.length ? `<div class="modes">${weak.map((r, j) => `<button class="mode ${r.k === 'ar' ? 'ar' : ''}" data-w="${j}" style="--c:${WORLDS[r.k].col}"><span class="ico" aria-hidden="true">${r.m.ico}</span><span class="mode-txt"><span class="mode-t">${r.m.t}</span><small dir="ltr">${pct(r.ok, r.q)} right · last time ${r.lastOk} of ${r.lastQ} · played ${r.n}×</small></span><span class="chev" aria-hidden="true">›</span></button>`).join('')}</div>`
+  const practice = weak.length ? `<div class="modes">${weak.map((r, j) => `<button class="mode ${arCls(r.k)}" data-w="${j}" style="--c:${WORLDS[r.k].col}"><span class="ico" aria-hidden="true">${r.m.ico}</span><span class="mode-txt"><span class="mode-t">${r.m.t}</span><small dir="ltr">${pct(r.ok, r.q)} right · last time ${r.lastOk} of ${r.lastQ} · played ${r.n}×</small></span><span class="chev" aria-hidden="true">›</span></button>`).join('')}</div>`
     : '<p class="empty">🎉 Nothing below 70% — every game played so far is going well.</p>';
   pzWeak = weak;
   return tiles + mockParentProgress() + `<div class="card"><h2>Right first time, by subject</h2><div class="meters">${bySubject}</div></div>
@@ -1683,7 +1693,7 @@ function renderQuestion(q, el, done, opt = {}) {
     if (tok !== SCREEN) return; const hb = el.querySelector('#hintbox'); hb.innerHTML = q.hint; hb.hidden = false; const sc = hb.querySelector('.nline-scroll'); if (sc) sc.scrollLeft = sc.scrollWidth * +sc.dataset.at - sc.clientWidth / 2; e.target.remove(); sfx.pop(); S.hintsUsed = (S.hintsUsed || 0) + 1; save(); });
   const area = el.querySelector('#ansArea'), rev = el.querySelector('#reveal');
   // The answer in words, for screen readers (the screen already shows it by colour and ✓).
-  const answerText = () => { const t = document.createElement('div'); t.innerHTML = q.type === 'mc' ? q.opts[q.answer] : q.type === 'num' ? String(q.numAns) : q.type === 'exam' ? q.expected.join(', ') : q.letters.join(''); return t.textContent.trim(); };
+  const answerText = () => { const t = document.createElement('div'); t.innerHTML = q.type === 'mc' ? q.opts[q.answer] : q.type === 'num' ? String(q.numAns) : q.type === 'exam' ? q.expected.join(', ') : q.letters.join(q.words ? ' ' : ''); return t.textContent.trim(); };
   function showReveal(gotIt) {
     let h = '';
     if (!gotIt) { const a = answerText(); if (a) h += `<span class="sr-only">The answer is: <span${isAr ? ' lang="ar"' : ''}>${a}</span>.</span>`; }
@@ -1749,7 +1759,8 @@ function renderQuestion(q, el, done, opt = {}) {
   } else if (q.type === 'build') {
     const tiles = shuffle([...q.letters, ...(q.decoys || [])]), used = tiles.map(() => false);
     let slots = q.letters.map(() => null);
-    area.innerHTML = `<div class="slots ${isAr ? 'ar' : ''}" dir="${isAr ? 'rtl' : 'ltr'}" id="slots"></div><div class="tiles ${isAr ? 'ar' : ''}" id="tiles"></div><div class="joined ${isAr ? 'ar' : ''}" id="joined"></div>`;
+    const wordCls = q.words ? ' words' : '', glue = q.words ? ' ' : ''; // whole words instead of letters
+    area.innerHTML = `<div class="slots${wordCls} ${isAr ? 'ar' : ''}" dir="${isAr ? 'rtl' : 'ltr'}" id="slots"></div><div class="tiles${wordCls} ${isAr ? 'ar' : ''}" id="tiles"></div><div class="joined${wordCls} ${isAr ? 'ar' : ''}" id="joined"></div>`;
     const sEl = area.querySelector('#slots'), tEl = area.querySelector('#tiles');
     const draw = (marks = {}) => {
       sEl.innerHTML = slots.map((k, s) => `<div class="slot ${k !== null ? 'f' : ''} ${marks[s] || ''}" data-s="${s}">${k !== null ? tiles[k] : ''}</div>`).join('');
@@ -1760,14 +1771,14 @@ function renderQuestion(q, el, done, opt = {}) {
     const tap = k => {
       if (locked || used[k]) return;
       const s = slots.indexOf(null); if (s < 0) return;
-      slots[s] = k; used[k] = true; sfx.pop(); speak(isAr ? arName(tiles[k]) : tiles[k], q.lang); draw();
+      slots[s] = k; used[k] = true; sfx.pop(); if (!q.words) speak(isAr ? arName(tiles[k]) : tiles[k], q.lang); draw();
       if (slots.every(x => x !== null)) {
-        const word = slots.map(x => tiles[x]).join('');
-        if (word === q.letters.join('')) { draw(Object.fromEntries(slots.map((_, s) => [s, 'good']))); area.querySelector('#joined').textContent = word; correct(); }
+        const word = slots.map(x => tiles[x]).join(glue);
+        if (word === q.letters.join(glue)) { draw(Object.fromEntries(slots.map((_, s) => [s, 'good']))); area.querySelector('#joined').textContent = word; correct(); }
         else {
           const marks = {}; slots.forEach((x, s) => { if (tiles[x] !== q.letters[s]) marks[s] = 'bad'; });
           draw(marks);
-          wrong(() => { area.querySelector('#joined').textContent = q.letters.join(''); sEl.innerHTML = q.letters.map(c => `<div class="slot good">${c}</div>`).join(''); });
+          wrong(() => { area.querySelector('#joined').textContent = q.letters.join(glue); sEl.innerHTML = q.letters.map(c => `<div class="slot good">${c}</div>`).join(''); });
           if (!locked) later(() => { if (locked) return; slots = slots.map((x, s) => { if (marks[s]) { used[x] = false; return null; } return x; }); draw(); }, 900);
         }
       }
@@ -2017,6 +2028,8 @@ const ARABIC_FIRST = {
   ico: '🐰', t: 'الحرف الأول', s: 'بأيّ حرف تبدأ؟',
   run: back => runQuiz({ title: '🐰 الحرف الأول', col: 'var(--ar)', gen: genArFirst, practice: PRACTICE.arFirst, back })
 };
+// Worlds written in Arabic use the Arabic layout and font.
+const arCls = k => k === 'ar' || k === 'isl' ? 'ar' : '';
 const WORLDS = {
   en: { title: 'English Land', ico: '🔤', col: 'var(--en)', sub: 'Letters, Words & Stories', modes: [
     { ico: '✏️', t: 'Write BIG letters', s: 'A B C … Z', run: b => traceScreen({ title: '✏️ BIG letters', col: 'var(--en)', items: T_EN_UP, back: b }) },
@@ -2053,6 +2066,7 @@ const WORLDS = {
     { ico: '🧍', t: 'جسمي', s: 'أذن، أنف، فم…', nw: 1, run: b => runQuiz({ title: '🧍 جسمي', col: 'var(--ar)', gen: genArBody, back: b }) },
     { ico: '🔢', t: 'الأرقام العربية', s: '٠ ١ ٢ ٣ … ٥٠', nw: 1, tag: 1, run: b => runQuiz({ title: '🔢 الأرقام العربية', col: 'var(--ar)', gen: genArNum, back: b }) }
   ] },
+  isl: { title: 'التربية الإسلامية', ico: '🕌', col: 'var(--isl)', sub: 'الصف الأول • المنهج العراقي', modes: islamicModes() },
   math: { title: 'Number Jungle', ico: '🔢', col: 'var(--math)', sub: 'Plus & Minus up to 30', modes: [
     { ico: '➕', t: 'Plus Party', s: 'Add up to 30', run: b => runQuiz({ title: '➕ Plus Party', col: 'var(--math)', gen: genAdd, back: b }) },
     { ico: '🐵', t: 'Monkey Minus', s: 'Momo eats the bananas!', run: b => runQuiz({ title: '🐵 Monkey Minus', col: 'var(--math)', gen: genSub, back: b }) },
@@ -2110,7 +2124,7 @@ function home() {
   </section>
   <h2 class="section">Explore all games · <bdi lang="ar">استكشف كل الألعاب</bdi></h2>
   <div class="worlds">
-    ${Object.entries(WORLDS).map(([k, w]) => `<button class="world" data-k="${k}" onclick="worldMenu('${k}')"><span class="ico" aria-hidden="true">${w.ico}</span><span class="wtxt ${k === 'ar' ? 'ar' : ''}">${w.title}<small>${w.sub}</small></span></button>`).join('')}
+    ${Object.entries(WORLDS).map(([k, w]) => `<button class="world" data-k="${k}" onclick="worldMenu('${k}')"><span class="ico" aria-hidden="true">${w.ico}</span><span class="wtxt ${arCls(k)}">${w.title}<small>${w.sub}</small></span></button>`).join('')}
   </div>
   <h2 class="section">More fun</h2>
   <div class="extras">
@@ -2128,10 +2142,10 @@ function surprise() {
 }
 function worldMenu(k) {
   go(); const w = WORLDS[k]; BACK = home; const back = () => worldMenu(k);
-  main.innerHTML = `${topbar(`${w.ico} <span class="${k === 'ar' ? 'ar' : ''}">${w.title}</span>`, w.col)}
+  main.innerHTML = `${topbar(`${w.ico} <span class="${arCls(k)}">${w.title}</span>`, w.col)}
     ${k === 'exam' ? '<div class="actions row mock-actions"><button class="btn btn-primary" id="mixed-practice-menu">🧮 Mixed Practice</button><button class="btn" id="mock-menu">📝 Mock Exam</button></div><h2 class="section">Practise by topic</h2>' : ''}
-    <div class="modes" style="--c:${w.col}">${w.modes.map((m, j) => `<button class="mode ${k === 'ar' ? 'ar' : ''}" data-j="${j}"><span class="ico" aria-hidden="true">${m.ico}</span><span class="mode-txt"><span class="mode-t">${m.t}</span><small>${m.s}</small>${m.nw || m.tag ? `<span class="tags">${m.nw ? '<span class="tag nw">NEW</span>' : ''}${m.tag ? '<span class="tag">TRICKY</span>' : ''}</span>` : ''}</span><span class="chev" aria-hidden="true">›</span></button>`).join('')}</div>
-  ${k === 'ar' && !hasArVoice() ? '<div class="note">🔊 To hear Arabic words, this device needs an Arabic voice. A grown-up can add one in the device\'s language or speech settings.<div lang="ar" dir="rtl">🔊 لسماع الكلمات العربية، يحتاج هذا الجهاز إلى صوت عربي. يمكن لأحد الكبار إضافته من إعدادات اللغة أو النطق في الجهاز.</div></div>' : ''}`;
+    <div class="modes" style="--c:${w.col}">${w.modes.map((m, j) => `<button class="mode ${arCls(k)}" data-j="${j}"><span class="ico" aria-hidden="true">${m.ico}</span><span class="mode-txt"><span class="mode-t">${m.t}</span><small>${m.s}</small>${m.nw || m.tag ? `<span class="tags">${m.nw ? '<span class="tag nw">NEW</span>' : ''}${m.tag ? '<span class="tag">TRICKY</span>' : ''}</span>` : ''}</span><span class="chev" aria-hidden="true">›</span></button>`).join('')}</div>
+  ${arCls(k) && !hasArVoice() ? '<div class="note">🔊 To hear Arabic words, this device needs an Arabic voice. A grown-up can add one in the device\'s language or speech settings.<div lang="ar" dir="rtl">🔊 لسماع الكلمات العربية، يحتاج هذا الجهاز إلى صوت عربي. يمكن لأحد الكبار إضافته من إعدادات اللغة أو النطق في الجهاز.</div></div>' : ''}`;
   main.querySelectorAll('.mode').forEach(b => b.onclick = () => { sfx.pop(); play(k, w.modes[+b.dataset.j], back); });
   if (k === 'exam') {
     $('#mock-menu').onclick = showMockExamMenu;
